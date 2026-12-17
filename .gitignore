@@ -8,6 +8,7 @@ data/
 !code/a01_sources/state_ag_minwage_coverage.csv
 !code/designs/panel_iv/census_farm_floor_selection.csv
 !code/designs/ag_wages/sources/domestic_wage_exposure_frozen.csv
+!code/designs/food_prices/sources/crop_crosswalk.csv
 !code/designs/crew_adjustment/tests/fixtures/*.csv
 !code/designs/employer_compliance/tests/fixtures/*.csv
 !code/designs/policy_2025/tests/fixtures/*.csv

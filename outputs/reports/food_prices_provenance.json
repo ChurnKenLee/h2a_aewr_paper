@@ -1,0 +1,551 @@
+{
+  "branch": "code/designs/food_prices",
+  "checks": [
+    {
+      "check": "exists_state_oct25_shocks.parquet",
+      "detail": "/home/ken/Dropbox/projects/H-2A_Paper/data/processed/food_prices/state_oct25_shocks.parquet",
+      "status": "passed"
+    },
+    {
+      "check": "nonempty_state_oct25_shocks.parquet",
+      "detail": "rows=49",
+      "status": "passed"
+    },
+    {
+      "check": "unique_state_oct25_shocks.parquet",
+      "detail": "keys=['state_fips'], dups=0",
+      "status": "passed"
+    },
+    {
+      "check": "geo_state_oct25_shocks.parquet",
+      "detail": "validated ['state_fips']",
+      "status": "passed"
+    },
+    {
+      "check": "exists_state_monthly_floors.parquet",
+      "detail": "/home/ken/Dropbox/projects/H-2A_Paper/data/processed/food_prices/state_monthly_floors.parquet",
+      "status": "passed"
+    },
+    {
+      "check": "nonempty_state_monthly_floors.parquet",
+      "detail": "rows=11,172",
+      "status": "passed"
+    },
+    {
+      "check": "unique_state_monthly_floors.parquet",
+      "detail": "keys=['state_fips', 'year', 'month'], dups=0",
+      "status": "passed"
+    },
+    {
+      "check": "geo_state_monthly_floors.parquet",
+      "detail": "validated ['state_fips']",
+      "status": "passed"
+    },
+    {
+      "check": "exists_exposure_crop_month.parquet",
+      "detail": "/home/ken/Dropbox/projects/H-2A_Paper/data/processed/food_prices/exposure_crop_month.parquet",
+      "status": "passed"
+    },
+    {
+      "check": "nonempty_exposure_crop_month.parquet",
+      "detail": "rows=636",
+      "status": "passed"
+    },
+    {
+      "check": "unique_exposure_crop_month.parquet",
+      "detail": "keys=['canonical_crop', 'month'], dups=0",
+      "status": "passed"
+    },
+    {
+      "check": "exists_exposure_crop_ym.parquet",
+      "detail": "/home/ken/Dropbox/projects/H-2A_Paper/data/processed/food_prices/exposure_crop_ym.parquet",
+      "status": "passed"
+    },
+    {
+      "check": "nonempty_exposure_crop_ym.parquet",
+      "detail": "rows=11,448",
+      "status": "passed"
+    },
+    {
+      "check": "unique_exposure_crop_ym.parquet",
+      "detail": "keys=['canonical_crop', 'year', 'month'], dups=0",
+      "status": "passed"
+    },
+    {
+      "check": "exists_exposure_hub_crop_month.parquet",
+      "detail": "/home/ken/Dropbox/projects/H-2A_Paper/data/processed/food_prices/exposure_hub_crop_month.parquet",
+      "status": "passed"
+    },
+    {
+      "check": "nonempty_exposure_hub_crop_month.parquet",
+      "detail": "rows=6,269",
+      "status": "passed"
+    },
+    {
+      "check": "unique_exposure_hub_crop_month.parquet",
+      "detail": "keys=['hub_city', 'canonical_crop', 'month'], dups=0",
+      "status": "passed"
+    },
+    {
+      "check": "exists_exposure_retail_region_crop_month.parquet",
+      "detail": "/home/ken/Dropbox/projects/H-2A_Paper/data/processed/food_prices/exposure_retail_region_crop_month.parquet",
+      "status": "passed"
+    },
+    {
+      "check": "nonempty_exposure_retail_region_crop_month.parquet",
+      "detail": "rows=3,144",
+      "status": "passed"
+    },
+    {
+      "check": "unique_exposure_retail_region_crop_month.parquet",
+      "detail": "keys=['region', 'canonical_crop', 'month'], dups=0",
+      "status": "passed"
+    },
+    {
+      "check": "exists_exposure_bls_region_crop_month.parquet",
+      "detail": "/home/ken/Dropbox/projects/H-2A_Paper/data/processed/food_prices/exposure_bls_region_crop_month.parquet",
+      "status": "passed"
+    },
+    {
+      "check": "nonempty_exposure_bls_region_crop_month.parquet",
+      "detail": "rows=2,532",
+      "status": "passed"
+    },
+    {
+      "check": "unique_exposure_bls_region_crop_month.parquet",
+      "detail": "keys=['area_or_group_code', 'canonical_crop', 'month'], dups=0",
+      "status": "passed"
+    },
+    {
+      "check": "exists_crop_h2a_cost_shares.parquet",
+      "detail": "/home/ken/Dropbox/projects/H-2A_Paper/data/processed/food_prices/crop_h2a_cost_shares.parquet",
+      "status": "passed"
+    },
+    {
+      "check": "nonempty_crop_h2a_cost_shares.parquet",
+      "detail": "rows=53",
+      "status": "passed"
+    },
+    {
+      "check": "unique_crop_h2a_cost_shares.parquet",
+      "detail": "keys=['canonical_crop'], dups=0",
+      "status": "passed"
+    },
+    {
+      "check": "exists_panel_fob_sku_monthly.parquet",
+      "detail": "/home/ken/Dropbox/projects/H-2A_Paper/data/processed/food_prices/panel_fob_sku_monthly.parquet",
+      "status": "passed"
+    },
+    {
+      "check": "nonempty_panel_fob_sku_monthly.parquet",
+      "detail": "rows=247,831",
+      "status": "passed"
+    },
+    {
+      "check": "unique_panel_fob_sku_monthly.parquet",
+      "detail": "keys=['year', 'month', 'canonical_crop', 'district_raw', 'origin_geo_type', 'sku_key'], dups=0",
+      "status": "passed"
+    },
+    {
+      "check": "exists_panel_terminal_hub_sku_monthly.parquet",
+      "detail": "/home/ken/Dropbox/projects/H-2A_Paper/data/processed/food_prices/panel_terminal_hub_sku_monthly.parquet",
+      "status": "passed"
+    },
+    {
+      "check": "nonempty_panel_terminal_hub_sku_monthly.parquet",
+      "detail": "rows=1,377,698",
+      "status": "passed"
+    },
+    {
+      "check": "unique_panel_terminal_hub_sku_monthly.parquet",
+      "detail": "keys=['year', 'month', 'hub_city', 'canonical_crop', 'sku_key'], dups=0",
+      "status": "passed"
+    },
+    {
+      "check": "exists_panel_movement_crop_monthly.parquet",
+      "detail": "/home/ken/Dropbox/projects/H-2A_Paper/data/processed/food_prices/panel_movement_crop_monthly.parquet",
+      "status": "passed"
+    },
+    {
+      "check": "nonempty_panel_movement_crop_monthly.parquet",
+      "detail": "rows=12,042",
+      "status": "passed"
+    },
+    {
+      "check": "unique_panel_movement_crop_monthly.parquet",
+      "detail": "keys=['year', 'month', 'canonical_crop'], dups=0",
+      "status": "passed"
+    },
+    {
+      "check": "exists_panel_movement_state_crop_monthly.parquet",
+      "detail": "/home/ken/Dropbox/projects/H-2A_Paper/data/processed/food_prices/panel_movement_state_crop_monthly.parquet",
+      "status": "passed"
+    },
+    {
+      "check": "nonempty_panel_movement_state_crop_monthly.parquet",
+      "detail": "rows=24,407",
+      "status": "passed"
+    },
+    {
+      "check": "unique_panel_movement_state_crop_monthly.parquet",
+      "detail": "keys=['year', 'month', 'state_fips', 'canonical_crop'], dups=0",
+      "status": "passed"
+    },
+    {
+      "check": "geo_panel_movement_state_crop_monthly.parquet",
+      "detail": "validated ['state_fips']",
+      "status": "passed"
+    },
+    {
+      "check": "exists_panel_retail_sku_region_monthly.parquet",
+      "detail": "/home/ken/Dropbox/projects/H-2A_Paper/data/processed/food_prices/panel_retail_sku_region_monthly.parquet",
+      "status": "passed"
+    },
+    {
+      "check": "nonempty_panel_retail_sku_region_monthly.parquet",
+      "detail": "rows=383,375",
+      "status": "passed"
+    },
+    {
+      "check": "unique_panel_retail_sku_region_monthly.parquet",
+      "detail": "keys=['year', 'month', 'region', 'canonical_crop', 'sku_key'], dups=0",
+      "status": "passed"
+    },
+    {
+      "check": "exists_panel_bls_ppi_monthly.parquet",
+      "detail": "/home/ken/Dropbox/projects/H-2A_Paper/data/processed/food_prices/panel_bls_ppi_monthly.parquet",
+      "status": "passed"
+    },
+    {
+      "check": "nonempty_panel_bls_ppi_monthly.parquet",
+      "detail": "rows=8,775",
+      "status": "passed"
+    },
+    {
+      "check": "unique_panel_bls_ppi_monthly.parquet",
+      "detail": "keys=['series_id', 'year', 'month'], dups=0",
+      "status": "passed"
+    },
+    {
+      "check": "exists_panel_bls_ap_monthly.parquet",
+      "detail": "/home/ken/Dropbox/projects/H-2A_Paper/data/processed/food_prices/panel_bls_ap_monthly.parquet",
+      "status": "passed"
+    },
+    {
+      "check": "nonempty_panel_bls_ap_monthly.parquet",
+      "detail": "rows=10,034",
+      "status": "passed"
+    },
+    {
+      "check": "unique_panel_bls_ap_monthly.parquet",
+      "detail": "keys=['series_id', 'year', 'month'], dups=0",
+      "status": "passed"
+    },
+    {
+      "check": "exists_panel_bls_cpi_monthly.parquet",
+      "detail": "/home/ken/Dropbox/projects/H-2A_Paper/data/processed/food_prices/panel_bls_cpi_monthly.parquet",
+      "status": "passed"
+    },
+    {
+      "check": "nonempty_panel_bls_cpi_monthly.parquet",
+      "detail": "rows=1,356",
+      "status": "passed"
+    },
+    {
+      "check": "unique_panel_bls_cpi_monthly.parquet",
+      "detail": "keys=['series_id', 'year', 'month'], dups=0",
+      "status": "passed"
+    },
+    {
+      "check": "exposure_crop_ym_share_le_1",
+      "detail": "max_covered_us_share=1.000000",
+      "status": "passed"
+    },
+    {
+      "check": "ledger_nonempty_main_elasticities",
+      "detail": "rows=472",
+      "status": "passed"
+    },
+    {
+      "check": "ledger_unique_main_elasticities",
+      "detail": "dups=0",
+      "status": "passed"
+    },
+    {
+      "check": "ledger_finite_main_elasticities",
+      "detail": "non_finite=0",
+      "status": "passed"
+    },
+    {
+      "check": "ledger_nonempty_event_study_quarters",
+      "detail": "rows=540",
+      "status": "passed"
+    },
+    {
+      "check": "ledger_unique_event_study_quarters",
+      "detail": "dups=0",
+      "status": "passed"
+    },
+    {
+      "check": "ledger_finite_event_study_quarters",
+      "detail": "non_finite=0",
+      "status": "passed"
+    },
+    {
+      "check": "ledger_nonempty_mechanisms_and_asymmetry",
+      "detail": "rows=156",
+      "status": "passed"
+    },
+    {
+      "check": "ledger_unique_mechanisms_and_asymmetry",
+      "detail": "dups=0",
+      "status": "passed"
+    },
+    {
+      "check": "ledger_finite_mechanisms_and_asymmetry",
+      "detail": "non_finite=0",
+      "status": "passed"
+    },
+    {
+      "check": "ledger_nonempty_movement_quantities",
+      "detail": "rows=84",
+      "status": "passed"
+    },
+    {
+      "check": "ledger_unique_movement_quantities",
+      "detail": "dups=0",
+      "status": "passed"
+    },
+    {
+      "check": "ledger_finite_movement_quantities",
+      "detail": "non_finite=0",
+      "status": "passed"
+    },
+    {
+      "check": "ledger_nonempty_placebo_october_tests",
+      "detail": "rows=144",
+      "status": "passed"
+    },
+    {
+      "check": "ledger_unique_placebo_october_tests",
+      "detail": "dups=0",
+      "status": "passed"
+    },
+    {
+      "check": "ledger_finite_placebo_october_tests",
+      "detail": "non_finite=0",
+      "status": "passed"
+    },
+    {
+      "check": "ledger_nonempty_cost_share_heterogeneity",
+      "detail": "rows=59",
+      "status": "passed"
+    },
+    {
+      "check": "ledger_unique_cost_share_heterogeneity",
+      "detail": "dups=0",
+      "status": "passed"
+    },
+    {
+      "check": "ledger_finite_cost_share_heterogeneity",
+      "detail": "non_finite=0",
+      "status": "passed"
+    },
+    {
+      "check": "ledger_nonempty_high_h2a_audit",
+      "detail": "rows=10",
+      "status": "passed"
+    },
+    {
+      "check": "ledger_unique_high_h2a_audit",
+      "detail": "dups=0",
+      "status": "passed"
+    },
+    {
+      "check": "ledger_finite_high_h2a_audit",
+      "detail": "non_finite=0",
+      "status": "passed"
+    },
+    {
+      "check": "ledger_nonempty_high_h2a_event_study",
+      "detail": "rows=40",
+      "status": "passed"
+    },
+    {
+      "check": "ledger_unique_high_h2a_event_study",
+      "detail": "dups=0",
+      "status": "passed"
+    },
+    {
+      "check": "ledger_finite_high_h2a_event_study",
+      "detail": "non_finite=0",
+      "status": "passed"
+    },
+    {
+      "check": "ledger_nonempty_high_h2a_placebos",
+      "detail": "rows=16",
+      "status": "passed"
+    },
+    {
+      "check": "ledger_unique_high_h2a_placebos",
+      "detail": "dups=0",
+      "status": "passed"
+    },
+    {
+      "check": "ledger_finite_high_h2a_placebos",
+      "detail": "non_finite=0",
+      "status": "passed"
+    },
+    {
+      "check": "ledger_nonempty_simple_designs_estimates",
+      "detail": "rows=63",
+      "status": "passed"
+    },
+    {
+      "check": "ledger_unique_simple_designs_estimates",
+      "detail": "dups=0",
+      "status": "passed"
+    },
+    {
+      "check": "ledger_finite_simple_designs_estimates",
+      "detail": "non_finite=0",
+      "status": "passed"
+    },
+    {
+      "check": "ledger_nonempty_simple_designs_event_studies",
+      "detail": "rows=51",
+      "status": "passed"
+    },
+    {
+      "check": "ledger_unique_simple_designs_event_studies",
+      "detail": "dups=0",
+      "status": "passed"
+    },
+    {
+      "check": "ledger_finite_simple_designs_event_studies",
+      "detail": "non_finite=0",
+      "status": "passed"
+    },
+    {
+      "check": "ledger_nonempty_simple_designs_binscatter",
+      "detail": "rows=24",
+      "status": "passed"
+    },
+    {
+      "check": "ledger_unique_simple_designs_binscatter",
+      "detail": "dups=0",
+      "status": "passed"
+    },
+    {
+      "check": "ledger_finite_simple_designs_binscatter",
+      "detail": "non_finite=0",
+      "status": "passed"
+    },
+    {
+      "check": "event_study_no_collinear_se_blowup",
+      "detail": "max_se=1.4381",
+      "status": "passed"
+    },
+    {
+      "check": "high_h2a_event_study_no_collinear_se",
+      "detail": "max_se=0.4604",
+      "status": "passed"
+    },
+    {
+      "check": "event_study_all_5_post_quarters_present",
+      "detail": "min_post_qtrs=5",
+      "status": "passed"
+    },
+    {
+      "check": "high_h2a_event_study_all_5_post_quarters",
+      "detail": "min_post_qtrs=5",
+      "status": "passed"
+    },
+    {
+      "check": "spotcheck_bls_ppi_col1",
+      "detail": "diff=2.776e-16, n=1987",
+      "status": "passed"
+    },
+    {
+      "check": "spotcheck_movement_dom_share_col1",
+      "detail": "diff=2.776e-17, n=2645",
+      "status": "passed"
+    },
+    {
+      "check": "spotcheck_s5_bls_23msa_ddd",
+      "detail": "diff=1.383e-16, n=7622",
+      "status": "passed"
+    }
+  ],
+  "generated_utc": "2026-12-17T11:10:57.665105+00:00",
+  "harmonized_end_ym": 202611,
+  "outputs_sha256": {
+    "outputs/figures/fig_food_prices_elasticity_ladder.pdf": "bb706831e7e52de56c15b5e469547d7b189bbdecc9e685f8c3cc1592d8142071",
+    "outputs/figures/fig_food_prices_elasticity_ladder.png": "b7218dd07308155aaa5e19eed47904142fdb12fefbd92f55658daeb84279dc4d",
+    "outputs/figures/fig_food_prices_event_study.pdf": "edca84ff36580004873315a38fa34a3966d926bd4effcdcfcf0450f90a932a62",
+    "outputs/figures/fig_food_prices_event_study.png": "3a6a0910244f113cb9d2867cea4f746a56a52e3c35abd226d3e05fdfbbe04550",
+    "outputs/figures/fig_food_prices_h2a_heterogeneity_and_2025.pdf": "9ecb9a60a7b3a1c268cf1412b7c95625d845a400058223eed2cd9012109b336a",
+    "outputs/figures/fig_food_prices_h2a_heterogeneity_and_2025.png": "d4f1de89afa87b13ae71ba3e021aa402e288c5c8e272cfe121f1327512191d06",
+    "outputs/figures/fig_food_prices_simple_designs.pdf": "4355891dee6a03035ac839270872d82d9664151286ac3c35f24eb7a454ad4746",
+    "outputs/figures/fig_food_prices_simple_designs.png": "fb79047ed560d7fc0a253c0fc9f1e0c29af56e67177ccfb3aeff80fc6e8cc5b3",
+    "outputs/reports/food_prices.md": "49f105e4715d62c4aadcd0e4e2990fdc8a6cd9ea9b13c0200de459834ca6bd79",
+    "outputs/reports/food_prices_claude_handoff.md": "8a27776033d662b7f2768c20082b0fe24ebd511876ee69d1f72e22fb8775fce6",
+    "outputs/tables/food_prices/cost_share_heterogeneity.csv": "fc8901365dc2c74400c2d4e09fc407a14aaea841730cc5543ea1abc5db39c084",
+    "outputs/tables/food_prices/event_study_quarters.csv": "5f8e19d33bd8c5fd018e85d02344918dcb842d01cad70cd8c11247c0a30afb10",
+    "outputs/tables/food_prices/high_h2a_audit.csv": "800f598936ebe13e1a45d8a379a5287e652b986ff00609f187caeb6cc83c07b6",
+    "outputs/tables/food_prices/high_h2a_event_study.csv": "99b8e9564aa8df5bbb93a215ceeb4f8a333fee39479f3600e6cc8acb09f1aa13",
+    "outputs/tables/food_prices/high_h2a_placebos.csv": "b75af121fdfe8904fcf11746d6a200192c9e7ed819311227c2a1cbfd678ea4a8",
+    "outputs/tables/food_prices/main_elasticities.csv": "200ece87d3577d5c88edf00356d7cbf86f70732fd303f6e14012b7497b30abcf",
+    "outputs/tables/food_prices/mechanisms_and_asymmetry.csv": "01dad51c131e55ce7f7123e2ba1ee9718ca7930518b5268187f5412742622148",
+    "outputs/tables/food_prices/movement_quantities.csv": "d9a920eddfd53d5e66609b16615301a089a5c40c7b8dba1f7914a31343cb93ac",
+    "outputs/tables/food_prices/placebo_october_tests.csv": "214f8cb9aa4875cf8e0e52627694d486d88c32f4863fa31a32c985179a5d7f9e",
+    "outputs/tables/food_prices/simple_designs_binscatter.csv": "86f1b826e8a581d47161372db0332182426cdd4307dba0d068d73e2f1b58fe65",
+    "outputs/tables/food_prices/simple_designs_estimates.csv": "7914d0772be7ef46a24a6d92c0ce13d3a8ad00a43a7d02310a6cf6dc9fcf3563",
+    "outputs/tables/food_prices/simple_designs_event_studies.csv": "b465e9c80ba1fdc548e40fb79f713ae8e12157a5cf620d9d353590fa261d58a6",
+    "outputs/tables/table_food_prices_main.tex": "ae89e53cd017d9c2b7c7cd078e147f078a9e5e103d9fd5b6399ca53fec7b3fe3",
+    "outputs/tables/table_food_prices_simple.tex": "bbf2d78ada078d9adc2c2b98ac5b6aae90f53ec0fe7bf6debe6cff33b63825e3"
+  },
+  "pi_offered_wage": 0.6229,
+  "processed_manifest": {
+    "panel_bls_ap_monthly": {
+      "crops": 18,
+      "rows": 10034,
+      "series": 82
+    },
+    "panel_bls_cpi_monthly": {
+      "items": 6,
+      "rows": 1356,
+      "series": 6
+    },
+    "panel_bls_ppi_monthly": {
+      "crops": 40,
+      "rows": 8775,
+      "series": 51
+    },
+    "panel_fob_sku_monthly": {
+      "crops": 53,
+      "rows": 247831,
+      "skus": 6942
+    },
+    "panel_movement_crop_monthly": {
+      "crops": 53,
+      "rows": 12042
+    },
+    "panel_movement_state_crop_monthly": {
+      "crops": 42,
+      "rows": 24407,
+      "states": 39
+    },
+    "panel_retail_sku_region_monthly": {
+      "crops": 53,
+      "rows": 383375,
+      "skus": 922
+    },
+    "panel_terminal_hub_sku_monthly": {
+      "crops": 53,
+      "rows": 1377698,
+      "skus": 61975
+    }
+  },
+  "validation_checks_passed": 95
+}

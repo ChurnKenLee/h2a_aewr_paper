@@ -1,0 +1,45 @@
+\begin{table}[htbp]
+\centering
+\caption{Simple Zero-Shift-Share Identification Designs and Nonparametric Dose-Response Audit}
+\label{tab:food_prices_simple}
+\begin{threeparttable}
+\small
+\begin{tabular}{lccccc}
+\toprule
+Identification Design \& Tier & Direct Effect & (SE) & 1st-Stage Cut & Implied $\hat{\beta}$ & Obs. \\
+\midrule
+\multicolumn{6}{l}{\textit{Panel A: Six Clean Zero-Shift-Share Designs (Direct \% Price Effect; Negative = Treated Fell)}} \\
+S1: Same-Hub Origin Pair (Deep-Cut vs.~Censored US) & -0.23\% & (1.38\%) & -12.6\% & +0.02 & 119,032 \\
+S1: Same-Hub Origin Pair (High-H-2A US Crops) & -0.51\% & (2.52\%) & -12.9\% & +0.04 & 50,674 \\
+S2: 2$\times$2 Deep-US (14 Crops) vs.~Imports (7) --- AMS FOB & +3.17\% & (3.16\%) & -14.5\% & -0.22 & 21,532 \\
+S2: 2$\times$2 Deep-US vs.~Imports --- AMS Terminal & +0.06\% & (3.16\%) & -15.1\% & 0.00 & 98,337 \\
+S2: 2$\times$2 Deep-US vs.~Imports --- AMS Retail Nat. (24--26) & -0.65\% & (1.99\%) & -15.0\% & +0.04 & 5,491 \\
+S3: East vs.~LA $\times$ Regional Crops --- Terminal Summer & -1.19\% & (2.90\%) & -5.2\% & +0.23 & 62,359 \\
+S3: East vs.~LA $\times$ High-H-2A Reg. --- Terminal Summer & -1.60\% & (3.41\%) & -6.4\% & +0.25 & 44,227 \\
+S3: East vs.~West $\times$ Regional Crops --- Retail Summer & +1.33\% & (3.08\%) & -6.7\% & -0.20 & 20,035 \\
+S4: Season-Switching (14 Crops, +Crop$\times$Yr) --- Terminal & -2.03\% & (4.64\%) & -12.5\% & +0.16 & 29,713 \\
+S4: Season-Switching (14 Crops, +Crop$\times$Yr) --- Retail (24--26) & -1.62\% & (2.03\%) & -13.1\% & +0.12 & 1,966 \\
+S5: Official BLS CPI-U 23-MSA DDD (NonWest vs.~West) & -0.17\% & (1.63\%) & --- & --- & 7,622 \\
+S5: Official BLS CPI-U 23-MSA DDD (2024--2026) & -0.01\% & (1.32\%) & --- & --- & 4,601 \\
+S5: BLS CPI-U 4-Region DDD [Pre-trend Confound] & -5.44\%$^{***}$ & (0.98\%) & --- & --- & 1,392 \\
+S6: Cross-Crop Deep-US-State vs.~CA/WA --- Retail Nat. & -0.44\% & (2.37\%) & -6.3\% & +0.07 & 9,396 \\
+S6: Cross-Crop High vs.~Low H-2A (US$\ge$50\%) --- Retail Nat. & -0.98\% & (1.30\%) & --- & --- & 9,647 \\
+S6: BLS PPI Produce (011) vs.~All Non-Produce Farm (24--26) & +1.18\% & (4.89\%) & --- & --- & 2,600 \\
+\midrule
+\multicolumn{6}{l}{\textit{Panel B: Nonparametric 4-Bin Audit of High-H-2A Col.~3 (Ref.~= Bin~0: 96\% Import, 0\% to $-$3\% Cut)}} \\
+Terminal High-H-2A: Bin~1 ($-$3\% to $-$10\%, 40\% US) & -4.30\%$^{***}$ & (1.24\%) & -6.9\% & --- & 75,941 \\
+Terminal High-H-2A: Bin~2 ($-$10\% to $-$16\%, 79\% US) & -4.81\%$^{**}$ & (2.15\%) & -13.5\% & --- & 75,941 \\
+Terminal High-H-2A: Bin~3 ($< -$16\%, 95\% US) & -4.21\%$^{*}$ & (2.19\%) & -19.5\% & --- & 75,941 \\
+Terminal High-H-2A: Pure US ($\ge$75\%) Q4 vs.~Q1 & +1.55\% & (2.42\%) & -9.5\% & --- & 30,859 \\
+Retail High-H-2A: Bin~1 ($-$3\% to $-$10\%, 38\% US) & -2.55\% & (1.81\%) & -6.5\% & --- & 26,472 \\
+Retail High-H-2A: Bin~2 ($-$10\% to $-$16\%, 78\% US) & -3.66\% & (2.48\%) & -13.5\% & --- & 26,472 \\
+Retail High-H-2A: Bin~3 ($< -$16\%, 96\% US) & -5.29\%$^{**}$ & (2.47\%) & -20.2\% & --- & 26,472 \\
+Retail High-H-2A: Pure US ($\ge$75\%) Q4 vs.~Q1 & -3.93\% & (2.34\%) & -10.4\% & --- & 9,970 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}
+\footnotesize
+\item \textit{Notes:} Panel~A reports direct post-IFR log-price changes ($\times 100$) for six transparent, zero-shift-share designs through November 2026 (negative values indicate lower prices in more-exposed units after October 2, 2025). First-stage columns report the exact 2SLS/Wald statutory AEWR wage-cut differential on the identical fixed-effect specification and sample; implied elasticity equals direct effect divided by first-stage cut (positive = wage cut lowered prices). S4 Retail 2022--2026 ($-5.07\%^{**}$) reflects a 2022--2023 pre-period spike ($+5.0\%/+5.9\%$ vs.~2025pre; 2026 is $-0.87\%$, $p=0.67$). S5 4-Region BLS CPI-U ($-5.44\%^{***}$) reflects a 7-year West-Coast produce inflation trend (2019 $+4.4\%$ to 2026 $-3.5\%$); 23-MSA CPI-U shows flat 2022--2026 pre-trends and a tight zero. Panel~B decomposes the continuous Col.~3 High-H-2A estimates nonparametrically, showing that Terminal's linear slope reflects a flat step off Bin~0 (96\% import) with zero cross-state U.S.~wage-cut gradient. $^{***}\,p<0.01$, $^{**}\,p<0.05$, $^{*}\,p<0.10$.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}

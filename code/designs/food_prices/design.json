@@ -1,0 +1,23 @@
+{
+  "id": "food_prices",
+  "title": "Downstream Food and Specialty-Crop Price Pass-Through of the H-2A AEWR (2008-2026)",
+  "status": "standalone_public_data_branch",
+  "harmonized_end_ym": 202611,
+  "equivalence_tolerance": 1e-8,
+  "inputs": [
+    "data/intermediate/ams_shipping_point_daily.parquet",
+    "data/intermediate/ams_terminal_market_sku_weekly.parquet",
+    "data/intermediate/ams_movement_daily.parquet",
+    "data/intermediate/ams_movement_origin_monthly.parquet",
+    "data/intermediate/ams_retail_specialty_crops_weekly.parquet",
+    "data/intermediate/bls_ppi_food_prices.parquet",
+    "data/intermediate/bls_ap_food_prices.parquet",
+    "data/intermediate/bls_cpi_food_prices.parquet",
+    "data/intermediate/aewr.parquet",
+    "data/intermediate/aewr_occupation_skill_rates.parquet",
+    "data/intermediate/state_real_minwages.parquet",
+    "data/intermediate/h2a_disclosure_records.parquet",
+    "data/processed/county_year_panel.parquet",
+    "code/designs/food_prices/sources/crop_crosswalk.csv"
+  ]
+}

@@ -26,6 +26,7 @@ Devenv shell before rerunning the pipeline.
 | `run_employer_compliance.sh` | Standalone multi-regime employer lock-in, 2022 surety-bond bunching, and 2023 occupation-rule pass-through / trucking-wording scrubbing branch from cached inputs |
 | `run_ag_wages.sh` | Standalone four-pillar agricultural wages branch (BLS QCEW `2026Q2` second look, IPUMS CPS-MORG, expanded Census QWI demographics, IPUMS USA ACS nativity/GQ microdata, verified state UI statute audit) from cached inputs |
 | `run_crew_adjustment.sh` | Standalone JAX `x64` branch for 15-former-region `CV3J` + 100k stratified $G$-space RI on Track 1 PPML and integer-rounded employer crew-size transitions, pre-policy spell-duration stickiness hazards $h(d)$, and Kim–Wooldridge Logit QMLE CDF-DiD from cached inputs |
+| `run_food_prices.sh` | Standalone 100%-public-data downstream food/specialty-crop price pass-through branch (AMS FOB/Terminal/Movement/FVWRETAIL + BLS PPI/AP/CPI-U through Nov. 2026): six zero-shift-share designs (`S1`–`S6`), continuous shift-share ladder, nonparametric 4-bin audit, 4 figures, 2 LaTeX tables, report, Claude handoff, and provenance |
 | `run_mundlak_chamberlain.sh` | Version-4 Wooldridge–Mundlak–Chamberlain continuous-dose registry: DuckDB/Polars panel, full-history and one-lag OLS, constructed estimands, HC3/cluster inference, experimental scalar CCV comparator, and validation |
 | `run_welfare.sh` | Standalone narrow certification-space producer-incidence envelope bounds grid (`01_narrow_welfare.py` + `02_validate_welfare.py`); fails closed on contract/hash drift |
 | `run_all.sh` | Sources, derived data, shared panel, descriptives, DiD, panel IV, Mundlak–Chamberlain |
@@ -44,6 +45,7 @@ DRY_RUN=1 ./scripts/run_all.sh
 ./scripts/run_policy_2025.sh
 ./scripts/run_ag_wages.sh
 ./scripts/run_crew_adjustment.sh
+./scripts/run_food_prices.sh
 ./scripts/run_mundlak_chamberlain.sh
 ./scripts/run_welfare.sh
 ```

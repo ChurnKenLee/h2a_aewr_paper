@@ -1,0 +1,54 @@
+\begin{table}[htbp]
+\centering
+\caption{Specialty-Crop and Food Price Elasticities with Respect to the H-2A AEWR}
+\label{tab:food_prices_main}
+\begin{threeparttable}
+\small
+\begin{tabular}{lccccc}
+\toprule
+Supply-Chain Tier \& Specification & Elasticity $\hat{\beta}$ & (SE) & 95\% CI & Offered-Wage $\hat{\beta}/\pi$ & Obs. \\
+\midrule
+\multicolumn{6}{l}{\textit{Panel A: October 2, 2025 AEWR IFR Cut (2022--2026, 50 Hand-Harvested + Import Crops)}} \\
+Farm Gate: AMS FOB (Col.~1 National) & +0.024 & (0.320) & [-0.60, +0.65] & +0.038 & 35,983 \\
+Farm Gate: AMS FOB (Col.~1 + US Share Ctrl) & +0.343 & (0.569) & [-0.77, +1.46] & +0.551 & 35,983 \\
+Farm Gate: AMS FOB Origin-State (Col.~3 US-Only) & -0.045 & (0.116) & [-0.27, +0.18] & -0.072 & 18,006 \\
+Farm Gate: BLS PPI Produce (Col.~1 National) & -0.093 & (0.480) & [-1.03, +0.85] & -0.149 & 1,987 \\
+Wholesale: AMS Terminal (Col.~1 National) & +0.052 & (0.224) & [-0.39, +0.49] & +0.083 & 179,258 \\
+Wholesale: AMS Terminal 10 Hubs (Col.~3 Subnat.) & +0.154 & (0.107) & [-0.06, +0.36] & +0.247 & 179,253 \\
+Wholesale: AMS Terminal 10 Hubs (Col.~3 + US Ctrl) & +0.254 & (0.225) & [-0.19, +0.70] & +0.408 & 179,253 \\
+Wholesale: AMS Terminal 10 Hubs (H-2A Skill-I, All Crops) & +0.151$^{**}$ & (0.068) & [+0.02, +0.28] & +0.242 & 211,176 \\
+Retail: AMS FVWRETAIL (Col.~2 Within-Crop Seasonal) & +0.061 & (0.065) & [-0.07, +0.19] & +0.098 & 18,454 \\
+Retail: AMS FVWRETAIL 5 Regions (Col.~3 Subnat.) & +0.107 & (0.107) & [-0.10, +0.32] & +0.172 & 58,062 \\
+Retail: AMS FVWRETAIL 5 Regions (Col.~3 + US Ctrl) & +0.157 & (0.107) & [-0.05, +0.37] & +0.252 & 58,062 \\
+Retail: BLS Average Price (Col.~1 National, 7 Crops) & +0.180 & (0.361) & [-0.53, +0.89] & +0.289 & 414 \\
+Retail: BLS CPI-U Fresh Produce (Col.~1 National, 5 Items) & +0.059 & (0.286) & [-0.50, +0.62] & +0.094 & 290 \\
+\midrule
+\multicolumn{6}{l}{\textit{Panel B: Crop H-2A Cost-Share Heterogeneity (Col.~3 Subnational, Top 22 vs.~Bottom 21 Hand-Harvested)}} \\
+Wholesale: Terminal 10 Hubs --- High Direct H-2A (22 Crops) & +0.362$^{***}$ & (0.118) & [+0.13, +0.59] & +0.581 & 75,941 \\
+Wholesale: Terminal 10 Hubs --- High Direct H-2A (2024--2026) & +0.379$^{**}$ & (0.143) & [+0.10, +0.66] & +0.608 & 38,823 \\
+Wholesale: Terminal 10 Hubs --- High Direct H-2A (+ US Share Ctrl) & +0.488$^{*}$ & (0.262) & [-0.03, +1.00] & +0.783 & 75,941 \\
+Wholesale: Terminal 10 Hubs --- Low Direct H-2A (21 Crops) & -0.011 & (0.199) & [-0.40, +0.38] & -0.018 & 82,952 \\
+Retail: FVWRETAIL 5 Regions --- High Direct H-2A (22 Crops) & +0.285$^{***}$ & (0.094) & [+0.10, +0.47] & +0.457 & 26,472 \\
+Retail: FVWRETAIL 5 Regions --- High Direct H-2A (2024--2026) & +0.219$^{**}$ & (0.090) & [+0.04, +0.39] & +0.352 & 14,837 \\
+Retail: FVWRETAIL 5 Regions --- Low Direct H-2A (21 Crops) & -0.236 & (0.185) & [-0.60, +0.13] & -0.379 & 28,354 \\
+\midrule
+\multicolumn{6}{l}{\textit{Panel C: Pre-IFR FLS Era (2010--2025Q3, 43 Hand-Harvested Crops): Role of US-vs-Import Trend}} \\
+Farm Gate: AMS FOB (Col.~2, No US-Share$\times$Year Ctrl) & +0.271$^{**}$ & (0.128) & [+0.02, +0.52] & +0.435 & 142,402 \\
+Farm Gate: AMS FOB (Col.~2 + US-Share$\times$Year Ctrl) & -0.433 & (0.418) & [-1.25, +0.39] & -0.695 & 142,402 \\
+Wholesale: AMS Terminal (Col.~2, No US-Share$\times$Year Ctrl) & +0.128$^{***}$ & (0.045) & [+0.04, +0.22] & +0.205 & 731,768 \\
+Wholesale: AMS Terminal (Col.~2 + US-Share$\times$Year Ctrl) & -0.146 & (0.229) & [-0.59, +0.30] & -0.234 & 731,768 \\
+Retail: AMS FVWRETAIL (Col.~2, No US-Share$\times$Year Ctrl) & +0.081$^{***}$ & (0.029) & [+0.03, +0.14] & +0.130 & 49,179 \\
+Retail: AMS FVWRETAIL (Col.~2 + US-Share$\times$Year Ctrl) & -0.116 & (0.153) & [-0.41, +0.18] & -0.186 & 49,179 \\
+\midrule
+\multicolumn{6}{l}{\textit{Panel D: Balanced Physical Shipments (AMS Movement Truck/Air/Boat, 2022--2026)}} \\
+National Domestic Share (Col.~1 + US-Share Ctrl) & -0.225 & (0.198) & [-0.61, +0.16] & -0.361 & 2,645 \\
+Origin State Share of US Volume (Col.~3 Crop$\times$YM FE) & +0.044 & (0.128) & [-0.21, +0.30] & +0.071 & 3,809 \\
+Origin State Log Pounds (Col.~3 Crop$\times$YM FE) & +0.446 & (0.633) & [-0.79, +1.69] & +0.716 & 3,809 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}
+\footnotesize
+\item \textit{Notes:} All panels are harmonized through November 2026 (14 complete post-IFR months, October 2025--November 2026). Exposure weights are predetermined 2019--2024 seasonal origin shares. Statutory effective floor shock is $\Delta \ln W_o^{\mathrm{eff}} = \ln(\max(\text{AEWR}_{o,\text{Oct25}}, \text{MinWage}_{o,2026})) - \ln(\max(\text{AEWR}_{o,2025}, \text{MinWage}_{o,2025})) < 0$ for US states and $0$ for imports; positive $\hat{\beta}$ indicates lower prices following an AEWR cut. Offered-wage Wald column scales $\hat{\beta}$ by $\pi = 0.6229$ (\texttt{policy\_2025} R7 continuing filers). Standard errors clustered by canonical crop (two-way by state and crop for origin-state Movement). $^{***}\,p<0.01$, $^{**}\,p<0.05$, $^{*}\,p<0.10$.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}

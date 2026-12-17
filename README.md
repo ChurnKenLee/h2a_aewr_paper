@@ -39,6 +39,7 @@ code/a01_sources ──> code/b01_derived ──> code/c01_clean
 | Employer compliance | [`code/designs/employer_compliance`](code/designs/employer_compliance/) | Multi-regime employer lock-in, 2022 bond bunching, and 2023 occupation-rule pass-through / scrubbing tables, figures, and report |
 | Agricultural wages | [`code/designs/ag_wages`](code/designs/ag_wages/) | Four-pillar wage-effect analysis (QCEW `2026Q2` second look, CPS-MORG, QWI demographics, ACS nativity/GQ, verified state UI audit), publication tables/figures, and `outputs/reports/ag_wages.md` |
 | Crew-size adjustment | [`code/designs/crew_adjustment`](code/designs/crew_adjustment/) | 15-region `CV3J` + 100k stratified RI for Track 1 PPML and integer-rounded employer transitions, pre-policy hazard $h(d)$ stickiness decomposition, Kim–Wooldridge CDF-DiD tables/figures, and `outputs/reports/crew_adjustment.md` |
+| Food prices | [`code/designs/food_prices`](code/designs/food_prices/) | Standalone public AMS + BLS specialty-crop price pass-through and physical shipment branch (`S1`–`S6` zero-shift-share designs, continuous ladder, 4-bin audit), publication tables/figures, `outputs/reports/food_prices.md`, and `outputs/reports/food_prices_claude_handoff.md` |
 | Narrow welfare | [`code/welfare`](code/welfare/) | Track-1-anchored certification-space producer-incidence envelope bounds grid, tables, report, and provenance manifest |
 
 The shared panel owns normalized source measures, reusable outcomes and
@@ -71,6 +72,7 @@ Run only a supported C-side branch:
 ./scripts/run_policy_2025.sh
 ./scripts/run_ag_wages.sh
 ./scripts/run_crew_adjustment.sh
+./scripts/run_food_prices.sh
 ./scripts/run_mundlak_chamberlain.sh
 ./scripts/run_welfare.sh
 ```

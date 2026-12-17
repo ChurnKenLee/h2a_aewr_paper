@@ -1,0 +1,54 @@
+canonical_crop,crop_class,crop_lifecycle,ams_commodities,retail_commodities,bls_ppi_series,bls_ap_item_codes,bls_cpi_item_codes
+Apples,hand_harvested,perennial,Apples,Apples,WPU01110208|WPU01110211|WPU01110215|WPU01110216|WPU01110220|WPU01110229|WPU01110230,711111,SEFK01
+Artichokes,hand_harvested,perennial,Artichokes,Artichokes,WPU01130235,,
+Asparagus,hand_harvested,perennial,Asparagus,Asparagus,WPU01130221,,
+Avocados,hand_harvested,perennial,Avocados,Avocados,WPU01110205,,
+Bananas,import_placebo,perennial,Bananas,Bananas,,711211,SEFK02
+Beans_Green,hand_harvested,annual,"Beans|Beans, Round Green Type|Beans, Haricot Vert (French Type)",Beans,WPU01130218,,
+Beets,hand_harvested,annual,Beets,Beets,WPU01130232,,
+Blackberries,hand_harvested,perennial,Blackberries,Blackberries,WPU01110225,,
+Blueberries,hand_harvested,perennial,Blueberries,Blueberries,WPU01110227,,
+Broccoli,hand_harvested,annual,Broccoli,Broccoli,WPU01130222,712412,
+Brussels_Sprouts,hand_harvested,annual,Brussels Sprouts,Brussels Sprouts,,,
+Cabbage,hand_harvested,annual,Cabbage,Cabbage,WPU01130211,712401,
+Cantaloupes,hand_harvested,annual,Cantaloupes,Cantaloupes,WPU01110301,,
+Carrots,mechanized,annual,Carrots,Carrots,WPU01130212,,
+Cauliflower,hand_harvested,annual,Cauliflower,Cauliflower,WPU01130223,,
+Celery,hand_harvested,annual,Celery,Celery,WPU01130213,712402,
+Cherries,hand_harvested,perennial,Cherries,Cherries,WPU01110203,711418,
+Cilantro,hand_harvested,annual,Cilantro,Cilantro,,,
+Corn_Sweet,hand_harvested,annual,"Corn, Sweet",Corn-Sweet,WPU01130214,712407,
+Cucumbers,hand_harvested,annual,Cucumbers,Cucumbers,WPU01130234,712409,
+Eggplant,hand_harvested,annual,Eggplant,Eggplant,WPU01130229,,
+Grapefruit,hand_harvested,perennial,Grapefruit,Grapefruit,WPU01110101,711411,SEFK03
+Grapes,hand_harvested,perennial,Grapes,Grapes,WPU01110228,711417,
+Greens_Leafy,hand_harvested,annual,"Greens, Collard|Greens, Kale|Greens, Mustard|Greens, Turnip Tops|Greens, Swiss Chard",Collards|Kale|Mustard|Turnip Tops|Swiss Chard|Greens,WPU01130225,,
+Honeydews,hand_harvested,annual,Honeydews,Honeydews,WPU01110302,,
+Kiwifruit,hand_harvested,perennial,Kiwifruit,Kiwifruit,,,
+Lemons,hand_harvested,perennial,Lemons,Lemons,WPU01110104,711412,SEFK03
+Lettuce,hand_harvested,annual,"Lettuce, Iceberg|Lettuce, Romaine|Lettuce, Green Leaf|Lettuce, Red Leaf|Lettuce, Boston",Lettuce,WPU01130215,712211|FL2101,SEFL02
+Limes,import_placebo,perennial,Limes,Limes,,,
+Mangoes,import_placebo,perennial,Mangoes,Mangoes,,,
+Nectarines,hand_harvested,perennial,Nectarines,Nectarines,WPU01110202,,
+Onions_Dry,mechanized,annual,"Onions, Dry","Onions, Dry",WPU01130216,712403,
+Onions_Green,hand_harvested,annual,"Onions, Green","Onions, Green",,,
+Oranges,hand_harvested,perennial,Oranges,Oranges,WPU01110105|WPU01110106,711311|711312,SEFK03
+Papaya,import_placebo,perennial,Papaya,Papaya,,,
+Peaches,hand_harvested,perennial,Peaches,Peaches,WPU01110219,711414,
+Pears,hand_harvested,perennial,Pears,Pears,WPU01110221,711413,
+Peppers_Bell,hand_harvested,annual,"Peppers, Bell Type",Peppers (Bell Type),WPU01130228,712406,
+Peppers_Jalapeno,hand_harvested,annual,"Peppers, Jalapeno",Jalapeno Peppers,,,
+Pineapples,import_placebo,perennial,Pineapples,Pineapples,,,
+Plantains,import_placebo,perennial,Plantains,Plantains,,,
+Plums,hand_harvested,perennial,Plums,Plums,WPU01110201,,
+Potatoes,mechanized,annual,Potatoes,Potatoes,WPU01130601|WPU01130602|WPU01130603|WPU01130604|WPU01130605,712112,SEFL01
+Radishes,hand_harvested,annual,Radishes,Radishes,,,
+Raspberries,hand_harvested,perennial,Raspberries,Raspberries,WPU01110224,,
+Spinach,hand_harvested,annual,Spinach,Spinach,WPU01130224,,
+Squash,hand_harvested,annual,"Squash, Zucchini|Squash, Yellow Straightneck|Squash, Yellow Crookneck|Squash, Butternut|Squash, Acorn|Squash, Grey",Squash,WPU01130231,,
+Strawberries,hand_harvested,annual,Strawberries,Strawberries,WPU01110222,711415,
+Sweet_Potatoes,hand_harvested,annual,Sweet Potatoes,Sweet Potatoes,WPU01130301,,
+Tangerines_Mandarins,hand_harvested,perennial,Tangerines|Clementines,Tangerines/Mandarins|Clementines,WPU01110108,,SEFK03
+Tomatillos,import_placebo,annual,Tomatillos,Tomatillos,,,
+Tomatoes,hand_harvested,annual,"Tomatoes|Tomatoes, Plum Type|Tomatoes, Grape Type|Tomatoes, Cherry",Tomatoes,WPU01130217,712311,SEFL03
+Watermelons,hand_harvested,annual,Watermelons,Watermelons,WPU01110303,,

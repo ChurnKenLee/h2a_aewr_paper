@@ -39,6 +39,7 @@ the remaining family and substep numbers are unchanged.
 | `06_nawspad_work_hours.R` | Derive regional work hours and seasonality | `nawspad.parquet` |
 | `07_h2a_prediction_elastic_net.py` | Fit cutoff-specific H-2A PPML models from climate normals, static soil features, and fixed 2011 employment | Stamped model Parquet and diagnostics |
 | `08_h2a_prediction_from_estimated_weights.py` | Score every completed compatible PPML model once per county | `h2a_prediction_using_elastic_net_by_cutoff.parquet` keyed by cutoff and county |
+| `09_ams_harmonize.py` | Harmonize cached USDA AMS MyMarketNews reports (`2004--2026`, excluding ornamentals) across Shipping Point FOB, Terminal Market (weekly within-SKU), Movement (Truck/Air/Boat + National Rail in physical pounds), and `FVWRETAIL` (`3324`) with import-first canonical string `state_fips` mapping and balanced core-hub flags | `ams_shipping_point_daily.parquet`, `ams_terminal_market_sku_weekly.parquet`, `ams_movement_daily.parquet`, `ams_movement_origin_monthly.parquet`, `ams_retail_specialty_crops_weekly.parquet`, `ams_origin_geo_audit.parquet`, `ams_harmonization_audit.json` |
 
 ## Dependencies
 

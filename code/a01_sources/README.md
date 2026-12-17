@@ -51,12 +51,13 @@ The sole numbering normalization is `a04_qcew_create_binaries.py`, now
 | `08_bea_farm_nonfarm_emp.py` | Extract archived county employment and farm-income tables (CAEMP25N and CAINC45, discontinued after 2022), the continuing CAINC5N farm-earnings lines, and map BEA combined areas to canonical counties | Trimmed BEA files and farm employment |
 | `09_01_h2a_prediction_pull_noaa.py` | Build annual county climate predictors | Climate basis Parquet |
 | `09_02_h2a_prediction_pull_gnatsgo.py` | Build county soil predictors | gNATSGO soil-cell Parquet |
-| `10_mymarketnews_get_reports.py` | Download USDA market reports | Manifest, headers, and report partitions |
+| `10_mymarketnews_get_reports.py` | Download USDA AMS MyMarketNews (MARS API v1.2, `2004--2026`) reports across `terminal`, `shipping`, `movement`, `retail_sc` (`FVWRETAIL` national + `Report by Region`), and optional `retail_dairy`/`retail_lpe` families (cache-only dry plan unless `H2A_ACQUIRE_MYMARKETNEWS=1`; supports `H2A_MYMARKETNEWS_FAMILIES`, `H2A_MYMARKETNEWS_START_YEAR`/`END_YEAR`, `H2A_MYMARKETNEWS_REFRESH_MANIFEST=1`, `H2A_MYMARKETNEWS_REFRESH_YEARS`) | Manifest, headers, `no_reports` cache, and partitioned raw report Parquets |
 | `11_risk_management_agency_summary_of_business_binaries.py` | Convert RMA Summary of Business archives | Coverage and type-practice-unit Parquet files |
 | `12_risk_management_agency_actuarial_data_master_binaries.py` | Inspect ADM price records and layouts | No persistent artifact yet |
 | `13_farm_labor_survey.py` | Parse annual FLS wages and pair quarterly regional worker/wage tables from the same release | `fls_region.parquet`, `fls_region_quarterly_workers.parquet`, `fls_region_quarterly_wages.parquet`, and auxiliary files |
 | `14_cps_morg_ag_wages.py` | Acquire/normalize IPUMS CPS Basic Monthly Outgoing Rotation Group (`2019-01`--`2026-10`, 93 non-ASEC samples, `ELIGORG == 1`) direct hourly wages, agricultural/placebo flags, and DDI-decoded nativity/settlement indicators (`H2A_ACQUIRE_CPS=1` for live IPUMS API extract) | `cps_morg_ag_wages.parquet` |
 | `15_acs_ag_wages_nativity.py` | Acquire/normalize filtered IPUMS USA ACS 1-year (`2008--2024`, `OCC2010` in `6040, 6050, 9640`) agricultural hourly wages with `CITIZEN`, `BPL`, `YRIMMIG`, `GQ`, `HISPAN`, and `EDUC` (leaving frozen `acs_1year_for_wages.parquet` untouched; `H2A_ACQUIRE_ACS_NATIVITY=1` for live IPUMS API extract) | `acs_ag_wages_nativity_micro.parquet` |
+| `16_bls_food_prices.py` | Download/cache comprehensive BLS food and agricultural monthly price series (`2004--2026`) directly via the official BLS Public Data API v2 (`BLS_API_KEY` in `.env`, cache-only dry plan unless `H2A_ACQUIRE_BLS_FOOD_PRICES=1`): `ap` Average Price Food (`U.S. + 4 Census regions`), `cu` complete CPI-U Food & Beverage hierarchy (`U.S. SA/NSA + 4 regions + 9 Census divisions + 23 MSAs`), and `wp` PPI Farm Products & Processed Foods (`WPU01*` individual crops + `WPU02*`) | `data/raw/bls_food_prices/manifest.json`, `bls_ap_food_prices.parquet`, `bls_cpi_food_prices.parquet`, `bls_ppi_food_prices.parquet` |
 
 ## Ordering and credentials
 
@@ -100,8 +101,8 @@ The sole numbering normalization is `a04_qcew_create_binaries.py`, now
 - Rebuild each county-bearing producer after changing the geographic contract;
   downstream scripts do not rename or repair stale artifact schemas.
 - `GOOGLE_GEMINI_API_KEY` is used by `02_02`, `03_02`, `06_03`, and `06_04`;
-  `GOOGLE_PLACES_API_KEY` by `02_02` (both only with `H2A_RUN_LOCATION_APIS=1`); `FRED_API_KEY` by `07`; and
-  `USDA_MYMARKETNEWS_API_KEY` by `10`. `04_06` uses `CENSUS_API_KEY` (only with
+  `GOOGLE_PLACES_API_KEY` by `02_02` (both only with `H2A_RUN_LOCATION_APIS=1`); `FRED_API_KEY` by `07`; `BLS_API_KEY` by `16` (only with `H2A_ACQUIRE_BLS_FOOD_PRICES=1`); and
+  `USDA_MYMARKETNEWS_API_KEY` by `10` (only with `H2A_ACQUIRE_MYMARKETNEWS=1`). `04_06` uses `CENSUS_API_KEY` (only with
   `H2A_ACQUIRE_QWI_DEMO=1`) and caches each state-industry-slice API response
   for resumable downloads.
 
