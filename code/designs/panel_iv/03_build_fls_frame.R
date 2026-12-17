@@ -101,13 +101,19 @@ farms <- iv_select_farm_floor(
   dplyr::filter(source_county_fips %in% counties$county_fips) %>%
   dplyr::rename(county_fips = source_county_fips)
 assert_geo_columns(farms, "county_fips")
+qwi <- iv_read(path_int("qwi_county_ag_demographics_earnings.parquet")) %>%
+  dplyr::filter(
+    slice_value == "all",
+    year %in% IV_FRAME_YEARS,
+    industry_code %in% c("111", "112")
+  )
 frame <- iv_build_frame(
   counties,
   iv_read(path_int("census_ag_hired_worker_duration_county.parquet")),
   state,
   farms,
   panel,
-  iv_read(path_int("qwi_county_ag_quarterly_employment.parquet")),
+  qwi,
   iv_read(path_int("bea_caemp25n_data_year.parquet"))
 )
 assert_geo_columns(frame, c("county_fips", "state_fips", "aewr_region_id"))

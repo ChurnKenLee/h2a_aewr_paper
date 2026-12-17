@@ -1,0 +1,40 @@
+\begin{table}[!htbp]
+\centering
+\caption{BLS QCEW Full Three-Quarter Window (2025Q4--2026Q2), Quarterly Progression, and Verified Statutory UI Coverage Splits}
+\label{tab:ag_wages_qcew_2026q2}
+\small
+\begin{tabular}{lcccccc}
+\toprule
+Specification / Sample & Counties & States & $\hat{\beta}$ & CV3J SE & Effect ($S{=}0.30, -\$4$) & 80\% MDE \\
+\midrule
+\multicolumn{7}{l}{\textit{Panel A: NAICS 111 (Crop Production) — Second-Look Update from 2025Q4--2026Q1 Interim to Full 2025Q4--2026Q2}} \\
+Nov 14 interim benchmark (2025Q4--2026Q1, equal wt.) & 1,451 & 47 & 0.0163$^{**}$ & [0.0068] & -1.94\% & 2.29\% \\
+Full 3-quarter window (2025Q4--2026Q2, equal wt.) & 1,419 & 47 & 0.0119$^{*}$ & [0.0061] & -1.42\% & 2.07\% \\
+Full 3-quarter window (employment-weighted) & 1,419 & 47 & 0.0058 & [0.0086] & -0.70\% & 2.91\% \\
+Full 3-quarter window (H-2A cash dose) & 1,419 & 47 & 0.0147$^{*}$ & [0.0075] & -1.75\% & 2.54\% \\
+Full 3-quarter window (commuting-zone exposure) & 1,419 & 47 & 0.0141$^{*}$ & [0.0078] & -1.68\% & 2.65\% \\
+Common-sample quarter: 2025Q4 & 1,419 & 47 & 0.0299$^{*}$ & [0.0150] & -3.53\% & 5.01\% \\
+Common-sample quarter: 2026Q1 & 1,419 & 47 & 0.0034 & [0.0144] & -0.41\% & 4.82\% \\
+Common-sample quarter: 2026Q2 (newly released peak) & 1,419 & 47 & 0.0025 & [0.0131] & -0.30\% & 4.41\% \\
+Prior-window lead (2024Q4--2025Q2) & 1,421 & 47 & -0.0150 & [0.0112] & 1.82\% & 3.77\% \\
+\midrule
+\multicolumn{7}{l}{\textit{Panel B: Verified Primary-Text State UI H-2A Coverage Splits (NAICS 111, 2025Q4--2026Q2) \& Industry Cross-Checks}} \\
+Verified UI-excluded (10 st.: FL,LA,ME,MI,MN,NC,NV,NY,TX,VA) & 444 & 10 & 0.0090 & [0.0082] & -1.08\% & 3.07\% \\
+Verified UI-excluded (10 states, employment-weighted) & 444 & 10 & 0.0039 & [0.0136] & -0.47\% & 5.01\% \\
+Verified UI-excluded excl.\ TX (9 states) & 347 & 9 & 0.0073 & [0.0093] & -0.88\% & 3.52\% \\
+Verified UI-covered (8 st.: AZ,CA,DE,GA,MD,OR,SC,WA) & 212 & 8 & 0.0254 & [0.0729] & -3.00\% & 24.81\% \\
+Verified UI-covered (8 states, employment-weighted) & 212 & 8 & 0.0172 & [0.0351] & -2.04\% & 12.85\% \\
+Unverified / ambiguous UI status (29 states) & 763 & 29 & 0.0117 & [0.0136] & -1.39\% & 4.61\% \\
+Frozen policy\_2025 3-state UI-excluded (FL,MN,NY) & 142 & 3 & 0.0161 & [0.7854] & -1.91\% & 99.36\% \\
+Industry check: NAICS 112 (Animal Production) & 1,179 & 45 & -0.0163 & [0.0154] & 1.97\% & 5.15\% \\
+Industry check: NAICS 115 (Ag.\ Support Services) & 593 & 43 & 0.0190 & [0.0139] & -2.26\% & 4.66\% \\
+Industry check: NAICS 1151 (Crop Support; $\approx$81\% supp.) & 235 & 29 & -0.0059 & [0.0338] & 0.72\% & 11.12\% \\
+Industry check: NAICS 115115 (FLCs; $\approx$90\% supp.) & 58 & 6 & -0.0190 & [0.2259] & 2.31\% & 61.18\% \\
+Placebo: NAICS 10 (All Private Industries) & 3,010 & 47 & 0.0024 & [0.0026] & -0.28\% & 0.88\% \\
+\bottomrule
+\end{tabular}
+\begin{minipage}{0.96\linewidth}
+\vspace{0.4em}\footnotesize
+\textit{Notes:} Post-inspection second-look update using the December 2, 2026 BLS QCEW release (complete 2025Q4--2026Q2 window) without altering any frozen \texttt{policy\_2025} artifacts. Each row regresses complete-pair YoY log weekly earnings change on $D = S_{\text{winsorized}} \times \Delta\text{AEWR}_{\text{US}}$ plus $S_{\text{winsorized}}$ and State FE, with exact leave-one-state-out CV3J jackknife SEs ($t(G-1)$) in brackets and 80\% MDE evaluated at $S=0.30, \Delta\text{AEWR}=-\$4$/hr ($D=-1.2$). Across 9 matched historical 3-quarter placebos (2016--2024) on NAICS 111, 0/9 achieve $p<0.05$ (range -0.0109 to 0.0099). Primary-text statutory UI audit explicitly checks expired 1980/1993 sunset clauses (reclassifying DE, GA, OR, SC as covered). $^{*}p<0.10$, $^{**}p<0.05$, $^{***}p<0.01$.
+\end{minipage}
+\end{table}

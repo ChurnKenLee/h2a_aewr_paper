@@ -28,14 +28,17 @@ code/a01_sources ──> code/b01_derived ──> code/c01_clean
 | Derived data | [`code/b01_derived`](code/b01_derived/) | Reusable upstream measures |
 | Shared clean | [`code/c01_clean`](code/c01_clean/) | `data/intermediate/county_year_merged.parquet` |
 | Shared build | [`code/c02_build`](code/c02_build/) | `data/processed/county_year_panel.parquet` |
-| Descriptives | [`code/descriptives`](code/descriptives/) | Two shared figures |
+| Descriptives | [`code/descriptives`](code/descriptives/) | Certified workers, county wage-gap map, and maps of regional AEWRs and October 2025 state rate changes |
 | DiD | [`code/designs/did`](code/designs/did/) | `data/processed/did_county_year_panel.parquet` and manuscript tables |
 | Full-panel bite | [`code/designs/bite`](code/designs/bite/) | `data/processed/bite_county_year_panel.parquet`, FE-PPML bite tables/figures, CV3J diagnostics, standalone domestic-floor margin, and `outputs/reports/bite_design.md` |
 | Panel IV | [`code/designs/panel_iv`](code/designs/panel_iv/) | Original moving-wage IV, deterministic R calibration, retained estimates and diagnostics |
 | Wooldridge–Mundlak–Chamberlain | [`code/designs/mundlak_chamberlain`](code/designs/mundlak_chamberlain/) | DuckDB/Polars linear-history OLS registry, constructed estimands, and analytic inference diagnostics |
 | AEWR-border ring | [`code/designs/border_discontinuity`](code/designs/border_discontinuity/) | Standalone bounded local redesign, preserved ring benchmarks, dependence/power audit and report |
 | Historical wage reforms | [`code/designs/wage_reforms`](code/designs/wage_reforms/) | Reversal and herder wage, participation, assignment-support and linkage diagnostics |
-| 2025 policy shift | [`code/designs/policy_2025`](code/designs/policy_2025/) | Offered-wage, complete FY2026 Q4 Track 1 county quantity, five-panel mechanism heterogeneity, and interim covered-earnings estimates, publication tables/figures, and integrated report |
+| 2025 policy shift | [`code/designs/policy_2025`](code/designs/policy_2025/) | Offered-wage, complete FY2026 Q4 Track 1 county quantity, five-panel mechanism heterogeneity, and skill-notch pass-through estimates, publication tables/figures, and integrated report |
+| Employer compliance | [`code/designs/employer_compliance`](code/designs/employer_compliance/) | Multi-regime employer lock-in, 2022 bond bunching, and 2023 occupation-rule pass-through / scrubbing tables, figures, and report |
+| Agricultural wages | [`code/designs/ag_wages`](code/designs/ag_wages/) | Four-pillar wage-effect analysis (QCEW `2026Q2` second look, CPS-MORG, QWI demographics, ACS nativity/GQ, verified state UI audit), publication tables/figures, and `outputs/reports/ag_wages.md` |
+| Crew-size adjustment | [`code/designs/crew_adjustment`](code/designs/crew_adjustment/) | 15-region `CV3J` + 100k stratified RI for Track 1 PPML and integer-rounded employer transitions, pre-policy hazard $h(d)$ stickiness decomposition, Kim–Wooldridge CDF-DiD tables/figures, and `outputs/reports/crew_adjustment.md` |
 | Narrow welfare | [`code/welfare`](code/welfare/) | Track-1-anchored certification-space producer-incidence envelope bounds grid, tables, report, and provenance manifest |
 
 The shared panel owns normalized source measures, reusable outcomes and
@@ -66,6 +69,8 @@ Run only a supported C-side branch:
 ./scripts/run_border_discontinuity.sh
 ./scripts/run_wage_reforms.sh
 ./scripts/run_policy_2025.sh
+./scripts/run_ag_wages.sh
+./scripts/run_crew_adjustment.sh
 ./scripts/run_mundlak_chamberlain.sh
 ./scripts/run_welfare.sh
 ```
@@ -88,12 +93,16 @@ The historical wage-reform runner is standalone and consumes cached source
 microdata; it writes `outputs/reports/wage_reforms.md` with explicit causal
 identification and data-recovery limits.
 The separate 2025 policy-shift runner consumes cached inputs and writes
-`outputs/reports/policy_2025.md`, `outputs/tables/table_policy_2025_{wages,quantity,mechanisms,earnings}.tex`,
-and `outputs/figures/fig_policy_2025_{wages,mechanisms}.{pdf,png}`. It runs the
+`outputs/reports/policy_2025.md`, `outputs/tables/table_policy_2025_{wages,quantity,mechanisms,skill_notch}.tex`,
+and `outputs/figures/fig_policy_2025_{wages,mechanisms,skill_notch}.{pdf,png}`. It runs the
 inspected wage-offer, complete FY2026 Q4 Track 1 county quantity, five-panel
-mechanism-heterogeneity, and 2025Q4–2026Q1 interim earnings specifications,
-validates all 703 ledger rows, and does not run the 2013 shutdown analysis. It
-remains outside `run_all.sh`.
+mechanism-heterogeneity, and skill-notch decomposition specifications,
+validates all 564 active ledger rows, and does not run the 2013 shutdown analysis.
+Covered agricultural earnings were superseded into the standalone agricultural-wages
+runner (`./scripts/run_ag_wages.sh`), which writes `outputs/reports/ag_wages.md`,
+`outputs/tables/table_ag_wages_{qcew_2026q2,cps_morg,qwi_acs}.tex`, and
+`outputs/figures/fig_ag_wages_{qcew_quarters,cps_event,qwi_acs_decomp}.{pdf,png}`.
+Both remain outside `run_all.sh`.
 The panel-IV runner executes stages 01--11 in R and retains the original
 moving-wage estimator with deterministic calibration; stages 10--11 are a
 diagnostic Kitagawa decomposition of its instrument and its sensitivity to

@@ -74,7 +74,9 @@ on the target moments described below.
 
 The frame begins with Census of Agriculture county hired-worker benchmarks.
 Its annual path is updated on the shared panel with disclosed all-ownership
-QCEW NAICS 111+112 employment first, QWI agricultural employment when QCEW is
+QCEW NAICS 111+112 employment first, QWI NAICS 111+112 beginning-of-quarter
+employment (`qwi_county_ag_demographics_earnings.parquet`, `slice_value == "all"`,
+`qwi_beg_employment`, from unified A01 `04_06_qwi_ag_demographics.py`) when QCEW is
 incomplete, and positive BEA hired-farm jobs as the final employment fallback.
 The original implementation uses forward growth from the latest preceding
 benchmark, sets annual state-raking factors to one and two-sided drift to zero,
@@ -313,7 +315,8 @@ each OEWS reporting area and therefore one wage level, so reallocating
 calibrated mass among them changes nothing. Stage 11, added at the user's
 request on 2026-11-09, shows what a county-level wage would do. It uses QWI
 average monthly earnings of stable NAICS 111/112 jobs
-(`qwi_county_ag_quarterly_earnings.parquet`, published values only), averaged
+(`qwi_county_ag_demographics_earnings.parquet`, `slice_value == "all"`,
+`year <= 2024`, published values only), averaged
 over quarters and both industries with stable-employment weights and deflated
 with the source-year PPI. Two variants are compared:
 

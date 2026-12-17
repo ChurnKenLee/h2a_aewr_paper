@@ -1,0 +1,19 @@
+{
+  "id": "ag_wages",
+  "title": "H-2A Program Effects on Agricultural Wages: Four-Pillar Empirical Evidence (2008-2026)",
+  "status": "post_inspection_second_look",
+  "equivalence_tolerance": 1e-10,
+  "second_look_disclosure": "Stage 01 updates the November 14, 2026 interim 2025Q4-2026Q1 QCEW earnings analysis in code/designs/policy_2025 to the complete three-quarter 2025Q4-2026Q2 window released December 2, 2026 without modifying any frozen policy_2025 inputs, hashes, or fixtures. All four pillars are post-inspection analyses.",
+  "inputs": [
+    "data/intermediate/qcew_county_ag_quarterly_earnings_2026q2.parquet",
+    "data/intermediate/qwi_county_ag_demographics_earnings.parquet",
+    "data/intermediate/cps_morg_ag_wages.parquet",
+    "data/intermediate/acs_ag_wages_nativity_micro.parquet",
+    "data/processed/county_year_panel.parquet",
+    "data/intermediate/aewr_rate_schedule.parquet",
+    "data/intermediate/aewr_occupation_skill_rates.parquet",
+    "data/intermediate/state_real_minwages.parquet",
+    "code/designs/ag_wages/sources/domestic_wage_exposure_frozen.csv",
+    "code/designs/ag_wages/sources/ui_h2a_statutes_verified.json"
+  ]
+}

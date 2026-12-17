@@ -1,0 +1,47 @@
+\begin{table}[!htbp]
+\centering
+\caption{Census QWI Demographic/Industry Decompositions (2007--2026Q1) and IPUMS USA ACS 1-Year Nativity Splits (2011--2024)}
+\label{tab:ag_wages_qwi_acs}
+\small
+\begin{tabular}{lcccccc}
+\toprule
+Dataset / Industry / Worker Group & $N$ & Clust. & Estimate & CV3J SE & 95\% CI / Effect & MDE / Pre-trend \\
+\midrule
+\multicolumn{7}{l}{\textit{Panel A: Census QWI October 2025 Episode — NAICS 111 (Crop) vs.\ NAICS 115 (Ag.\ Support / Contractors)}} \\
+QWI NAICS 111 (All): 2025Q4 EarnS & 1,926 & 45 & 0.0038 & [0.0215] & -0.46\% & 7.11\% \\
+QWI NAICS 111 (All): 2025Q4--2026Q1 EarnBeg & 1,919 & 45 & 0.0018 & [0.0157] & -0.22\% & 5.24\% \\
+QWI NAICS 111 (Hispanic): 2025Q4 EarnS & 669 & 41 & 0.0131 & [0.0135] & -1.56\% & 4.55\% \\
+QWI NAICS 111 (Non-Hispanic): 2025Q4 EarnS & 1,878 & 45 & 0.0083 & [0.0202] & -1.00\% & 6.71\% \\
+QWI NAICS 115 (All): 2025Q4 EarnS & 1,183 & 44 & 0.0323 & [0.0235] & -3.80\% & 7.77\% \\
+QWI NAICS 115 (Hispanic): 2025Q4 EarnS & 365 & 34 & 0.0796$^{***}$ & [0.0163] & -9.11\% & 5.48\% \\
+QWI NAICS 115 (Hispanic, emp.-weighted): 2025Q4 EarnS & 365 & 34 & 0.0457 & [0.0426] & -5.34\% & 13.73\% \\
+QWI NAICS 115 (Hispanic, UI-excluded): 2025Q4--2026Q1 EarnBeg & 124 & 6 & 0.1088$^{**}$ & [0.0390] & -12.24\% & 15.08\% \\
+QWI NAICS 115 (Less than HS): 2025Q4--2026Q1 EarnBeg & 376 & 35 & 0.0746$^{***}$ & [0.0241] & -8.57\% & 7.99\% \\
+QWI NAICS 115 (Less than HS, UI-excluded): 2025Q4--2026Q1 EarnBeg & 113 & 7 & 0.0793$^{**}$ & [0.0221] & -9.07\% & 8.51\% \\
+QWI NAICS 115 (Less than HS, emp.-weighted): 2025Q4--2026Q1 EarnBeg & 376 & 35 & 0.0293 & [0.0523] & -3.46\% & 16.55\% \\
+QWI NAICS 115 (High School): 2025Q4--2026Q1 EarnBeg & 578 & 39 & 0.0345$^{***}$ & [0.0102] & -4.06\% & 3.47\% \\
+\midrule
+\multicolumn{7}{l}{\textit{Panel B: Census QWI 2011--2024 Panel ($S_{08\text{--}10} \times \ln(\text{AEWR})$, County + Region $\times$ Year FE, 17-Region CV3J)}} \\
+QWI NAICS 111: All workers & 26,101 & 17 & 0.024$^{*}$ & [0.013] & [-0.004, 0.052] & Pre $p{=}$0.07 \\
+QWI NAICS 111: Hispanic & 9,506 & 17 & 0.012 & [0.030] & [-0.053, 0.076] & Pre $p{=}$0.42 \\
+QWI NAICS 111: Non-Hispanic & 25,568 & 17 & 0.027 & [0.016] & [-0.006, 0.061] & Pre $p{=}$0.30 \\
+QWI NAICS 111: Less than HS & 11,806 & 17 & -0.004 & [0.018] & [-0.042, 0.034] & Pre $p{=}$0.23 \\
+QWI NAICS 111 (All): Verified UI-excluded (10 st.) & 7,598 & 10 & 0.016 & [0.042] & [-0.080, 0.111] & --- \\
+QWI NAICS 111 (All): Verified UI-covered (8 st.) & 3,607 & 8 & -0.007 & [0.036] & [-0.092, 0.078] & --- \\
+\midrule
+\multicolumn{7}{l}{\textit{Panel C: IPUMS USA ACS 1-Year Microdata (2011--2024; $\ln(\text{hourly wage})$ on $\ln(\text{AEWR})$, State + Year FE, 17-Region CV3J)}} \\
+ACS All non-institutional ag workers & 133,323 & 17 & 0.166 & [0.143] & [-0.137, 0.468] & MDE 0.43 \\
+ACS U.S.-born household workers & 75,810 & 17 & -0.130 & [0.173] & [-0.496, 0.237] & MDE 0.52 \\
+ACS Non-Hispanic U.S.-born HH workers & 64,399 & 17 & -0.158 & [0.227] & [-0.640, 0.323] & MDE 0.68 \\
+ACS Hispanic U.S.-born HH workers & 11,409 & 17 & -0.021 & [0.270] & [-0.594, 0.552] & MDE 0.81 \\
+ACS All U.S. citizens (household) & 83,453 & 17 & -0.056 & [0.149] & [-0.373, 0.261] & MDE 0.45 \\
+ACS Settled non-citizen HH ($\ge 3$ yrs) & 37,388 & 17 & 0.472 & [0.295] & [-0.155, 1.098] & MDE 0.88 \\
+ACS Hispanic settled HH workers & 54,191 & 17 & 0.404$^{*}$ & [0.226] & [-0.075, 0.883] & MDE 0.67 \\
+ACS Recent non-citizen / non-inst.\ GQ (H-2A-exposed) & 8,203 & 17 & 0.574 & [0.667] & [-0.841, 1.989] & MDE 1.99 \\
+\bottomrule
+\end{tabular}
+\begin{minipage}{0.96\linewidth}
+\vspace{0.4em}\footnotesize
+\textit{Notes:} Panel A reports October 2025 episode YoY log earnings regressions in Census QWI (stable earnings \texttt{EarnS} for 2025Q4; beginning-of-quarter earnings \texttt{EarnBeg} for 2025Q4--2026Q1) with State FE and delete-one-state CV3J SEs; Effect column evaluates $S=0.30, \Delta\text{AEWR}=-\$4$/hr ($D=-1.2$). Panel B estimates 2011--2024 annual QWI \texttt{EarnS} on $S_{08\text{--}10} \times \ln(\text{AEWR})$ with County + Region $\times$ Year FE and 17-region CV3J SEs (pre-trend column shows 2008--2010 joint Wald $p$-value). Panel C estimates 2011--2024 IPUMS USA ACS 1-year individual $\ln(\text{hourly wage})$ on $\ln(\text{AEWR})$ controlling for age, age$^2$, sex, ethnicity, education, $\ln(\text{prevailing ag minimum wage})$, State FE, and Year FE (weighted by \texttt{PERWT}, 17-region CV3J; note that State+Year FE $\ln(\text{AEWR})$ reflects both floor pass-through and regional FLS wage co-movement). $^{*}p<0.10$, $^{**}p<0.05$, $^{***}p<0.01$.
+\end{minipage}
+\end{table}

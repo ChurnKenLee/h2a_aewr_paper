@@ -1,0 +1,35 @@
+\begin{table}[!htbp]
+\centering
+\caption{IPUMS CPS-MORG (2019--2026M10) Direct Individual Hourly Wage Regressions Around the October 2, 2025 AEWR Cut}
+\label{tab:ag_wages_cps_morg}
+\small
+\begin{tabular}{lcccccc}
+\toprule
+Worker Sample / Specification & $N$ & States & Elasticity $\hat{\beta}$ & CV3J SE & 95\% CI & 80\% MDE \\
+\midrule
+\multicolumn{7}{l}{\textit{Panel A: Oct 2, 2025 AEWR Cut DID (2022Q1--2026Q3; State + Former-Region $\times$ Year-Qtr FE, EARNWT)}} \\
+AEWR-occ ag workers (all private wage) & 2,440 & 46 & 0.550 & [0.693] & [-0.846, 1.945] & 1.984 \\
+AEWR-occ ag workers: U.S.-born citizens & 1,548 & 46 & 0.983 & [0.655] & [-0.337, 2.303] & 1.877 \\
+AEWR-occ ag workers: All U.S. citizens & 1,682 & 46 & 0.823 & [0.576] & [-0.337, 1.982] & 1.649 \\
+AEWR-occ ag workers: Settled domestic ($\ge 3$ yrs) & 2,274 & 46 & 0.477 & [0.569] & [-0.669, 1.624] & 1.630 \\
+AEWR-occ ag workers: Paid strictly hourly & 1,749 & 46 & 0.231 & [0.468] & [-0.711, 1.173] & 1.340 \\
+Any ag occ/ind: Settled domestic & 4,136 & 46 & 0.263 & [0.634] & [-1.014, 1.541] & 1.816 \\
+Crop production (IND 0170): Settled domestic & 2,120 & 46 & 0.081 & [0.759] & [-1.447, 1.609] & 2.172 \\
+Falsification placebo: Non-ag low-wage workers & 40,005 & 46 & 0.062 & [0.175] & [-0.290, 0.415] & 0.501 \\
+\midrule
+\multicolumn{7}{l}{\textit{Panel B: Higher-Precision 48-State FE (2022Q1--2026Q3) \& Pre-Rule Continuous $\ln(\text{AEWR})$ (2019Q1--2025Q3)}} \\
+Oct 2025 DID (48-state + Year-Qtr FE): Settled AEWR-occ & 2,908 & 48 & 0.216 & [0.282] & [-0.351, 0.784] & 0.808 \\
+Oct 2025 DID (48-state + Year-Qtr FE): U.S.-born AEWR-occ & 1,747 & 48 & 0.376 & [0.360] & [-0.349, 1.101] & 1.031 \\
+Oct 2025 DID (48-state + Year-Qtr FE): Crop settled & 2,815 & 48 & -0.288 & [0.333] & [-0.958, 0.381] & 0.952 \\
+Oct 2025 DID (48-state + Year-Qtr FE): Non-ag placebo & 47,119 & 48 & 0.093 & [0.078] & [-0.064, 0.250] & 0.223 \\
+Continuous 2019--2025Q3 $\ln(\text{AEWR})$: All AEWR-occ & 5,208 & 48 & 0.361$^{*}$ & [0.197] & [-0.036, 0.757] & 0.564 \\
+Continuous 2019--2025Q3 $\ln(\text{AEWR})$: U.S.-born & 3,030 & 48 & -0.115 & [0.343] & [-0.805, 0.575] & 0.981 \\
+Continuous 2019--2025Q3 $\ln(\text{AEWR})$: Settled domestic & 4,959 & 48 & 0.381$^{*}$ & [0.196] & [-0.013, 0.774] & 0.559 \\
+Continuous 2019--2025Q3 $\ln(\text{AEWR})$: Non-ag placebo & 73,765 & 48 & 0.051 & [0.095] & [-0.139, 0.242] & 0.271 \\
+\bottomrule
+\end{tabular}
+\begin{minipage}{0.96\linewidth}
+\vspace{0.4em}\footnotesize
+\textit{Notes:} IPUMS CPS Basic Monthly Outgoing Rotation Group (93 non-ASEC samples, January 2019--October 2026). Outcome is $\ln(\text{hourly wage})$ harmonized across \texttt{HOURWAGE}/\texttt{HOURWAGE2} and \texttt{EARNWEEK}/\texttt{EARNWEEK2}; controls include age, age$^2$, sex, Hispanic indicator, less-than-HS indicator, and $\ln(\text{prevailing ag minimum wage})$. \texttt{YRIMMIG} is decoded using the official IPUMS CPS Extract \#4 DDI interval codebook. All SEs are exact delete-one-state CV3J jackknife ($t(G-1)$). Wide agricultural MDEs in Panel A reflect small monthly CPS farmworker cell sizes; Oct 2022, Oct 2023, and Oct 2024 placebos are all null ($p \ge 0.10$). $^{*}p<0.10$, $^{**}p<0.05$, $^{***}p<0.01$.
+\end{minipage}
+\end{table}

@@ -66,7 +66,7 @@ Requires-Dist: pymupdf>=1.27.1
 Requires-Dist: optax>=0.2.7
 Requires-Dist: lineax>=0.1.0
 Requires-Dist: scikit-learn>=1.8.0
-Requires-Dist: jax[cuda13]==0.10.1; sys_platform == "linux"
+Requires-Dist: jax[cuda13]>=0.10.1; sys_platform == "linux"
 Requires-Dist: jax>=0.9.2; sys_platform != "linux"
 Requires-Dist: py7zr>=1.1.0
 Requires-Dist: liteparse>=2.0.8
@@ -90,9 +90,9 @@ code/a01_sources ──> code/b01_derived ──> code/c01_clean
                                               │
                                               v
                                        county_year_panel
-                         /       |        |        |        |        \
-                        v        v        v        v        v         v
-              descriptives     DiD   panel IV   MC dose   border ring   welfare
+                     /      |      |       |        |        |         \
+                    v       v      v       v        v        v          v
+          descriptives    DiD    bite  panel IV  MC dose  border ring  welfare
 ```
 
 | Branch | Owner | Principal artifact or output |
@@ -101,12 +101,18 @@ code/a01_sources ──> code/b01_derived ──> code/c01_clean
 | Derived data | [`code/b01_derived`](code/b01_derived/) | Reusable upstream measures |
 | Shared clean | [`code/c01_clean`](code/c01_clean/) | `data/intermediate/county_year_merged.parquet` |
 | Shared build | [`code/c02_build`](code/c02_build/) | `data/processed/county_year_panel.parquet` |
-| Descriptives | [`code/descriptives`](code/descriptives/) | Two shared figures |
+| Descriptives | [`code/descriptives`](code/descriptives/) | Certified workers, county wage-gap map, and maps of regional AEWRs and October 2025 state rate changes |
 | DiD | [`code/designs/did`](code/designs/did/) | `data/processed/did_county_year_panel.parquet` and manuscript tables |
-| Panel IV | [`code/designs/panel_iv`](code/designs/panel_iv/) | Panel-IV artifacts, retained tables, and diagnostics |
+| Full-panel bite | [`code/designs/bite`](code/designs/bite/) | `data/processed/bite_county_year_panel.parquet`, FE-PPML bite tables/figures, CV3J diagnostics, standalone domestic-floor margin, and `outputs/reports/bite_design.md` |
+| Panel IV | [`code/designs/panel_iv`](code/designs/panel_iv/) | Original moving-wage IV, deterministic R calibration, retained estimates and diagnostics |
 | Wooldridge–Mundlak–Chamberlain | [`code/designs/mundlak_chamberlain`](code/designs/mundlak_chamberlain/) | DuckDB/Polars linear-history OLS registry, constructed estimands, and analytic inference diagnostics |
-| AEWR-border ring | [`code/designs/border_discontinuity`](code/designs/border_discontinuity/) | Standalone screened border-ring direct-wage experiment and robustness audit |
-| Narrow welfare | [`code/welfare`](code/welfare/) | Certification-space producer incidence from one frozen certified-hours elasticity |
+| AEWR-border ring | [`code/designs/border_discontinuity`](code/designs/border_discontinuity/) | Standalone bounded local redesign, preserved ring benchmarks, dependence/power audit and report |
+| Historical wage reforms | [`code/designs/wage_reforms`](code/designs/wage_reforms/) | Reversal and herder wage, participation, assignment-support and linkage diagnostics |
+| 2025 policy shift | [`code/designs/policy_2025`](code/designs/policy_2025/) | Offered-wage, complete FY2026 Q4 Track 1 county quantity, five-panel mechanism heterogeneity, and skill-notch pass-through estimates, publication tables/figures, and integrated report |
+| Employer compliance | [`code/designs/employer_compliance`](code/designs/employer_compliance/) | Multi-regime employer lock-in, 2022 bond bunching, and 2023 occupation-rule pass-through / scrubbing tables, figures, and report |
+| Agricultural wages | [`code/designs/ag_wages`](code/designs/ag_wages/) | Four-pillar wage-effect analysis (QCEW `2026Q2` second look, CPS-MORG, QWI demographics, ACS nativity/GQ, verified state UI audit), publication tables/figures, and `outputs/reports/ag_wages.md` |
+| Crew-size adjustment | [`code/designs/crew_adjustment`](code/designs/crew_adjustment/) | 15-region `CV3J` + 100k stratified RI for Track 1 PPML and integer-rounded employer transitions, pre-policy hazard $h(d)$ stickiness decomposition, Kim–Wooldridge CDF-DiD tables/figures, and `outputs/reports/crew_adjustment.md` |
+| Narrow welfare | [`code/welfare`](code/welfare/) | Track-1-anchored certification-space producer-incidence envelope bounds grid, tables, report, and provenance manifest |
 
 The shared panel owns normalized source measures, reusable outcomes and
 controls, 2011 farm employment, current and lagged AEWR-p25 wage gaps, the
@@ -131,15 +137,49 @@ Run only a supported C-side branch:
 ./scripts/run_shared_panel.sh
 ./scripts/run_descriptives.sh
 ./scripts/run_did.sh
+./scripts/run_bite.sh
 ./scripts/run_panel_iv.sh
 ./scripts/run_border_discontinuity.sh
+./scripts/run_wage_reforms.sh
+./scripts/run_policy_2025.sh
+./scripts/run_ag_wages.sh
+./scripts/run_crew_adjustment.sh
 ./scripts/run_mundlak_chamberlain.sh
 ./scripts/run_welfare.sh
 ```
 
-The AEWR-border ring runner is a standalone experiment and is not called by
-`run_all.sh` or the manuscript workflow. The welfare runner is also standalone
-and intentionally stops until its elasticity contract is frozen.
+The AEWR-border runner is a standalone bounded investigation and is not called by
+`run_all.sh` or the manuscript workflow. The full-panel FE-PPML bite runner
+(`scripts/run_bite.sh`) is likewise standalone, reads the unified shared panel
+directly without modifying `code/designs/did/` or C01/C02, and writes
+`outputs/reports/bite_design.md` and `outputs/reports/bite_provenance.json`. The welfare runner (`scripts/run_welfare.sh`) is also standalone, evaluates the
+v2 Track-1-anchored certification-space envelope bounds grid (`01_narrow_welfare.py`
+and `02_validate_welfare.py`), and fails closed if any pinned SHA-256 hash or
+`policy_2025` source row in `code/welfare/elasticity_contract.toml` drifts.
+`./scripts/run_border_data_inputs.sh` separately reproduces the cached input
+corrections and affected consumer rebuilds, including the input-comparison
+report `outputs/reports/border_data_inputs.md`, a public-data plan and an unsent
+DOL archival draft. Non-public NASS access/custom tabulations are unavailable.
+See the [border README](code/designs/border_discontinuity/README.md) for scope
+and the explicit public-geocoding option.
+The historical wage-reform runner is standalone and consumes cached source
+microdata; it writes `outputs/reports/wage_reforms.md` with explicit causal
+identification and data-recovery limits.
+The separate 2025 policy-shift runner consumes cached inputs and writes
+`outputs/reports/policy_2025.md`, `outputs/tables/table_policy_2025_{wages,quantity,mechanisms,skill_notch}.tex`,
+and `outputs/figures/fig_policy_2025_{wages,mechanisms,skill_notch}.{pdf,png}`. It runs the
+inspected wage-offer, complete FY2026 Q4 Track 1 county quantity, five-panel
+mechanism-heterogeneity, and skill-notch decomposition specifications,
+validates all 564 active ledger rows, and does not run the 2013 shutdown analysis.
+Covered agricultural earnings were superseded into the standalone agricultural-wages
+runner (`./scripts/run_ag_wages.sh`), which writes `outputs/reports/ag_wages.md`,
+`outputs/tables/table_ag_wages_{qcew_2026q2,cps_morg,qwi_acs}.tex`, and
+`outputs/figures/fig_ag_wages_{qcew_quarters,cps_event,qwi_acs_decomp}.{pdf,png}`.
+Both remain outside `run_all.sh`.
+The panel-IV runner executes stages 01--11 in R and retains the original
+moving-wage estimator with deterministic calibration; stages 10--11 are a
+diagnostic Kitagawa decomposition of its instrument and its sensitivity to
+county-level QWI donor wages.
 
 Set `DRY_RUN=1` before a command to print its execution order without running
 it. See [`scripts/README.md`](scripts/README.md) for source/derived runners and
@@ -150,10 +190,14 @@ expected outputs.
 - `data/raw` contains source files and hand-maintained crosswalks.
 - `data/intermediate` contains exchange artifacts owned by one producer.
 - `data/processed` contains analysis-ready panels.
-- `outputs/figures` and `outputs/tables` contain retained manuscript products.
+- `outputs/figures` and `outputs/tables` contain retained empirical products.
+- `outputs/reports/border_redesign.md` is a generated methodological report;
+  its findings do not automatically enter the manuscript or welfare.
 - Geographic identifiers follow
   [`content/contracts/geographic-codes.md`](content/contracts/geographic-codes.md).
-- H-2A employer IDs and counts follow the reviewed FY2008--2024
+- The common county-year baseline covers 2008--2025; each design retains its
+  own declared estimation sample. The border baseline uses 2011--2025.
+- H-2A employer IDs and counts follow the FY2008--2026 Q4 (review pending)
   [worksite-business linkage contract](content/contracts/employer-linkage.md).
 - Old local Parquets may remain on disk, but only the artifacts documented
   above are supported.

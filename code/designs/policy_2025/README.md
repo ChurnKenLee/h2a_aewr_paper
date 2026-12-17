@@ -1,7 +1,8 @@
 # 2025 H-2A policy shift
 
-Standalone design for wage offers and covered agricultural earnings around the
-October 2, 2025 policy change. Read the [canonical design](../../../content/designs/policy-2025.md)
+Standalone design for H-2A wage offers, Track 1 county quantities, mechanism
+heterogeneity, and skill-notch pass-through around the October 2, 2025 policy
+change. Read the [canonical design](../../../content/designs/policy-2025.md)
 and [design registry](design.json) before changing behavior.
 
 The branch began as the November 16, 2026 migration of the inspected wage and
@@ -20,23 +21,42 @@ restoring `$7.25` federal-floor agricultural minimum wages for GA/WY
 (2024–2026) and AL/LA/MS/SC/TN (2026), adding an explicit `!anyNA(r$ag_min)`
 guard in `01_build_wages.R`, and re-baselining only the 48
 `schedule_envelope_*` rows in `tests/fixtures/wage_estimates.csv` while keeping
-all other wage-offer, pre-policy earnings, and interim earnings ledgers
-unchanged. On November 26, 2026 (`history/quantity_amendment_2026_11_26.json`)
+all other ledgers unchanged. On November 26, 2026 (`history/quantity_amendment_2026_11_26.json`)
 an additive Track 1 county quantity stage (`11_estimate_quantity.R`, 79 rows)
 extended the frozen 2026-11-02 Track 1 quantity design to the complete FY2026 Q4
 disclosure (`2,921` multi-state counties, `46` states, `15` former regions)
-without altering the 22 pinned source inputs or any of the 528 existing wage
-and earnings fixture rows. A second November 26, 2026 additive amendment
+without altering existing wage fixtures. A second November 26, 2026 additive amendment
 (`history/mechanisms_amendment_2026_11_26.json`) added stage
 `11b_estimate_mechanisms.R` (`96` rows across 5 mechanism panels, with
 Holm-adjusted `p`-values across 12 primary FY2025–FY2026 hypotheses) plus
 code-generated manuscript LaTeX tables and figures, pinning 2 additional cached
 local inputs (`croplandcros_county_crop_type_acres.parquet` and
-`h2a_with_fips.parquet`, bringing `sources/input_vintage.json` to 24 inputs)
-while keeping all 607 pre-existing wage, quantity, and earnings fixture rows
-invariant. Outcomes had been inspected before it. It does not run the 2013 shutdown analysis or import another
-design's numerical settings. Historical county decomposition/utilization and
-state-border power exercises remain separately documented references.
+`h2a_with_fips.parquet`). A third November 27, 2026 additive amendment
+(`history/skill_notch_amendment_2026_11_27.json`) added stage
+`11c_estimate_skill_notch.R` (`42` rows across 4 panels, with Holm-adjusted
+`p`-values across 6 primary FY2026 hypotheses) plus
+`table_policy_2025_skill_notch.tex` and
+`fig_policy_2025_skill_notch.{pdf,png}`. On November 29, 2026
+(`history/upstream_disclosure_integration_2026_11_29.json`), the three job-order
+requirement fields were integrated directly into upstream
+`code/a01_sources/02_01_h2a_match_locations.py` and
+`02_03_h2a_assign_worksite_counties.py`, retiring standalone
+`h2a_case_requirements.parquet`. On December 9, 2026
+(`history/earnings_supersession_2026_12_09.json`), the interim `2025Q4--2026Q1`
+and pre-policy QCEW earnings stages (`05_extract_earnings.py`,
+`06_estimate_earnings.R`, `09_extract_interim.py`, `10_estimate_interim.R`,
+`interim_helpers.R`, `tests/check_interim.R`, `tests/test_earnings.py`,
+`sources/ui_classification_review.json`, and `table_policy_2025_earnings.tex`)
+were retired after being superseded by the standalone four-pillar agricultural
+wages branch [`code/designs/ag_wages/`](../ag_wages/README.md) (full `2025Q4--2026Q2`
+QCEW release, verified 18-state statutory UI audit, Census QWI demographics,
+IPUMS CPS-MORG, and IPUMS USA ACS nativity microdata), narrowing
+`sources/input_vintage.json` to `9` active pinned source inputs (`+ 2` reusable
+filer caches) while keeping all `564` active wage, Track 1 quantity, mechanism,
+and skill-notch rows invariant at `1e-10`. Outcomes had been inspected before it.
+It does not run the 2013 shutdown analysis or import another design's numerical
+settings. Historical county decomposition/utilization and state-border power
+exercises remain separately documented references.
 
 ## Run
 
@@ -54,77 +74,76 @@ with `--vanilla`, validates results, publishes artifacts and cleans temporary
 files. A dry run does not read data, import R/Python, or access the network.
 
 On the initial migration, `POLICY2025_LEGACY_SCRATCH` may point to the earlier
-chapter scratch directory to reuse exactly three hash-verified dependencies:
-the two filer Parquets and the pre-policy QCEW extract. It does not import
-estimates or administrative artifacts. Subsequent runs use the retained design
-dependencies. If caches are absent, the design rebuilds them from local inputs.
-`sources/input_vintage.json` checks all 24 source files; drift stops the run
-and requires a documented vintage/specification update.
+chapter scratch directory to reuse the two hash-verified filer Parquets. It does
+not import estimates or administrative artifacts. Subsequent runs use the
+retained design dependencies. If caches are absent, the design rebuilds them
+from local inputs. `sources/input_vintage.json` checks all 9 active source
+files; drift stops the run and requires a documented vintage/specification
+update.
 
 ## Order and ownership
 
-The original stage numbers are retained to make the migration inspectable.
+The original stage numbers are retained to make the migration inspectable
+(retired QCEW earnings stages `05`, `06`, `09`, `10` live in `code/designs/ag_wages/`).
 
 | Stage | Responsibility |
 | --- | --- |
-| `00_prepare.py` | Verify registry, exposure/source vintage and reusable caches; rebuild filer inputs through `inputs/01_filer_records.py` and `inputs/02_rule_harness.py` when needed |
+| `00_prepare.py` | Verify registry, exposure/source vintage (9 active inputs) and reusable filer caches; rebuild filer inputs through `inputs/01_filer_records.py` and `inputs/02_rule_harness.py` when needed |
 | `01_build_wages.R` | Build filer–state–occupation and certification panels, state dose, allocation and floor audits |
 | `02_estimate_wages.R` | All 347 wage-offer fits, state deletions, composition, selection, heterogeneity and distribution checks |
-| `05_extract_earnings.py` | Pre-policy three-industry QCEW extraction; preserve full-window calendar/publication gate |
-| `06_estimate_earnings.R` | All 135 pre-policy fits, disclosure/quarter audit and frozen UI classification |
-| `09_extract_interim.py` | Verify and extract cached 2025/2026 archives using the same corrected aggregation |
-| `10_estimate_interim.R` | Interim, quarter, common-sample, lead, sensitivity and matched-placebo queue |
 | `11_estimate_quantity.R` | Complete FY2026 Q4 Track 1 county quantity response (79 fits), Q1–Q3 benchmark, Aug 3/Aug 26 cutoffs, placebos, S1–S5 sensitivities, and `epsilon_cost` conversion |
 | `11b_estimate_mechanisms.R` | Post-inspection FY2026 Q4 mechanism heterogeneity across 5 panels (96 fits, 12 Holm-adjusted primary hypotheses), `table_policy_2025_mechanisms.tex`, and `fig_policy_2025_mechanisms.{pdf,png}` |
-| `tests/check_interim.R`, `07_validate.R` | Period/suppression/geography/conservation checks, independent OLS/WLS/PPML, full-ledger equivalence (703 rows) |
-| `08_report.R` | Generated current report, complete specification appendix, `table_policy_2025_{wages,earnings}.tex`, and `fig_policy_2025_wages.{pdf,png}` |
+| `11c_estimate_skill_notch.R` | Post-inspection Amendment 3 FY2026 3-month Skill-I/Skill-II experience notch, tier-conditional pass-through waterfall, and within-state H-2ALC gap (42 fits, 6 Holm-adjusted primary hypotheses), `table_policy_2025_skill_notch.tex`, and `fig_policy_2025_skill_notch.{pdf,png}` |
+| `07_validate.R` | Geography/conservation checks, independent OLS/WLS/PPML, full-ledger equivalence across all 564 active rows |
+| `08_report.R` | Generated current report, complete specification appendix, `table_policy_2025_wages.tex`, and `fig_policy_2025_wages.{pdf,png}` |
 | `12_publish.R` | Retain validated products, record input/code/output hashes and verify published bytes |
 
 `inputs/` owns this design's unchanged R5/R7/R8 filer reconstruction. It uses
 shared name normalizers without changing the canonical worksite-business
 crosswalk. Frozen declarations under `history/` retain their original dates and
 paths as historical evidence, not runtime imports or new preregistrations.
-`registry.sha256` pins declarations, input vintage, exposure, UI review and
-migration comparison ledgers. Runtime implementation hashes are recorded in
+`registry.sha256` pins declarations, input vintage, and
+migration comparison ledgers (`domestic_wage_exposure_frozen.csv` moved
+byte-identically to `code/designs/ag_wages/sources/`). Runtime implementation hashes are recorded in
 the generated provenance. Do not automatically refresh frozen hashes.
 
 ## Inputs and retained products
 
 The branch consumes the shared county panel, allocated worksites, disclosure
-records, membership records, AEWR schedules, agricultural minimum wages, QWI,
-cached QCEW 2014–2024 quarterly ZIPs, and
-`data/raw/qcew_episode_2025_2026/{2025,2026}_qtrly_singlefile.zip` with their
-acquisition manifest. Filer reconstruction also uses the local raw disclosure
-workbooks. No source acquisition or credentials are part of the default run.
+records, membership records, AEWR schedules, agricultural minimum wages, and
+CroplandCROS crop-type shares. Filer reconstruction also uses the local raw
+disclosure workbooks. No source acquisition or credentials are part of the
+default run. Covered agricultural earnings (BLS QCEW `2026Q2`, Census QWI
+demographics, IPUMS CPS-MORG, IPUMS USA ACS nativity, and the primary-text
+state UI statute audit) are owned by [`code/designs/ag_wages`](../ag_wages/README.md).
 
 | Location | Contents |
 | --- | --- |
 | `data/intermediate/policy_2025/filer/` | `filer_cases.parquet`, `filer_ids.parquet` |
-| `data/processed/policy_2025/` | Wage occupation/certification panels; Track 1 county-FY quantity and mechanism panels; pre-policy and interim earnings panels |
-| `outputs/tables/policy_2025/` | Wage, Track 1 quantity, mechanism, and earnings coefficient ledgers, state deletions, cutoff audits, cost conversions, mechanism descriptives, distributions, coverage, floor, allocation, quarter and validation audits |
-| `outputs/tables/table_policy_2025_*.tex` | Booktabs summary tables for offered wages, Track 1 quantity, mechanism heterogeneity, and interim covered crop earnings |
-| `outputs/figures/fig_policy_2025_*.{pdf,png}` | Publication figures for offered-wage pass-through (`fig_policy_2025_wages`) and mechanism heterogeneity (`fig_policy_2025_mechanisms`) |
+| `data/processed/policy_2025/` | Wage occupation/certification panels; Track 1 county-FY quantity and mechanism panels |
+| `outputs/tables/policy_2025/` | Wage, Track 1 quantity, mechanism, and skill-notch coefficient ledgers, state deletions, cutoff audits, cost conversions, mechanism descriptives, distributions, coverage, floor, allocation, and validation audits |
+| `outputs/tables/table_policy_2025_*.tex` | Booktabs summary tables for offered wages, Track 1 quantity, mechanism heterogeneity, and skill-notch decomposition |
+| `outputs/figures/fig_policy_2025_*.{pdf,png}` | Publication figures for offered-wage pass-through (`fig_policy_2025_wages`), mechanism heterogeneity (`fig_policy_2025_mechanisms`), and skill-tier notch/pass-through decomposition (`fig_policy_2025_skill_notch`) |
 | `outputs/reports/policy_2025.md` | Current integrated findings |
-| `outputs/reports/policy_2025_specifications.md` | Every wage, pre-policy and interim coefficient row |
+| `outputs/reports/policy_2025_specifications.md` | Every active wage, Track 1 quantity, mechanism, and skill-notch coefficient row |
 | `outputs/reports/policy_2025/` | Input/vintage metadata, validation JSON and `provenance.json` |
 
-Apart from the wage window, regressions keep their nominal units, sample rules,
-weights and inference. The interim primary remains **2025Q4–2026Q1**, requiring both
-current/prior pairs; no missing quarter is imputed. The full three-quarter
-target is not substituted for this window. QWI remains unavailable if its
-declared periods are missing. The original guarded full-window workflow is
-documented in [the historical exploration README](../../../explorations/chapter_directions/README.md).
+Apart from the FY2026 Q4 wage/quantity window, regressions keep their nominal
+units, sample rules, weights and inference. The completed four-pillar
+replacement for the retired QCEW earnings workflow lives in
+[`code/designs/ag_wages`](../ag_wages/README.md).
 
 ## Validate
 
-The runner validates all 703 coefficient rows (347 wage, 79 Track 1 quantity,
-96 mechanism heterogeneity, 135 pre-policy earnings, and 46 interim earnings)
-against the reference ledgers recorded for the current vintage at absolute
-tolerance `1e-10`, including sample sizes, statuses, formulas, weights,
-standard errors and intervals. It also runs the 12 interim checks,
-`h2a_data_year.parquet` FY2012–FY2025 parity, mechanism conservation checks,
-independent quantity and mechanism PPML, and independent wage WLS. Source-vintage changes must
-preserve earlier results and declare new comparison expectations explicitly.
+The runner validates all 564 active coefficient rows (347 wage, 79 Track 1
+quantity, 96 mechanism heterogeneity, and 42 skill-notch / pass-through
+decomposition) against the reference ledgers recorded for the current vintage
+at absolute tolerance `1e-10`, including sample sizes, statuses, formulas,
+weights, standard errors and intervals. It also runs `h2a_data_year.parquet`
+FY2012–FY2025 parity, mechanism and experience-histogram conservation checks,
+independent quantity and mechanism PPML, and independent wage WLS (`309/309`
+checks, `45` published artifacts). Source-vintage changes must preserve earlier
+results and declare new comparison expectations explicitly.
 
 ```sh
 UV_CACHE_DIR=/tmp/h2a-uv-cache uv run --no-sync ruff check code/designs/policy_2025
@@ -135,8 +154,5 @@ zola check --skip-external-links
 zola build
 ```
 
-`tests/test_earnings.py` retains the extractor's seven edge checks. Export
-`05_extract_earnings.py` under `/tmp`, set `POLICY2025_WORK` to external scratch
-and `CD_EXPORTED_EARNINGS` to that exported file, then run the test through
-`uv run --no-sync python`. Validation demonstrates computational consistency;
-it does not establish causal identification or applicable legal wage floors.
+Validation demonstrates computational consistency; it does not establish causal
+identification or applicable legal wage floors.

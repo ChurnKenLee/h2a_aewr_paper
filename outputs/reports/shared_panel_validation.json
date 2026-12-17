@@ -29,7 +29,7 @@
     "data/processed/county_year_panel.parquet": "4e2e56d0884715ea0ff26b8251339c18748cc1966692a5ab0eac31171cf51b92",
     "data/intermediate/h2a_aggregated.parquet": "b6ed222b1b0c57120962d8f692132f38f61a13e589be71e2ff5efc90e456205d",
     "data/intermediate/h2a_allocated_worksites.parquet": "6b415382b669da35a0d58e796a7e27469121b357c3581ee3276d64abf97fc74c",
-    "data/intermediate/h2a_disclosure_records.parquet": "1ea7a2969e13ff62c787178f5d3bf61b6558f1919a04dc29e0d18b334b16e7dc",
+    "data/intermediate/h2a_disclosure_records.parquet": "30a3e9ced1e4cbe260f7ebdb28290e02ecae7a82ae2fab70f7fa9cae1a2a71ec",
     "data/raw/fred/WPU01.csv": "8bc03d26b4f80a96261906a1bbface637e9d299be1dac77b060f2ca1718f401e",
     "data/raw/h2a/H-2A_Disclosure_Data_FY2026_Q4.xlsx": "b1c14f7393be1ca64872f350cdf794a53e2a243778a62e65e1bf9dfcb5b6008b",
     "data/raw/h2a/H-2A_Addendum_B_Employment_FY2026_Q4.xlsx": "2be3952fc34adc7e1525fac99f24f01de0987f7150161e8e60396b4108e3a2b3"

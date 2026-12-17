@@ -57,18 +57,6 @@ cd_mean <- function(x, w) {
 }
 cd_keys <- function(d, keys) stopifnot(nrow(d) > 0, !anyDuplicated(d[keys]), !anyNA(d[keys]))
 cd_write <- function(x, out, name) readr::write_csv(x, file.path(out, name))
-# docs-ground:start policy-2025-complete-window
-cd_window <- function(q, tau) {
-  need <- tibble(year = c(tau-2L, tau-1L, tau-1L, tau-1L, tau, tau), qtr = c(4L,1L,2L,4L,1L,2L))
-  if (nrow(anti_join(need, distinct(q, year, qtr), by=c("year","qtr")))) stop("Missing quarter: no partial-window estimate")
-  cd_keys(q, c("county_fips","year","qtr"))
-  z <- q %>% semi_join(need, by=c("year","qtr")) %>% filter(disclosed, emp >= 10, is.finite(avg_wkly_wage), avg_wkly_wage > 0) %>%
-    mutate(lw=log(avg_wkly_wage))
-  z %>% inner_join(z %>% transmute(county_fips,year=year+1L,qtr,lw_l=lw,emp_l=emp), by=c("county_fips","year","qtr")) %>%
-    filter((year==tau-1L & qtr==4L) | (year==tau & qtr %in% 1:2)) %>% group_by(county_fips) %>%
-    summarise(nq=n(),change=mean(lw-lw_l),emp_l=mean(emp_l),.groups="drop") %>% filter(nq==3)
-}
-# docs-ground:end policy-2025-complete-window
 
 # Every requested fit, including an identification or deletion failure, gets a row.
 cd_fit <- function(d, formula, terms, spec, weight = NULL, track = "wage", tau = 2026L, tier = "R7") {

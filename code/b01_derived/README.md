@@ -34,7 +34,6 @@ the remaining family and substep numbers are unchanged.
 | `03_02_acs_immigrant_imputation.R` | Impute and aggregate immigrant agricultural labor | `acs_immigrant_imputed.parquet` |
 | `03_03_acs_cz_wage_quantile.R` | Estimate weighted commuting-zone wage quantiles | `acs_czone_wage_quantiles.parquet` |
 | `04_acs_qcew_crop_animal_employment_ratio.R` | Combine ACS and QCEW crop/animal employment shares | `acs_qcew.parquet` |
-| `05_01_acs_ag_wage.R` | Estimate ACS agricultural wage proxies | `acs_state_ag_wage.parquet` |
 | `05_02_oews_farm_wages.R` | Map source-published OEWS agricultural occupation employment and wages to counties while retaining reporting areas | `oews_county_area_year_occupation.parquet` |
 | `05_03_qcew_ag_wages.R` | Aggregate separate all-ownership NAICS 111, NAICS 112, and all-sector employment and nominal wage bills to 2010-vintage county-years | `qcew_county_year.parquet` |
 | `06_nawspad_work_hours.R` | Derive regional work hours and seasonality | `nawspad.parquet` |
@@ -52,7 +51,7 @@ the remaining family and substep numbers are unchanged.
   vintage can revise historical imputed hours (pooled mean) and business counts
   (full-vintage identity evidence), even when certified positions are unchanged.
 - `02` consumes A06 CDL acres and synthetic price/yield outputs.
-- Run `03_01` before `03_02`, `03_03`, `04`, and `05_01`.
+- Run `03_01` before `03_02`, `03_03`, and `04` (unused `05_01_acs_ag_wage.R` was retired after `code/a01_sources/15_acs_ag_wages_nativity.py` superseded ACS agricultural wage extraction).
 - `04` also requires A04 annual QCEW. `05_02` requires both A05 OEWS artifacts;
   it repeats each reporting area's source measures for its mapped counties,
   retains separate county-area-occupation rows, and leaves occupation pooling,

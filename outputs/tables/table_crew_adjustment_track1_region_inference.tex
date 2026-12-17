@@ -1,0 +1,29 @@
+\begin{table}[!htbp]
+\centering
+\caption{Track 1 County H-2A Quantity Response: 15-Former-Region Jackknife and 100,000-Draw Stratified Randomization Inference}
+\label{tab:crew_adjustment_track1_region_inference}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccccccc}
+\toprule
+Specification & Elasticity & 46-State 95\% CI & 15-Region 95\% CI & SE Change & MDE (46 $\rightarrow$ 15) & $p_{\text{RI,100k}}$ (Stud.) & $p_{\text{RI,5k}}$ (Exact) & AZ--NM Share \\
+\midrule
+\multicolumn{9}{l}{\textit{Panel A: Complete FY2025--FY2026 County PPML (2,921 counties, 46 states, 15 former AEWR regions)}} \\
+PPML certified hours (linear \$/hr) & -0.078 & [-0.60, 0.44] & [-0.45, 0.29] & -33.4\% & 0.72 $\rightarrow$ 0.48 & 0.603 & 0.733 & 80.3\% \\
+PPML certified hours ($\ln$ statutory rate) & -0.062 & [-0.45, 0.33] & [-0.33, 0.20] & -35.7\% & 0.54 $\rightarrow$ 0.35 & 0.507 & 0.692 & 80.4\% \\
+PPML certified positions (linear \$/hr) & 0.064 & [-0.31, 0.44] & [-0.23, 0.35] & -27.5\% & 0.52 $\rightarrow$ 0.38 & 0.606 & 0.612 & 47.6\% \\
+PPML certified positions ($\ln$ statutory rate) & 0.057 & [-0.22, 0.33] & [-0.15, 0.27] & -27.2\% & 0.38 $\rightarrow$ 0.28 & 0.448 & 0.539 & 46.2\% \\
+\midrule
+\multicolumn{9}{l}{\textit{Panel B: Pre-Policy Placebo (FY2024--FY2025, FY2026 within-region doses assigned to FY2025)}} \\
+Placebo FY2024--FY2025: certified hours & -0.033 & [-0.29, 0.23] & [-0.26, 0.19] & -19.5\% & 0.36 $\rightarrow$ 0.29 & 0.710 & 0.736 & 0.2\% \\
+Placebo FY2024--FY2025: certified positions & -0.020 & [-0.20, 0.16] & [-0.16, 0.12] & -26.8\% & 0.25 $\rightarrow$ 0.18 & 0.752 & 0.760 & 41.2\% \\
+\bottomrule
+\end{tabular}%
+}
+
+\begin{minipage}{0.98\linewidth}
+\vspace{0.4em}\footnotesize
+\textit{Notes:} Exact algebraic reproduction of Track 1 county PPML (\texttt{policy\_2025}, County and Former-Region $\times$ FY fixed effects) comparing published delete-one-state jackknife (46 states, $t(45)$) against design-consistent delete-one-former-region jackknife (15 multi-state regions, $t(14)$). Under Former-Region $\times$ FY fixed effects, five regions are two-state dyads (AZ--NM, OR--WA, NC--VA, OK--TX, IA--MO; 37.8\% of sample hours); deleting either state removes the exact same pairwise contrast twice, mechanically inflating 46-state jackknife variance by more than $2\times$ on dyads. $p_{\text{RI,100k}}$ (Stud.) reports two-sided 100,000-draw within-former-region restricted-null $G$-space Fisher randomization $p$-values studentized by the 15-region jackknife; $p_{\text{RI,5k}}$ (Exact) reports 5,000 exact nonlinear Newton PPML permutations (unstudentized, matching the 100k unstudentized $G$-space $p$-values within 0.004). AZ--NM Share is the share of 15-region jackknife variance carried by the AZ--NM region (Bell--McCaffrey effective degrees of freedom $= 1.29$ for primary hours, $p_{\text{BM}} = 0.715$). Stars denote 15-region jackknife significance ($^{*}p<0.10$, $^{**}p<0.05$, $^{***}p<0.01$).
+\end{minipage}
+\end{table}

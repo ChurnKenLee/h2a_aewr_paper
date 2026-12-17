@@ -1,13 +1,16 @@
 +++
 title = "2025 H-2A policy shift"
-description = "Separate design for offered wages, Track 1 county H-2A quantities, mechanism heterogeneity, and covered crop earnings on the complete FY2026 H-2A disclosure, with the partial earnings window."
+description = "Separate design for offered wages, Track 1 county H-2A quantities, mechanism heterogeneity, and skill-tier experience notch on the complete FY2026 H-2A disclosure (covered crop earnings superseded by code/designs/ag_wages)."
 [extra]
 scopes = ["code/designs/policy_2025", "scripts/run_policy_2025.sh", "outputs/reports/policy_2025.md"]
 +++
 
 `code/designs/policy_2025` owns the current wage-offer, Track 1 county H-2A
-quantity, five-panel mechanism-heterogeneity, and covered-earnings analyses of
-the October 2, 2025 shift. The user requested this separate design on November
+quantity, five-panel mechanism-heterogeneity, and skill-tier experience-notch
+analyses of the October 2, 2025 shift. Covered agricultural earnings were
+superseded on December 9, 2026 (`history/earnings_supersession_2026_12_09.json`)
+by the standalone four-pillar [agricultural wages branch](@/designs/ag-wages.md).
+The user requested this separate design on November
 16, 2026, as a migration after inspecting outcomes. On November 21, 2026 the
 user made the complete FY2026 H-2A disclosure (Q4 release) the baseline and
 released the design from preserving its earlier specification: the wage window
@@ -34,9 +37,26 @@ hypotheses) alongside code-generated publication LaTeX tables and figures,
 pinning 2 additional cached inputs (`croplandcros_county_crop_type_acres.parquet`
 and `h2a_with_fips.parquet`, 24 inputs total) while keeping all 607
 pre-existing wage, quantity, and earnings rows invariant (`max_abs_diff <=
-1.78e-15`). None of these updates is a new preregistration.
-The [earlier chapter exploration](@/designs/chapter-directions.md) remains a
-historical record; its 2013 administrative-interruption analysis is excluded.
+1.78e-15`). A third November 27, 2026 additive amendment
+(`history/skill_notch_amendment_2026_11_27.json`) added stage
+`11c_estimate_skill_notch.R` (42 rows across four panels with Holm step-down
+control over 6 primary FY2026 hypotheses) quantifying the October 2, 2025 IFR
+3-month Skill-I/Skill-II experience notch, tier-conditional offered-wage
+pass-through waterfall, and within-state H-2ALC contractor intermediation gap
+plus `table_policy_2025_skill_notch.tex` and
+`fig_policy_2025_skill_notch.{pdf,png}`, keeping all 703 pre-existing rows
+invariant (`745` total validated rows, `416` validation checks, `62` published
+artifacts). On November 29, 2026
+(`history/upstream_disclosure_integration_2026_11_29.json`), the three job-order
+requirement fields were integrated directly into upstream
+`code/a01_sources/02_01_h2a_match_locations.py` and
+`02_03_h2a_assign_worksite_counties.py`, retiring standalone
+`h2a_case_requirements.parquet`, returning `sources/input_vintage.json` to `24`
+pinned inputs, and preserving exact `1e-10` reproduction across all `745`
+validated rows (`max_abs_diff = 0.0` on wage, earnings, and skill-notch
+fixtures; `<= 1.46e-11` overall). None of these updates is a new preregistration.
+The retired pre-migration chapter exploration and its 2013
+administrative-interruption analysis are excluded from this repository.
 The historical wage-reform and statewide-border power designs remain separate.
 
 The registry and its historical declarations fix the estimands, source vintage,
@@ -48,7 +68,7 @@ runners, while `code/welfare/` consumes its published wage and quantity CSVs by
 pinned SHA-256. Neither the migration nor subsequent dated amendments promote a
 causal claim.
 
-{{ <grounding path="scripts/run_policy_2025.sh" anchor="policy-2025-runner" sha256="d42641a3a0db58aa50419820420202a9b722f90c19122feceee702e960e7eee0" /> }}
+{{ <grounding path="scripts/run_policy_2025.sh" anchor="policy-2025-runner" sha256="e7874f3ffb9a4ef3566d3366d4665707cc63f003ee6b1dd76767e0cd74943988" /> }}
 
 ## Offered-wage estimand
 
@@ -178,42 +198,65 @@ hypotheses are jointly adjusted via Holm step-down $p$-values
   [-0.304, +0.218]`, and observed non-imputed `mean_weekly_hours` `+0.016
   [-0.044, +0.077]` (`MDE 0.08`).
 
-## Covered-earnings estimand
+## Skill-tier experience notch and pass-through decomposition (FY2025--FY2026)
 
-The current primary is the user-authorized November 14 interim window:
-the mean of the 2025Q4 and 2026Q1 year-over-year log changes in private crop
-production average weekly earnings. Each county must have both current/prior
-pairs, positive disclosed earnings and employment of at least ten in all four
-observations. States require at least two eligible counties. Missing periods
-stop the requested window; missing county observations exclude the county
-from that window and are never imputed.
+Stage `11c_estimate_skill_notch.R` (`history/skill_notch_amendment_2026_11_27.json`,
+integrated into upstream disclosure records on November 29, 2026 via
+`history/upstream_disclosure_integration_2026_11_29.json`) reads harmonized
+`work_experience_months` directly from upstream
+`data/intermediate/h2a_disclosure_records.parquet` across continuing R7
+filer--state--occupation cells and FY2022--FY2026 field H-2A filings. In FY2026
+pre-August-3 non-MW-binding field cases, requiring 3+ months of stated
+agricultural work experience creates a sharp statutory wage cliff: `83.6%` of
+`2-month` orders land at Skill I (`$13.28/hr`; `81.4%` and `$13.51/hr` pooling
+`1--2 months`) versus `84.0%` of `3-month` orders landing at Skill II
+(`$17.32/hr`, a `+$4.04/hr` cliff from 2 to 3 months and `+$3.82/hr` relative to
+1--2 months pooled). Immediately in `2025Q4`, field orders
+specifying 2 months jumped roughly tenfold (`2.69%--2.87%` in FY2022--FY2025 to
+`27.13%` in FY2026; `33.1%` in `2026Q2`), and `35.8%` of continuing 3-month
+direct growers and `45.1%` of H-2ALC contractors switched to literally 2 months
+(versus `0.17%` and `0.47%` in the FY2024--FY2025 placebo).
 
-{{ <grounding path="code/designs/policy_2025/interim_helpers.R" anchor="policy-2025-interim-window" sha256="27e55643bb8c0dbfd9870c66c677fe945a396b263cda54467dfb249830cd921d" /> }}
+Across `42` declared rows with exact delete-one-state `CV3J` inference and
+Holm step-down adjustment over six declared primary FY2026 hypotheses:
+- **Tier-conditional pass-through waterfall**: Baseline R7 pass-through
+  (`0.623 [0.100]`) rises to `0.716 [0.089]` on clean common-SOC single-state
+  orders (`0.719 [0.090]` dropping 7 MW-binding states), and reaches **`0.850
+  [0.050]`** (`Holm p < 0.001`) on actual FY2026 Skill-I filings (`exp1 <= 2`
+  mo), **`0.904 [0.042]`** (`Holm p < 0.001`) at FY2025 AEWR, and **`1.005
+  [0.181]`** (`Holm p < 0.001`) on Skill-II filings (`exp1 >= 3` mo) regressed
+  on their actual Skill-II statutory cut.
+- **Within-state H-2ALC intermediation**: Within `state_fips + soc` FE,
+  H-2ALCs shave `>= 3` mo down to `<= 2` mo **`+11.6 pp`** (`CV3J SE 0.024`,
+  `Holm p < 0.001`; position-weighted `+5.8 pp [0.053]`; placebo `+2.3 pp`)
+  more aggressively than direct growers and pass through **`+0.344`**
+  (`SE 0.164`, `Holm p = 0.087`, hours-weighted; equal-weighted `+0.027
+  [0.143]`; placebo `-0.059`) more of the Skill-I cut—a gap that collapses to
+  `+0.081 [0.062]` once conditioning on actual FY2026 `exp1 <= 2` mo.
+- **Preserved clean nulls**: Continuous state `Skill II - Skill I` notch slope
+  (`-0.045 [0.052]`, `Holm p = 0.397`), firm size (`-0.002 [0.031]`), 2008--2024
+  program tenure (`-0.017 [0.043]`), and multi-state firm cross-state pay
+  compression (`-0.068 [0.107]`) remain explicitly in the ledger.
 
-Intensity is mean 2022–2024 H-2A certified positions per fixed-2011 farm
-employment, winsorized at its 99th percentile. The county exposure/dose table
-was rebuilt on November 21, 2026 from the FY2026 Q4 panel with the unchanged
-`explorations/episode_2025/09_domestic_wage_exposure.R`; it differs from the
-earlier table in 42 Northeastern counties and has SHA-256
-`848295a07cd1a5d21a91d115c9a1ee958d1bab7935799da6e15764b10b865669`.
-The regressor is intensity times the statutory dollar cut, with intensity and
-state effects included and equal county weights. There is no added trend,
-instrument, normalization, seed, new resource guard or sample restriction.
+## Covered-earnings supersession (December 9, 2026)
 
-Employment weights, H-2A cash dose, commuting-zone exposure and omission of
-the intensity control remain sensitivities. The design also retains separate
-quarters, the same two-quarter sample in each quarter, the full prior-window
-lead, matched Q4/Q1 placebos for 2016–2024, the earlier three-quarter pre-policy
-diagnostics, frozen UI splits, animal and all-private comparisons. QWI is
-secondary and unavailable unless the same declared periods are present.
-
-The earlier full target is 2025Q4–2026Q2 with all six prior/current observations.
-Its implementation and publication guard are preserved, and its historical
-acquisition command remains separately documented. It is not invoked by the
-current runner. The interim and any later full-window update are multiple
-looks at already inspected outcomes, not independent confirmations.
-
-{{ <grounding path="code/designs/policy_2025/helpers.R" anchor="policy-2025-complete-window" sha256="51503cc63e3c408ca15f7621b3026f35d2590fce8a7127d37bf993aca976e50c" /> }}
+Following the December 2, 2026 publication of the BLS QCEW `2026Q2` singlefile
+and the user's December 9, 2026 consolidation instruction
+(`history/earnings_supersession_2026_12_09.json`), the exploratory November 14,
+2026 interim `2025Q4--2026Q1` earnings stages (`05_extract_earnings.py`,
+`06_estimate_earnings.R`, `09_extract_interim.py`, `10_estimate_interim.R`,
+`interim_helpers.R`, `tests/check_interim.R`, `tests/test_earnings.py`,
+`sources/ui_classification_review.json`, and `table_policy_2025_earnings.tex`)
+were retired from this branch. All covered agricultural earnings and domestic
+wage-spillover analyses—including the full three-quarter `2025Q4--2026Q2` QCEW
+window, the 18-state primary-text UI statute audit, expanded Census QWI
+demographics, IPUMS CPS-MORG direct hourly wages, and IPUMS USA ACS
+nativity/group-quarters microdata—are now owned by the standalone
+[agricultural wages branch](@/designs/ag-wages.md) (`code/designs/ag_wages/`,
+`scripts/run_ag_wages.sh`). The frozen 2022--2024 county exposure table
+(`domestic_wage_exposure_frozen.csv`) moved byte-identically to
+`code/designs/ag_wages/sources/`, while immutable historical amendment records
+under `history/` remain retained.
 
 ## Inference and interpretation
 
@@ -233,26 +276,27 @@ No welfare elasticity or general labor-market spillover follows automatically.
 
 ## Validation and ownership
 
-The runner requires all 24 recorded source hashes (`sources/input_vintage.json`),
-pins exposure and UI classification, and compares all 703 coefficient rows (347
-wage, 79 Track 1 quantity, 96 mechanism-heterogeneity, 135 pre-policy earnings,
-and 46 interim earnings) to the reference ledgers recorded for the current
-vintage at absolute tolerance 1e-10. Samples, formulas, weights, failed
-statuses, p-values, Holm adjustments, standard errors and confidence intervals
-are included. Independent base-R WLS/OLS, quantity PPML, and mechanism PPML
-spot checks, `h2a_data_year.parquet` FY2012--FY2025 parity, exact subgroup
-conservation checks, allocation conservation, CDF ordering, complete periods,
-suppression and canonical string-key checks are retained (`356/356` validation
-checks plus `12/12` interim checks).
+The runner requires all 9 active recorded source hashes (`sources/input_vintage.json`),
+pins exposure and design contracts (`registry.sha256`), and compares all 564
+active coefficient rows (347 wage, 79 Track 1 quantity, 96
+mechanism-heterogeneity, and 42 skill-notch / pass-through decomposition)
+to the reference ledgers recorded for the current vintage at absolute tolerance
+1e-10. Samples, formulas, weights, failed statuses, p-values, Holm adjustments,
+standard errors and confidence intervals are included. Independent base-R
+WLS, quantity PPML, and mechanism PPML spot checks, `h2a_data_year.parquet`
+FY2012--FY2025 parity, exact subgroup and monthly-experience histogram
+conservation checks, allocation conservation, CDF ordering, and canonical
+string-key checks are retained.
 
 The branch writes filer exchange artifacts to `data/intermediate/policy_2025`,
 analysis panels (including `quantity_county_fy.parquet` and
 `mechanisms_county_fy.parquet`) to `data/processed/policy_2025`,
 estimates/audits and publication LaTeX tables
-(`table_policy_2025_{wages,quantity,mechanisms,earnings}.tex`) to
-`outputs/tables/`, publication figures (`fig_policy_2025_{wages,mechanisms}.{pdf,png}`)
+(`table_policy_2025_{wages,quantity,mechanisms,skill_notch}.tex`) to
+`outputs/tables/`, publication figures
+(`fig_policy_2025_{wages,mechanisms,skill_notch}.{pdf,png}`)
 to `outputs/figures/`, and reports/provenance to `outputs/reports/`. The
-publisher verifies copied bytes across all 52 retained artifacts and records a
+publisher verifies copied bytes across all retained artifacts and records a
 complete manifest. A further source refresh or empirical revision requires a
 dated record under `history/`; it must not silently replace the comparison
 ledgers or change an upstream schema in this consumer.

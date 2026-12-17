@@ -1,0 +1,30 @@
+{
+  "id": "crew_adjustment_v1",
+  "created_date": "2026-12-15",
+  "authorization": "User, 2026-12-15: Approved Option A minimalist applied-econometrics promotion (15-former-region CV3J dyad correction + 100k restricted-null stratified G-space RI on Track 1 and employer transitions, integer-rounded crew-size hygiene, pre-policy spell-duration hazard h(d) stickiness decomposition, and Kim-Wooldridge Logit QMLE CDF-DiD with uniform KS 100k RI) as a standalone validated pipeline branch.",
+  "status": "post_inspection_standalone_branch",
+  "equivalence_tolerance": 1e-10,
+  "ri_draws": 100000,
+  "exact_newton_ri_draws": 5000,
+  "ri_seed": 20261215,
+  "expected_rows": {
+    "audit_float_dust_by_fy": 17,
+    "audit_float_dust_keep_impact": 10,
+    "track1_region_inference": 6,
+    "crew_transitions_jk15_ri100k": 23,
+    "stickiness_hazard_by_size": 30,
+    "stickiness_hazard_slope_tests": 15,
+    "stickiness_fein_crosscheck": 10,
+    "cdf_did_kim_wooldridge": 88,
+    "cdf_did_uniform_ks": 8
+  },
+  "inference": "Primary inference uses exact delete-one-former-region jackknife (15 multi-state former AEWR regions, t(14), with Bell-McCaffrey effective degrees of freedom) paired with 100,000-draw within-region restricted-null G-space Fisher randomization inference (studentized by 15-region jackknife, plus uniform Kolmogorov-Smirnov sup_c |t_JK15(c)| over 11 DHS cutoffs). 46-state CV3J is reported alongside for exact transparency against published policy_2025 tables.",
+  "caveats": [
+    "All analyses in this branch are post-inspection promotions on cached local inputs; not a preregistration.",
+    "Track 1 15-region CV3J removes mechanical >2x variance double-counting on the 5 two-state dyads (AZ-NM, OR-WA, NC-VA, OK-TX, IA-MO), tightening primary hours 95% CI from [-0.60, +0.44] to [-0.45, +0.29], but AZ-NM still carries 80.3% of 15-region variance (Bell-McCaffrey effective df = 1.29).",
+    "Nominal FY2026 equal-employer crew expansion (+1.20 pp up; +1.70 to +1.92 pp on 1-4 worker farms at g > 0 and g > +0.25) is substantially attenuated by pre-policy trends: the FY2024->2025 placebo on 1-4 worker farms already shows +1.34 to +1.40 pp (p_JK15 = 0.015-0.048), accounting for roughly three-quarters of the FY2026 small-farm estimate.",
+    "Medium 5-24 (KS p = 0.457), large 25+ (KS p = 0.771), and cap-100 worker-weighted (KS p = 0.488) CDF-DiD specifications are flat null across all 11 DHS cutoffs.",
+    "Under uncapped baseline-worker (w0) weighting, the left-tail exit shift (+0.87 pp, KS p = 0.030) is driven by a handful of idiosyncratic large firm exits (e.g., Hamilton Growers 1,072 -> 0 in GA) and disappears once employer influence is capped at 100 workers.",
+    "Pre-policy (FY2011-2025) adjustment hazards h(d) decline steeply with spell duration in all 5 size bins and within both direct growers and H-2ALCs, falsifying homogeneous fixed-cost (S,s) adjustment models in favor of permanent employer stability heterogeneity and small-integer discreteness."
+  ]
+}

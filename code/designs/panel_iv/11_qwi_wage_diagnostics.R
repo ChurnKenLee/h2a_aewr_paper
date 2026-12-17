@@ -1,7 +1,7 @@
 # Purpose: Compare the instrument's weight/wage decomposition and first stages
 # under the design OEWS wage and under an OEWS wage adjusted by annual county
 # QWI factors, with weights recalibrated on the adjusted wage.
-# Inputs: qwi_county_ag_quarterly_earnings.parquet, the stage 04 calibration
+# Inputs: qwi_county_ag_demographics_earnings.parquet, the stage 04 calibration
 #   inputs and weights, panel_iv_county_donor_frame.parquet,
 #   panel_iv_instrument_cluster_year.parquet, the stage 10 decomposition,
 #   panel_iv_county_year.parquet, the shared county panel and PPI.
@@ -67,15 +67,17 @@ ppi <- read_parquet(path_int("ppi_2012.parquet")) %>%
   transmute(source_year = as.integer(year), source_year_ppi_2012 = as.numeric(ppi_2012))
 
 # Annual real county QWI earnings ---------------------------------------------
-qwi <- iv_read(path_int("qwi_county_ag_quarterly_earnings.parquet"))
+qwi <- iv_read(path_int("qwi_county_ag_demographics_earnings.parquet"))
 iv_require_columns(
   qwi,
   c(
-    "county_fips", "year", "qtr", "industry_code", "qwi_stable_employment",
-    "qwi_stable_monthly_earnings", "qwi_stable_monthly_earnings_status"
+    "county_fips", "year", "qtr", "industry_code", "slice_value",
+    "qwi_stable_employment", "qwi_stable_monthly_earnings",
+    "qwi_stable_monthly_earnings_status"
   ),
   "QWI earnings"
 )
+qwi <- qwi %>% filter(slice_value == "all", year <= 2024L)
 assert_geo_columns(qwi, "county_fips", allow_na = character())
 qwi_annual <- qwi %>%
   filter(

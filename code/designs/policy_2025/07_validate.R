@@ -1,4 +1,4 @@
-source("code/designs/policy_2025/interim_helpers.R")
+source("code/designs/policy_2025/helpers.R")
 out <- id_output_dir()
 cd_verify()
 checks <- list()
@@ -8,8 +8,8 @@ check <- function(name, ok) {
 }
 contract <- jsonlite::read_json(file.path(CD,"design.json"), simplifyVector=TRUE)
 
-# Compare the entire declared ledger, including failures, samples and inference.
-for (name in c("wage_estimates.csv","earnings_pre_estimates.csv","earnings_interim_estimates.csv")) {
+# Compare the entire declared wage ledger, including failures, samples and inference.
+for (name in c("wage_estimates.csv")) {
   old <- read_csv(file.path(CD,"tests/fixtures",name), show_col_types=FALSE)
   current <- read_csv(file.path(out,name), show_col_types=FALSE)
   check(paste0(name,"_columns_and_rows"), identical(names(old),names(current)) && nrow(old)==nrow(current))
@@ -99,6 +99,40 @@ check("mechanisms_primary_holm_family", nrow(m_fam)==12L && all(m_fam$contrast==
 m_indep <- fixest::fepois(incumbent_1yr_hours ~ x_us_skill_1 | county_fips + aewr_region_id^year, data=mp %>% filter(year %in% 2025L:2026L), vcov=~state_fips, notes=FALSE)
 m_inc <- m_cur %>% filter(contrast=="fy2025_2026", specification=="wb_1yr_incumbent_hours")
 check("independent_mechanisms_PPML_incumbent_hours", nrow(m_inc)==1L && abs(unname(coef(m_indep)["x_us_skill_1"]) - m_inc$estimate)<1e-10 && abs(unname(se(m_indep)["x_us_skill_1"]) - m_inc$se_state_crv1)<1e-10)
+
+# Validate additive Amendment 3 skill-tier experience notch & pass-through decomposition ledger (42 rows, 1e-10 tolerance).
+sn_old <- read_csv(file.path(CD,"tests/fixtures/skill_notch_estimates.csv"), show_col_types=FALSE)
+sn_cur <- read_csv(file.path(out,"skill_notch_estimates.csv"), show_col_types=FALSE)
+check("skill_notch_estimates.csv_columns_and_rows", identical(names(sn_old),names(sn_cur)) && nrow(sn_old)==nrow(sn_cur) && nrow(sn_cur)==contract$expected_rows$skill_notch)
+sn_keys <- c("track","panel","contrast","specification","weights","term")
+cd_keys(sn_cur,sn_keys)
+sn_old <- arrange(sn_old,across(all_of(sn_keys)))
+sn_cur <- arrange(sn_cur,across(all_of(sn_keys)))
+sn_max <- 0
+for (column in names(sn_cur)) {
+  a <- sn_cur[[column]]; b <- sn_old[[column]]
+  check(paste("skill_notch_estimates.csv",column,"missingness",sep="_"), identical(is.na(a),is.na(b)))
+  if (is.numeric(a)) {
+    check(paste("skill_notch_estimates.csv",column,"finite_support",sep="_"), identical(is.finite(a),is.finite(b)))
+    difference <- abs(a[is.finite(a)]-b[is.finite(b)])
+    sn_max <- max(c(sn_max,difference))
+    check(paste("skill_notch_estimates.csv",column,"numeric_equivalence",sep="_"), all(difference<=contract$equivalence_tolerance))
+  } else check(paste("skill_notch_estimates.csv",column,"equivalence",sep="_"), identical(a,b))
+}
+cat("skill_notch_estimates.csv : all rows reproduced; largest absolute difference",sn_max,"\n")
+sn_hist <- read_csv(file.path(out,"skill_notch_exp_histogram.csv"), show_col_types=FALSE)
+sn_hist_sum <- sn_hist %>% group_by(fiscal_year) %>% summarise(tot=sum(share), .groups="drop")
+check("skill_notch_histogram_conservation", nrow(sn_hist_sum)==5L && max(abs(sn_hist_sum$tot - 1.0)) < 1e-12)
+sn_fam <- sn_cur %>% filter(in_primary_family)
+check("skill_notch_primary_holm_family", nrow(sn_fam)==6L && all(sn_fam$contrast=="fy2025_2026") && all(is.finite(sn_fam$p_holm_family)) && all(sn_fam$p_holm_family >= sn_fam$p_jackknife - 1e-12))
+sn_w0 <- sn_cur %>% filter(specification=="W0_baseline_prod", weights=="h0")
+w_prod_w0 <- read_csv(file.path(out,"wage_estimates.csv"), show_col_types=FALSE) %>% filter(tier=="R7", tau==2026L, specification=="occupation_dw", weights=="h0")
+check("skill_notch_W0_matches_production_wage_W0", nrow(sn_w0)==1L && nrow(w_prod_w0)==1L && sn_w0$n==w_prod_w0$n && abs(sn_w0$estimate - w_prod_w0$estimate) < 1e-10 && abs(sn_w0$se_jackknife - w_prod_w0$se_jackknife) < 1e-10)
+sn_p2 <- sn_cur %>% filter(specification=="P2_clean_no_mw_exp1_le2_at_aewr0_on_sk1", weights=="h0")
+sn_n8 <- sn_cur %>% filter(specification=="N8_pre3_shave_contractor_state_socFE", weights=="equal")
+check("skill_notch_primary_P2_and_N8_valid", nrow(sn_p2)==1L && sn_p2$status=="estimated" && sn_p2$states==39L && is.finite(sn_p2$p_holm_family) && nrow(sn_n8)==1L && sn_n8$status=="estimated" && sn_n8$states==45L && is.finite(sn_n8$p_holm_family))
+sn_trans <- read_csv(file.path(out,"skill_notch_transitions.csv"), show_col_types=FALSE)
+check("skill_notch_transitions_bounds", nrow(sn_trans)==4L && all(sn_trans$drop_to_2 <= sn_trans$drop_to_le2 + 1e-12) && all(sn_trans$stay_3 + sn_trans$drop_to_le2 <= 1.000001))
 p <- read_parquet(file.path(out,"wage_filer_state_occupation.parquet"))
 cd_keys(p,c("tier","filer","state_fips","soc","fiscal_year"))
 check("wage_geographic_strings",is.character(p$state_fips) && all(grepl("^[0-9]{2}$",p$state_fips)))
@@ -117,7 +151,6 @@ d <- inner_join(baseline,current,by=c("tier","filer","state_fips","aewr_region_i
 independent <- coef(lm(change ~ dose1_us + factor(aewr_region_id),data=d,weights=h0))[["dose1_us"]]
 w <- read_csv(file.path(out,"wage_estimates.csv"),show_col_types=FALSE) %>% filter(tier=="R7",tau==2026,specification=="occupation_dw",weights=="h0")
 check("independent_wage_WLS",nrow(w)==1 && abs(independent-w$estimate)<1e-10 && nrow(d)==w$n)
-check("pre_period_keys",{q<-read_parquet(file.path(out,"earnings_pre.parquet"));cd_keys(q,c("industry_code","county_fips","year","qtr"));max(q$year)<=2024})
 check("no_administration_artifacts",!any(grepl("^admin_",list.files(out))))
 cd_write(bind_rows(checks),out,"validation.csv")
 jsonlite::write_json(list(status="passed",checks=length(checks),tolerance=contract$equivalence_tolerance,

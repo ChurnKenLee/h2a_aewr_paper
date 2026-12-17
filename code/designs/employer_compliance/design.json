@@ -1,0 +1,24 @@
+{
+  "id": "employer_compliance_v1",
+  "created_date": "2026-11-27",
+  "authorization": "User, 2026-11-27: Approved implementation_plan.md promoting the 2008-2026 multi-regime employer lock-in, historical reset, 2022 surety-bond notch, and 2023 occupation-rule pass-through/scrubbing modules into a standalone validated design branch.",
+  "status": "Post-inspection multi-regime production branch on cached local inputs; not a preregistration",
+  "equivalence_tolerance": 1e-10,
+  "expected_rows": {
+    "hysteresis_tenure_anatomy": 6,
+    "hysteresis_entrant_survival": 7,
+    "historical_resets_tight": 2,
+    "bond_estimates": 21,
+    "rule2023_passthrough": 27,
+    "asymmetry_2023_vs_2025": 4,
+    "rule2023_unbundling": 6
+  },
+  "inference": "Exact delete-one-state jackknife (CV3J, t(G-1)) primary for wage pass-through, asymmetry, and continuous-penalty regressions; filer-clustered and state-clustered intervals plus leave-one-state/filer deletion ranges for 2022 bond contrasts.",
+  "caveats": [
+    "All analyses are post-inspection promotions from explorations/salvage_audit and explorations/historical_usage.",
+    "R7 identifies filing entities, not physical worksite businesses; worksite-business growth accounting uses reconciled h2a_worksite_exposure_audit rows.",
+    "2022 bond five-size contrasts show pre-period movement; exact-one-below (149/199/249/299) contrasts have quiet early-window placebos (-2.7 pp) while non-step placebos and concurrent rule changes remain explicit caveats.",
+    "Formal 46-state CV3J upward (2023) minus downward (2025) pass-through contrast is not statistically distinguishable from zero once accounting for state-clustered uncertainty; within statutory tier, offered wages track floors nearly 1:1 in both directions.",
+    "Continuous cross-state 53-3032 penalty gradients on 45-2091 trucking-wording scrubbing are null (nationwide corner response; min penalty +$6.31/hr), and trucking wording did not rebound in FY2026 because the 2025 IFR retained separate 53-3032 OEWS floors."
+  ]
+}

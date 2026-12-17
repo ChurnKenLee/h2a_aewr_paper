@@ -19,9 +19,11 @@ DRY_RUN=1 ./scripts/run_panel_iv.sh
 
 The runner uses `Rscript --vanilla` and the existing project R library. It reads
 local inputs and does not acquire source data. Run the shared-panel producer
-first when its inputs have changed. Stage 11 also reads
-`qwi_county_ag_quarterly_earnings.parquet` from
-`code/a01_sources/04_04_qwi_quarterly_earnings.py`.
+first when its inputs have changed. Stages 03 and 11 both read the unified QWI
+artifact `qwi_county_ag_demographics_earnings.parquet` (`slice_value == "all"`,
+`year <= 2024`, `NAICS 111/112`) from `code/a01_sources/04_06_qwi_ag_demographics.py`
+(which superseded retired `04_03_qwi_quarterly_employment.py` and
+`04_04_qwi_quarterly_earnings.py`).
 
 ## Order and ownership
 

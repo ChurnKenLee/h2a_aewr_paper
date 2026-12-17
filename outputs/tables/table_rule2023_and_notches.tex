@@ -1,0 +1,35 @@
+\begin{table}[!htbp]
+\centering
+\caption{2023 Occupation-Rule Upward Wage Pass-Through and Three Federal Regulatory Notches (2022--2026)}
+\label{tab:rule2023_and_notches}
+\small
+\begin{tabular}{lccccc}
+\toprule
+Specification / Policy Margin & Weight & Estimate & SE & 95\% CI & $N$ \\
+\midrule
+\multicolumn{6}{l}{\textit{Panel A: 2023 Occupation-Disaggregation Upward Wage Pass-Through (CV3J State Jackknife)}} \\
+2022$\rightarrow$2023 continuing R7 cells (State FE) & Base hrs & 0.885*** & [0.057] & [0.771, 0.999] & 8,285 \\
+2022$\rightarrow$2023 continuing R7 cells (State FE) & Equal & 0.868*** & [0.026] & [0.815, 0.921] & 8,285 \\
+2022$\rightarrow$2023 within-employer (Filer + State FE) & Base hrs & 0.816*** & [0.043] & [0.728, 0.904] & 888 \\
+2022$\rightarrow$2024 two-year horizon (State + SOC FE) & Base hrs & 0.902*** & [0.142] & [0.615, 1.189] & 7,541 \\
+2022$\rightarrow$2023 (State + SOC FE; incl.\ SD outlier) & Base hrs & 0.454 & [0.429] & [-0.411, 1.318] & 8,271 \\
+2022$\rightarrow$2023 (State + SOC FE; excl.\ SD FIPS 46) & Base hrs & 0.848*** & [0.192] & [0.461, 1.235] & 8,047 \\
+Pre-rule placebo: 2021$\rightarrow$2022 (State FE) & Base hrs & -0.032 & [0.019] & [-0.071, 0.007] & 7,799 \\
+2025 IFR reversal: non-field on Skill-I cut (State FE) & Base hrs & 0.447*** & [0.108] & [0.229, 0.665] & 599 \\
+Paired 46-state diff.: 2023 upward $-$ 2025 baseline & Base hrs & 0.206 & [0.149] & [-0.095, 0.506] & 46 st. \\
+\midrule
+\multicolumn{6}{l}{\textit{Panel B: Three Federal Regulatory Notches (2022 Bond, 2023 Trucking Text, 2025 Experience)}} \\
+2022 Bond Rule: exact 1-below (149/199/249/299) DiD & Apps & +0.316*** & --- & [+0.194, +0.437] & 487 \\
+2022 Bond Rule: early-window split-year placebo & Apps & -0.027 & --- & [-0.169, +0.114] & 194 \\
+2023 Rule: 45-2091 trucking text (2022$\rightarrow$23; placebo 0.000) & Cells & -0.272 & --- & 30.2\% $\rightarrow$ 2.9\% (FY26: 3.1\%) & 2,219 \\
+2023 Rule: scrubbed text only vs.\ 53-3032 switch/unbundle & Filers & 66.2\% & --- & vs.\ 9.2\% in 53-3032 (7:1 ratio) & 959 \\
+2023 Rule: continuous 53-3032 penalty gradient (Reg.\ FE) & Cells & -0.019 & [0.024] & [-0.068, 0.031] & 2,219 \\
+2025 IFR: H-2ALC gap in 3-mo$\rightarrow\le$2-mo shaving (St.+SOC FE) & Cells & +0.116*** & [0.024] & [+0.068, +0.164] & 7,572 \\
+2025 IFR: continuous Skill-II$-$I notch gradient (Reg.\ FE) & Cells & -0.045 & [0.052] & [-0.151, 0.061] & 7,572 \\
+\bottomrule
+\end{tabular}
+\begin{minipage}{0.96\linewidth}
+\vspace{0.4em}\footnotesize
+\textit{Notes:} Panel A estimates offered-wage pass-through of the March 30, 2023 OEWS occupation-disaggregation wedge ($\max(\text{OEWS}-\text{FLS}, 0)$) with exact delete-one-state CV3J jackknife SEs in brackets; dropping one South Dakota construction employer (FIPS 46) resolves the single-year State+SOC FE outlier. Panel B summarizes three independent federal notch responses alongside their honest null cross-state penalty gradients (2022 bond intervals are filer-clustered). Post-inspection production branch; $^{*}p<0.10$, $^{**}p<0.05$, $^{***}p<0.01$.
+\end{minipage}
+\end{table}

@@ -1,0 +1,43 @@
+{
+  "date": "2026-12-09",
+  "authorization": [
+    "User, 2026-12-09: Approved full four-pillar public data addition (BLS QCEW 2026Q2, IPUMS CPS-MORG, expanded Census QWI demographics, filtered IPUMS USA ACS nativity/GQ, and primary-text statutory UI audit) and explicitly instructed superseding/replacing old artifacts no longer needed."
+  ],
+  "timing": "Post-inspection branch consolidation following the December 2, 2026 BLS QCEW 2026Q2 publication. No H-2A wage-offer, Track 1 quantity, mechanism-heterogeneity, or skill-notch specification, sample, estimator, weight, or fixture value is modified.",
+  "lineage": {
+    "previous_amendment": "history/upstream_disclosure_integration_2026_11_29.json",
+    "superseded_by": "code/designs/ag_wages/ (scripts/run_ag_wages.sh)"
+  },
+  "retired_artifacts": {
+    "code": [
+      "code/designs/policy_2025/05_extract_earnings.py",
+      "code/designs/policy_2025/06_estimate_earnings.R",
+      "code/designs/policy_2025/09_extract_interim.py",
+      "code/designs/policy_2025/10_estimate_interim.R",
+      "code/designs/policy_2025/interim_helpers.R",
+      "code/designs/policy_2025/tests/check_interim.R",
+      "code/designs/policy_2025/tests/test_earnings.py"
+    ],
+    "sources_and_fixtures": [
+      "code/designs/policy_2025/sources/ui_classification_review.json",
+      "code/designs/policy_2025/tests/fixtures/earnings_pre_estimates.csv",
+      "code/designs/policy_2025/tests/fixtures/earnings_interim_estimates.csv"
+    ],
+    "retained_outputs": [
+      "data/processed/policy_2025/earnings_pre.parquet",
+      "data/processed/policy_2025/earnings_interim.parquet",
+      "outputs/tables/policy_2025/earnings_pre_*.csv",
+      "outputs/tables/policy_2025/earnings_interim_*.csv",
+      "outputs/tables/policy_2025/ui_classification.csv",
+      "outputs/reports/policy_2025/earnings_pre_inputs.json",
+      "outputs/reports/policy_2025/earnings_interim_inputs.json",
+      "outputs/tables/table_policy_2025_earnings.tex"
+    ],
+    "relocated_to_ag_wages": [
+      "code/designs/policy_2025/sources/domestic_wage_exposure_frozen.csv -> code/designs/ag_wages/sources/domestic_wage_exposure_frozen.csv"
+    ],
+    "upstream_raw_consolidation": "Replaced the obsolete November 14, 2026 Q1-only data/raw/qcew_episode_2025_2026/2026_qtrly_singlefile.zip with the official December 2, 2026 Q2 archive, removed the duplicate data/raw/qcew_episode_2025_2026_q2/ directory, and consolidated retired QWI (04_03, 04_04), duplicate QCEW (04_02_qcew_quarterly_emp.py), and unused ACS ag-wage (05_01_acs_ag_wage.R) producers onto 04_06_qwi_ag_demographics.py and 15_acs_ag_wages_nativity.py."
+  },
+  "inputs": "Removes the 15 QCEW/QWI-only entries (and the earnings_pre.parquet reusable cache) from sources/input_vintage.json, leaving the exact 9 pinned H-2A/panel/schedule/CDL inputs and 2 reusable filer caches byte-identical.",
+  "preserved_ledgers": "All 564 active H-2A administrative policy_2025 rows (347 wage, 79 Track 1 quantity, 96 mechanism heterogeneity, 42 skill-notch / pass-through decomposition) remain completely untouched and verified at 1e-10 tolerance. Immutable historical records under history/ remain intact; sources/domestic_wage_exposure_frozen.csv moved byte-identically to code/designs/ag_wages/sources/."
+}

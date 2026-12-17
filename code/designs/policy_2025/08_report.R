@@ -22,8 +22,9 @@ q_cut <- read_result("quantity_cutoff_audit.csv")
 q_conv <- read_result("quantity_cost_conversion.csv")
 m <- read_result("mechanism_estimates.csv")
 m_desc <- read_result("mechanism_descriptives.csv")
-e <- read_result("earnings_interim_estimates.csv")
-pre <- read_result("earnings_pre_estimates.csv")
+sn <- read_result("skill_notch_estimates.csv")
+sn_hist <- read_result("skill_notch_exp_histogram.csv")
+sn_trans <- read_result("skill_notch_transitions.csv")
 validation <- jsonlite::read_json(file.path(out,"validation.json"))
 stopifnot(validation$status=="passed")
 lines <- character()
@@ -62,28 +63,21 @@ put("### Primary 12-hypothesis mechanism family (Holm-adjusted)")
 put(table(m_prim))
 put("### Mechanism subgroup shares and CDL thresholds (FY2024–FY2026)")
 put(table(m_desc %>% select(year,hours_full_fy,requested_hours,pipeline_approval_ratio,worksite_bus_hours_share,incumbent_1yr_hours_share,h2alc_hours_share,late_start_hours_share,perennial_high_hours_share,perennial_p75_cutoff)))
-put("## Covered crop earnings: 2025Q4–2026Q1")
-put("The primary interim outcome averages two year-over-year log changes in private crop-production (NAICS 111) average weekly earnings. Every county needs both current/prior pairs, positive disclosed earnings and employment of at least ten in all four observations. The 2022–2024 H-2A intensity interacts with the statutory cut, with intensity and state effects included, equal county weights, and state deletion jackknife inference. States require at least two eligible counties.")
-put(table(e %>% filter(specification=="crop_primary",tau>=2025) %>% select(window,n,states,estimate,low,high,percent_at_S03_cut_minus4,percent_low,percent_high)))
-ep <- filter(e,window=="interim_2025Q4_2026Q1",specification=="crop_primary")
-put(sprintf("At exposure 0.30 and a −$4 cut, the primary estimate implies %.2f%% relative earnings change [%.2f%%, %.2f%%]. This is a model-implied relative difference, not the overall change in earnings.",ep$percent_at_S03_cut_minus4,ep$percent_low,ep$percent_high))
-put("### Sensitivities and comparison industries")
-put(table(e %>% filter(window=="interim_2025Q4_2026Q1") %>% select(specification,weights,status,n,states,estimate,low,high,percent_at_S03_cut_minus4,percent_low,percent_high)))
-put("The employment-weighted, cash-dose and commuting-zone intervals include zero in this vintage. Removing the intensity control brings the point estimate near zero. Quarter-specific estimates suggest concentration in Q4 but do not establish a distinct timing pattern. These findings are suggestive and specification-sensitive; quiet placebos do not establish exogeneity.")
-put("Weekly earnings combine pay rates, hours and workforce composition. Incomplete UI classification and sparse covered/excluded groups do not identify a general domestic-worker spillover. Animal production and all-private outcomes are diagnostics, not guaranteed unaffected controls. Differential state shocks and contemporary policy changes remain identification concerns.")
-put("### Matched pre-policy windows")
-put(table(e %>% filter(window=="matched_two_quarter_placebo") %>% select(tau,n,states,estimate,low,high)))
-put("### Coverage and outstanding series")
-put(table(read_result("earnings_interim_coverage.csv")))
-put(table(read_result("earnings_interim_queue.csv")))
-put("The original three-quarter target still requires 2026Q2 and verified publication. No missing quarter is imputed. The authorized interim analysis already inspected outcomes; later windows are updates, not independent confirmations. The historical full-window command and its release guard remain preserved in the exploration archive, outside this runner.")
+put("## Skill-tier experience notch and pass-through decomposition (FY2025–FY2026)")
+put("Added on November 27, 2026 (`history/skill_notch_amendment_2026_11_27.json`) and integrated directly into upstream `h2a_disclosure_records.parquet` on November 29, 2026 (`history/upstream_disclosure_integration_2026_11_29.json`) as a post-inspection Amendment 3 audit (not a preregistration). Requiring 3+ months of stated agricultural work experience triggers a sharp Skill-I to Skill-II wage cliff under the October 2, 2025 IFR ($13.28/hr at 2 mo vs. $17.32/hr at 3 mo, +$4.04/hr); field orders specifying 2 months jumped roughly tenfold in FY2026 (2.69% to 27.13%), and conditioning on actual FY2026 skill tier raises offered-wage pass-through from 0.623 to 0.850 (0.904 at FY2025 AEWR) for Skill I and 1.005 for Skill II. Within states and SOCs, H-2ALC contractors exhibit both higher experience shaving and higher hours-weighted wage pass-through, whereas equal-weighted contractor pass-through, firm size, 2008–2024 program tenure, cross-state notch slopes, and multi-state pay-compression spillovers are cleanly null.")
+put("### Primary 6-hypothesis skill-notch & decomposition family (Holm-adjusted)")
+put(table(sn %>% filter(in_primary_family) %>% select(panel,specification,weights,n,states,estimate,se_jackknife,ci95_low_jk,ci95_high_jk,p_jackknife,p_holm_family)))
+put("### Continuing `exp0 == 3` field cell transition rates (Direct vs. H-2ALC)")
+put(table(sn_trans))
+put("## Covered agricultural earnings (superseded by `code/designs/ag_wages`)")
+put("Following the December 2, 2026 BLS QCEW `2026Q2` publication and the user's December 9, 2026 consolidation instruction (`history/earnings_supersession_2026_12_09.json`), the exploratory November 14, 2026 interim `2025Q4--2026Q1` covered-earnings stages and stale 5-state UI review were retired from this branch. Full three-quarter `2025Q4--2026Q2` QCEW covered earnings, the 18-state primary-text UI audit, expanded Census QWI demographics, IPUMS CPS-MORG direct hourly wages, and IPUMS USA ACS nativity/GQ microdata now live under the standalone `code/designs/ag_wages/` branch (`outputs/reports/ag_wages.md`, `outputs/tables/table_ag_wages_qcew_2026q2.tex`).")
 put("## Reproduction and evidence")
 put("```sh\n./scripts/run_policy_2025.sh\n```")
 put("The runner reads cached inputs only. Its source-vintage guard stops on drift. [Design and commands](../../code/designs/policy_2025/README.md), [complete coefficient ledger](policy_2025_specifications.md), [provenance](policy_2025/provenance.json), and [artifact validation](policy_2025/validation.json) accompany this report. State deletions, coverage, floor and allocation audits are retained under `outputs/tables/policy_2025/`. Earlier exploration reports remain historical records.")
-put("All ",nrow(w)," wage, ",nrow(q)," Track 1 quantity, ",nrow(m)," mechanism-heterogeneity, ",nrow(pre)," pre-policy earnings and ",nrow(e)," interim coefficient rows (",nrow(w)+nrow(q)+nrow(m)+nrow(pre)+nrow(e)," total) were compared with the reference ledgers recorded for this vintage, including sample sizes, statuses and inference, at absolute tolerance 1e−10. Independent wage WLS, quantity PPML, mechanism PPML, earnings OLS and the 12 interim checks also passed. Passing validation establishes computational consistency, not causal identification.")
+put("All ",nrow(w)," wage, ",nrow(q)," Track 1 quantity, ",nrow(m)," mechanism-heterogeneity, and ",nrow(sn)," skill-notch/decomposition coefficient rows (",nrow(w)+nrow(q)+nrow(m)+nrow(sn)," total) were compared with the reference ledgers recorded for this vintage, including sample sizes, statuses and inference, at absolute tolerance 1e−10. Independent wage WLS, quantity PPML, mechanism PPML, and skill-notch checks also passed. Passing validation establishes computational consistency, not causal identification.")
 writeLines(lines,file.path(out,"policy_2025.md"))
 appendix <- c("# 2025 policy-shift specification ledger","", "Every declared fit is retained, including unavailable estimates. This ledger is generated from the same CSVs as the report.","",
-  "## Wage offers","",table(w),"","## County quantity response (Track 1)","",table(q),"","## Mechanism heterogeneity","",table(m),"","## Pre-policy earnings","",table(pre),"","## Interim earnings","",table(e))
+  "## Wage offers","",table(w),"","## County quantity response (Track 1)","",table(q),"","## Mechanism heterogeneity","",table(m),"","## Skill-tier experience notch & pass-through decomposition","",table(sn))
 writeLines(appendix,file.path(out,"policy_2025_specifications.md"))
 
 # ------------------------------------------------------------------------------
@@ -168,91 +162,7 @@ tex_wages <- c(
 
 writeLines(tex_wages, file.path(out, "table_policy_2025_wages.tex"))
 
-# 2. Booktabs Table: table_policy_2025_earnings.tex
-pick_e <- function(win_nm, spec_nm, tau_yr = 2026L) {
-  r <- e %>% filter(window == !!win_nm, specification == !!spec_nm, tau == !!tau_yr)
-  stopifnot(nrow(r) == 1L)
-  r[1L, ]
-}
-
-fmt_erow <- function(r, lbl) {
-  wt_lbl <- if (r$weights == "emp_l") "Prior emp." else "Equal"
-  if (r$status != "estimated") {
-    return(paste0(
-      lbl, " & ", wt_lbl, " & --- & --- & --- & --- & ",
-      fmt_i(r$n), " (", fmt_i(r$states), ") \\\\"
-    ))
-  }
-  ci_txt <- paste0("[", fmt_n(r$low, 4L), ", ", fmt_n(r$high, 4L), "]")
-  pct_txt <- if (is.finite(r$percent_at_S03_cut_minus4)) paste0(sprintf("%+.2f", r$percent_at_S03_cut_minus4), "\\%") else "---"
-  paste0(
-    lbl, " & ",
-    wt_lbl, " & ",
-    fmt_n(r$estimate, 4L), stars(r$p), " & ",
-    "[", fmt_n(r$se_jackknife, 4L), "] & ",
-    ci_txt, " & ",
-    pct_txt, " & ",
-    fmt_i(r$n), " (", fmt_i(r$states), ") \\\\"
-  )
-}
-
-plac_e <- e %>% filter(window == "matched_two_quarter_placebo", specification == "crop_primary")
-plac_mean <- mean(plac_e$estimate, na.rm = TRUE)
-plac_min <- min(plac_e$estimate, na.rm = TRUE)
-plac_max <- max(plac_e$estimate, na.rm = TRUE)
-
-tex_earnings <- c(
-  "\\begin{table}[!htbp]",
-  "\\centering",
-  "\\caption{2025 Statewide AEWR Rule: Covered Agricultural Weekly Earnings in QCEW (Interim 2025Q4--2026Q1)}",
-  "\\label{tab:policy_2025_earnings}",
-  "\\small",
-  "\\begin{tabular}{lcccccc}",
-  "\\toprule",
-  "Specification / Window & Weight & Slope $\\hat{\\beta}$ & JK SE & 95\\% JK CI & Implied \\% & Counties (States) \\\\",
-  "\\midrule",
-  "\\multicolumn{7}{l}{\\textit{Panel A: Primary Interim Crop Earnings (NAICS 111), Quarter Splits, and Lead}} \\\\",
-  fmt_erow(pick_e("interim_2025Q4_2026Q1", "crop_primary"), "Primary two-quarter interim (2025Q4--2026Q1)"),
-  fmt_erow(pick_e("quarter_2025Q4", "crop_primary"), "2025Q4 alone (all eligible counties)"),
-  fmt_erow(pick_e("quarter_2025Q4_common_sample", "crop_primary"), "2025Q4 alone (common two-quarter sample)"),
-  fmt_erow(pick_e("quarter_2026Q1", "crop_primary"), "2026Q1 alone (all eligible counties)"),
-  fmt_erow(pick_e("quarter_2026Q1_common_sample", "crop_primary"), "2026Q1 alone (common two-quarter sample)"),
-  fmt_erow(pick_e("prior_window_lead", "crop_primary", 2025L), "Prior-window lead (2024Q4--2025Q2)"),
-  "\\midrule",
-  "\\multicolumn{7}{l}{\\textit{Panel B: Sensitivities, UI-Coverage Splits, and Comparison Industries (2025Q4--2026Q1)}} \\\\",
-  fmt_erow(pick_e("interim_2025Q4_2026Q1", "crop_employment_weighted"), "Crop (NAICS 111), prior-year employment weights"),
-  fmt_erow(pick_e("interim_2025Q4_2026Q1", "crop_cash_dose"), "Crop (NAICS 111), H-2A skill-I cash dose"),
-  fmt_erow(pick_e("interim_2025Q4_2026Q1", "crop_commuting_zone"), "Crop (NAICS 111), commuting-zone exposure"),
-  fmt_erow(pick_e("interim_2025Q4_2026Q1", "crop_no_intensity_control"), "Crop (NAICS 111), omitting $S_c$ control"),
-  fmt_erow(pick_e("interim_2025Q4_2026Q1", "crop_UI_ambiguous"), "Crop UI split: ambiguous/unclassified states"),
-  fmt_erow(pick_e("interim_2025Q4_2026Q1", "crop_UI_excluded"), "Crop UI split: H-2A excluded states ($G=3$)"),
-  fmt_erow(pick_e("interim_2025Q4_2026Q1", "crop_UI_covered"), "Crop UI split: H-2A covered states (insuff.\\ $G=2$)"),
-  fmt_erow(pick_e("interim_2025Q4_2026Q1", "animal_primary"), "Comparison: animal production (NAICS 112)"),
-  fmt_erow(pick_e("interim_2025Q4_2026Q1", "all_private_primary"), "Comparison: all private industries"),
-  "\\bottomrule",
-  "\\end{tabular}",
-  "\\begin{minipage}{0.96\\linewidth}",
-  "\\vspace{0.4em}\\footnotesize",
-  paste0(
-    "\\textit{Notes:} Exploratory interim evidence using cached QCEW single-file archives through 2026Q1 (2026Q2 pending verified publication). ",
-    "Outcome is the county mean year-over-year log change in private average weekly earnings across declared quarters, requiring positive disclosed ",
-    "wages and monthly employment $\\ge 10$ in all required periods and $\\ge 2$ eligible counties per state. ",
-    "Regressions estimate $\\Delta \\ln w_c = \\beta (S_c \\times \\text{cut}_s) + \\gamma S_c + \\alpha_s + \\varepsilon_c$, where $S_c$ is frozen ",
-    "2022--2024 H-2A intensity (winsorized at p99) and $\\text{cut}_s$ is the October 2, 2025 statutory U.S.\\ skill-I cut; positive $\\hat{\\beta}$ ",
-    "indicates relative earnings declined more where intensity and statutory cuts were larger. ",
-    "Implied \\% evaluates $\\exp(\\hat{\\beta} \\times 0.30 \\times (-4)) - 1$. ",
-    "Primary inference is state leave-one-out jackknife ($t(G-1)$). Across the 9 matched Q4--Q1 pre-policy placebo windows (2016--2024), ",
-    sprintf("primary crop slopes average %.4f (range [%.4f, %.4f]). ", plac_mean, plac_min, plac_max),
-    "Weekly earnings combine wage rates, hours, and workforce composition and do not separately identify domestic-worker wage spillovers. ",
-    "$^{*}p<0.10$, $^{**}p<0.05$, $^{***}p<0.01$ (JK $p$)."
-  ),
-  "\\end{minipage}",
-  "\\end{table}"
-)
-
-writeLines(tex_earnings, file.path(out, "table_policy_2025_earnings.tex"))
-
-# 3. Two-Panel Wage Figure: fig_policy_2025_wages.{pdf,png}
+# 2. Two-Panel Wage Figure: fig_policy_2025_wages.{pdf,png}
 fips_abbr <- c(
   "01"="AL","02"="AK","04"="AZ","05"="AR","06"="CA","08"="CO","09"="CT","10"="DE",
   "11"="DC","12"="FL","13"="GA","15"="HI","16"="ID","17"="IL","18"="IN","19"="IA",

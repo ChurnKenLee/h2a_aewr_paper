@@ -1,0 +1,176 @@
+{
+  "design": "employer_compliance_v1",
+  "generated_at": "2026-11-30 01:47:09.925972",
+  "outcomes_previously_inspected": true,
+  "checks_passed": 182,
+  "tolerance": 1e-10,
+  "input_hashes": {
+    "data/intermediate/h2a_worksite_exposure_audit.parquet": "53e867ad00f738ba941d6c885ede27237ad67c90464ac3d077313c76f878af8b",
+    "data/intermediate/h2a_disclosure_records.parquet": "30a3e9ced1e4cbe260f7ebdb28290e02ecae7a82ae2fab70f7fa9cae1a2a71ec",
+    "data/intermediate/h2a_allocated_worksites.parquet": "6b415382b669da35a0d58e796a7e27469121b357c3581ee3276d64abf97fc74c",
+    "data/intermediate/h2a_with_fips.parquet": "5067724976ed6395db0904f8cd30a1fa629b1d95b1d5b6c1e44b022247324e28",
+    "data/intermediate/aewr_rate_schedule.parquet": "42f309c7d63e79fe857c744295ddd9ad95942eeae62bc8e88632f09241b2d75b",
+    "data/intermediate/aewr_oews_occupation_rates.parquet": "fd2c68dc27aab0de56e808dfd37120c3cc77a23b5779a720ccdafc6e5875bb09",
+    "data/intermediate/aewr_occupation_skill_rates.parquet": "c8d952ac670b4874a67cbdbd63247e2dcace491ba824e1e96f2ab4602fe3175d",
+    "data/intermediate/state_real_minwages.parquet": "14fe913b890c591218b8efab352cfc0db9e7b6d5c2fd1bc956699749cf244cde",
+    "data/processed/county_year_panel.parquet": "4e2e56d0884715ea0ff26b8251339c18748cc1966692a5ab0eac31171cf51b92",
+    "data/intermediate/policy_2025/filer/filer_ids.parquet": "bcfcecd95fdad24a98cadb609f19080c1f9357c80aaede40527d22e7bd7bce1e",
+    "data/intermediate/policy_2025/filer/filer_cases.parquet": "addcf8fc066bd38edd99ed7e2048d2d1260c6390b287a514d673065411b11f76",
+    "data/processed/policy_2025/wage_filer_state_occupation.parquet": "0eda26763b35b6e50c9066b69f01cea522cd35cc338b086fbe8657fcf76333ad",
+    "outputs/tables/policy_2025/skill_notch_exp_quarterly.csv": "6d6f49d91fdd782994900d62f0cbbf30dafeffa22abb35c26c2adb253689ca7e",
+    "outputs/tables/policy_2025/skill_notch_estimates.csv": "7cef717b35fc5c464aee23d613a64eb7b09c428b61855327a9505cd1cc573eec"
+  },
+  "code_hashes": {
+    "code/designs/employer_compliance/01_hysteresis_and_resets.R": "6561193db8387cfba479f059d5134ccf2de30de25f0ea96b081da47176fe271c",
+    "code/designs/employer_compliance/02_bond_thresholds.R": "317d3e6cfe9d26ce65fb4a2daec4bcd52c076150da220acaddab7a7d1a719728",
+    "code/designs/employer_compliance/03_rule2023_passthrough_and_scrubbing.R": "3173ff25fb3bfebdb37677f7a9a18cceef29127c042f26ad75f85e44012525ca",
+    "code/designs/employer_compliance/04_validate_and_report.R": "5cb7089bce7c5b2236726b8a8b5c3e54df16b01c9d1d2c1a742ffb9959f825ab",
+    "code/designs/employer_compliance/AGENTS.md": "347a2236066e97cfd7c8f5e44ce5cc62757e643fa249eeee5deeb02810fdd567",
+    "code/designs/employer_compliance/design.json": "626427639c507b964ff93b82a88605a9177b93b8cef4d6d1fc117774df0f4f8d",
+    "code/designs/employer_compliance/helpers.R": "dc04aba5257368c4db26cb70c71d460b1329287e9a03ce060e1b2dd30f2420b8",
+    "code/designs/employer_compliance/README.md": "849dd2a0d04f1cd9f060baa27a0c5e0969a94ba3e6f7152e95292c84f0f0984f",
+    "code/designs/employer_compliance/tests/fixtures/asymmetry_2023_vs_2025_cv3j.csv": "cd192ed314f6beabb0ce49d64c2b7d9256c4cd0109e05f34a64f59a48ee13a2a",
+    "code/designs/employer_compliance/tests/fixtures/bond_estimates.csv": "a844819312595f56b6af9679d3e37bb9db8f47818b7b415c19f6f2088ef82efe",
+    "code/designs/employer_compliance/tests/fixtures/historical_resets_2015_2024.csv": "fe52c5ef1fa34d73abbbf80142082ee3bd87a2623f04a566ce177e102fe20d8f",
+    "code/designs/employer_compliance/tests/fixtures/hysteresis_tenure_anatomy_2015_2024.csv": "a88212a508c0418d4e194a4f72395888900db3fa771c07d9facd780d095187ee",
+    "code/designs/employer_compliance/tests/fixtures/rule2023_passthrough_estimates.csv": "016a3a42b125f488e93d15b69d5130cdbdd6e414c2c07595750b85e501db258b",
+    "scripts/run_employer_compliance.sh": "7f8767bd74b2e5a640138d54b536cec0006bc7e666b04255990bcb57a77b6b96"
+  },
+  "outputs": {
+    "asymmetry_2023_vs_2025_cv3j.csv": {
+      "path": "outputs/tables/employer_compliance/asymmetry_2023_vs_2025_cv3j.csv",
+      "sha256": "cd192ed314f6beabb0ce49d64c2b7d9256c4cd0109e05f34a64f59a48ee13a2a",
+      "bytes": 762
+    },
+    "bond_distribution.csv": {
+      "path": "outputs/tables/employer_compliance/bond_distribution.csv",
+      "sha256": "11a5cdec74ccdff5e98dbe10e5fa35fabdaabf63c5ee0da4b1ab3af69254a554",
+      "bytes": 1188
+    },
+    "bond_estimates.csv": {
+      "path": "outputs/tables/employer_compliance/bond_estimates.csv",
+      "sha256": "a844819312595f56b6af9679d3e37bb9db8f47818b7b415c19f6f2088ef82efe",
+      "bytes": 5123
+    },
+    "bond_groups.csv": {
+      "path": "outputs/tables/employer_compliance/bond_groups.csv",
+      "sha256": "8b5528f40e6a68153e09f078e4dff5f877a0e29bd5f1efea15881b9ac2eb4a2e",
+      "bytes": 2639
+    },
+    "bond_sample.csv": {
+      "path": "outputs/tables/employer_compliance/bond_sample.csv",
+      "sha256": "a1e4c1bfbde887f9d4a86ca18c4ad56743d4190cd9c689ec75ee2858759c2330",
+      "bytes": 87
+    },
+    "bond_total_needed.csv": {
+      "path": "outputs/tables/employer_compliance/bond_total_needed.csv",
+      "sha256": "1759979883773e90d22bde35cb7aa0e41dc29427494aa4221c9b0730583fa116",
+      "bytes": 340
+    },
+    "historical_resets_2015_2024.csv": {
+      "path": "outputs/tables/employer_compliance/historical_resets_2015_2024.csv",
+      "sha256": "fe52c5ef1fa34d73abbbf80142082ee3bd87a2623f04a566ce177e102fe20d8f",
+      "bytes": 330
+    },
+    "historical_resets_event_profile.csv": {
+      "path": "outputs/tables/employer_compliance/historical_resets_event_profile.csv",
+      "sha256": "deb2272831f051a3adaf10aaa267c8bc0367e13ed08256758f546667a1186bfe",
+      "bytes": 546
+    },
+    "hysteresis_contractor_growth_2020_2025.csv": {
+      "path": "outputs/tables/employer_compliance/hysteresis_contractor_growth_2020_2025.csv",
+      "sha256": "c86dd2bc20db2ff9e55e732695f20f414ec94684543609c404edeaa0a64a1d7c",
+      "bytes": 372
+    },
+    "hysteresis_entrant_survival_2012_2019.csv": {
+      "path": "outputs/tables/employer_compliance/hysteresis_entrant_survival_2012_2019.csv",
+      "sha256": "ac76ef56d14db5a243ab6c83fc0bc65668bcecfb7ba78c2c6ad5590a2106d1fd",
+      "bytes": 716
+    },
+    "hysteresis_growth_accounting_2008_2025.csv": {
+      "path": "outputs/tables/employer_compliance/hysteresis_growth_accounting_2008_2025.csv",
+      "sha256": "961c61d57c51f9f320f3383089d0b8c97509379ff0a254cb6007a8c3a11dde20",
+      "bytes": 1157
+    },
+    "hysteresis_tenure_anatomy_2015_2024.csv": {
+      "path": "outputs/tables/employer_compliance/hysteresis_tenure_anatomy_2015_2024.csv",
+      "sha256": "a88212a508c0418d4e194a4f72395888900db3fa771c07d9facd780d095187ee",
+      "bytes": 941
+    },
+    "hysteresis_tenure_by_contractor_2021_2024.csv": {
+      "path": "outputs/tables/employer_compliance/hysteresis_tenure_by_contractor_2021_2024.csv",
+      "sha256": "aec47786aa670fbd3e561aa2736bc275d5a28f721fb7cea9c19f546793051a3a",
+      "bytes": 1414
+    },
+    "rule2023_eq_transitions.csv": {
+      "path": "outputs/tables/employer_compliance/rule2023_eq_transitions.csv",
+      "sha256": "83aafba36cd72885375890044426d1f5460bd93374c671952375485fa7679a1c",
+      "bytes": 644
+    },
+    "rule2023_nonfield_regime_audit.csv": {
+      "path": "outputs/tables/employer_compliance/rule2023_nonfield_regime_audit.csv",
+      "sha256": "bf93f8cdda0edb44609d120be990648f460d8ae4e37be4f2a4ee3f1a98576088",
+      "bytes": 783
+    },
+    "rule2023_passthrough_estimates.csv": {
+      "path": "outputs/tables/employer_compliance/rule2023_passthrough_estimates.csv",
+      "sha256": "016a3a42b125f488e93d15b69d5130cdbdd6e414c2c07595750b85e501db258b",
+      "bytes": 7641
+    },
+    "rule2023_penalty_gradient.csv": {
+      "path": "outputs/tables/employer_compliance/rule2023_penalty_gradient.csv",
+      "sha256": "18d8f7e1af16a97b2e722e5154d6c3e613065370e7acfd884a6103b8819b1017",
+      "bytes": 6508
+    },
+    "rule2023_trucking_by_quarter.csv": {
+      "path": "outputs/tables/employer_compliance/rule2023_trucking_by_quarter.csv",
+      "sha256": "8c16607fe03f0461604a43e0fa98f9da6bbba6969bc21d6d7648e6c23ca067ae",
+      "bytes": 4796
+    },
+    "rule2023_trucking_by_regime.csv": {
+      "path": "outputs/tables/employer_compliance/rule2023_trucking_by_regime.csv",
+      "sha256": "c9a68c22197acffa7e1f2a78b2e3c8d691977f5712b6eb9d37cc2a691bb37993",
+      "bytes": 1624
+    },
+    "rule2023_unbundling_audit.csv": {
+      "path": "outputs/tables/employer_compliance/rule2023_unbundling_audit.csv",
+      "sha256": "f608b7668fce9f2c6e790215a97b6a448bdfe10e8441149ec9375d56ab55a0e6",
+      "bytes": 448
+    },
+    "table_employer_hysteresis.tex": {
+      "path": "outputs/tables/table_employer_hysteresis.tex",
+      "sha256": "fd7389612d321277d9902b70ae17644cbd5c0356e6e1533e4ed95fb9b4f5d4e9",
+      "bytes": 2495
+    },
+    "table_rule2023_and_notches.tex": {
+      "path": "outputs/tables/table_rule2023_and_notches.tex",
+      "sha256": "e1e5e71407887efddcccbd0adf7600d33aa8a02f8c7c7e4a31358cf7eeb73104",
+      "bytes": 3083
+    },
+    "fig_employer_hysteresis.pdf": {
+      "path": "outputs/figures/fig_employer_hysteresis.pdf",
+      "sha256": "17e33d6fd6ee855d245a088347f02a0fc4f981d9dfb7aca3ef3fd6a5e26c38f0",
+      "bytes": 7210
+    },
+    "fig_employer_hysteresis.png": {
+      "path": "outputs/figures/fig_employer_hysteresis.png",
+      "sha256": "dff7389dcc230e31b9f265704d1a182a57870349ab5ad7c8a687f74d21f6e21f",
+      "bytes": 276369
+    },
+    "fig_three_notches.pdf": {
+      "path": "outputs/figures/fig_three_notches.pdf",
+      "sha256": "f20c3f326a3558681666886b03fba09a8555357fdb38913c6654b246aa02acdc",
+      "bytes": 9858
+    },
+    "fig_three_notches.png": {
+      "path": "outputs/figures/fig_three_notches.png",
+      "sha256": "24158d815105dea824083ffb3a473a8c61774e09e5e6d8db21df9e0bc732c318",
+      "bytes": 347806
+    },
+    "employer_compliance.md": {
+      "path": "outputs/reports/employer_compliance.md",
+      "sha256": "b7249b84eab5b84798f6969546e70337ed5f67fb7565caef80fc602a1d309e90",
+      "bytes": 14703
+    }
+  }
+}

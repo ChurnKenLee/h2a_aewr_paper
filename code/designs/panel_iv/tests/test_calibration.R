@@ -43,11 +43,11 @@ IV_MAX_ITERATIONS <- original_guard
 # cannot silently become a complete annual employment signal.
 qwi <- expand.grid(county_fips = "01001", year = 2010L, qtr = 1:4,
   industry_code = c("111", "112"), stringsAsFactors = FALSE)
-qwi$qwi_beginning_quarter_employment <- 10
+qwi$qwi_beg_employment <- 10
 stopifnot(iv_qwi_annual(qwi)$qwi_strict_complete, iv_qwi_annual(qwi)$qwi_ag_employment == 20)
 stopifnot(!iv_qwi_annual(rbind(qwi, qwi[1, ]))$qwi_strict_complete)
 stopifnot(!iv_qwi_annual(qwi[-1, ])$qwi_strict_complete)
-qwi$qwi_beginning_quarter_employment[1] <- NA_real_
+qwi$qwi_beg_employment[1] <- NA_real_
 stopifnot(!iv_qwi_annual(qwi)$qwi_strict_complete)
 
 # Explicit source choices survive reordering of duplicate-domain values only

@@ -28,7 +28,7 @@ The sole numbering normalization is `a04_qcew_create_binaries.py`, now
 | --- | --- | --- |
 | `00_crosswalk_harmonization.py` | Normalize the Census county adjacency source | `county_adjacency2010.parquet` |
 | `01_aewr_extract_tables.py` | Assemble historical AEWR tables | `aewr.parquet` |
-| `02_01_h2a_match_locations.py` | Parse FY2008--2026 Q4 disclosure and Addendum B files and match worksite locations locally. City fields listing several places are split into pieces, attachment notes are stripped and placeholders (VARIOUS, SEE ADDENDUM) are blanked. Three- and four-digit ZIPs in states whose ZIPs begin with zero (CT, MA, ME, NH, NJ, RI, VT, PR, VI) are left-padded to five digits, because some releases drop leading zeros. Matching order per piece is ZIP, county name, exact normalized Census place name, whole-string ratio fuzzy matching that must beat any other county by 5 points (queries under 4 characters and ambiguous names stay unmatched), then exact unique-county names in Census 2010 county subdivisions and USGS GNIS populated places. Reference lists are sorted so results are reproducible. FY2025 Addendum B reports worksite county; FY2026 Q3 omits it and uses the older schema | `h2a_disclosure_records.parquet`, `h2a_addendum_b_records.parquet`, `h2a_location_pieces.parquet` |
+| `02_01_h2a_match_locations.py` | Parse FY2008--2026 Q4 disclosure and Addendum B files (including FLAG-era FY2020--2026 job-order requirement fields `work_experience_months`, `driver_requirements`, and `additional_job_requirements`, harmonizing FY2021 `SPECIAL_REQUIREMENTS`) and match worksite locations locally. City fields listing several places are split into pieces, attachment notes are stripped and placeholders (VARIOUS, SEE ADDENDUM) are blanked. Three- and four-digit ZIPs in states whose ZIPs begin with zero (CT, MA, ME, NH, NJ, RI, VT, PR, VI) are left-padded to five digits, because some releases drop leading zeros. Matching order per piece is ZIP, county name, exact normalized Census place name, whole-string ratio fuzzy matching that must beat any other county by 5 points (queries under 4 characters and ambiguous names stay unmatched), then exact unique-county names in Census 2010 county subdivisions and USGS GNIS populated places. Reference lists are sorted so results are reproducible. FY2025 Addendum B reports worksite county; FY2026 Q3 omits it and uses the older schema | `h2a_disclosure_records.parquet`, `h2a_addendum_b_records.parquet`, `h2a_location_pieces.parquet` |
 | `02_02_h2a_resolve_locations_with_apis.py` | Queue unmatched pieces that carry a city or county name; Gemini suggests a cleaned name and Places looks up both names; a county is accepted only when both share it. Cache-only by default | `h2a_location_api_counties.parquet`; appends to Gemini/Places caches only when networking is enabled |
 | `02_03_h2a_assign_worksite_counties.py` | Union piece counties per location (local match, else API answer), attach them to records, then apply record-level fallbacks labeled in `county_fips_fallback_method`: Addendum B coordinates in the address (2010 county polygons, same state only), "within X County" address text, or the case's main-file county in the same state; main-file rows use the case's located Addendum B counties in the same state | `h2a_with_fips.parquet`, `h2a_addendum_b_with_fips.parquet` |
 | `02_04_h2a_match_employers.py` | Build conservative, balanced, and high-recall FY2008--2026 Q4 worksite-business identifiers and linkage audits | `h2a_employer_crosswalk.parquet` plus membership, edge, cluster, vintage, and review artifacts |
@@ -38,8 +38,8 @@ The sole numbering normalization is `a04_qcew_create_binaries.py`, now
 | `03_03_nass_census_worker_duration.py` | Derive county hired-worker duration shares and hired-labor payroll | `census_ag_hired_worker_duration_county.parquet` |
 | `04_01_qcew_create_binaries.py` | Combine annual QCEW archives | `qcew.parquet` |
 | `04_02_qcew_quarterly_employment.py` | Aggregate all-ownership NAICS 111/112 reference-month employment by county, year, quarter, and industry | `qcew_county_ag_quarterly_employment.parquet` |
-| `04_03_qwi_quarterly_employment.py` | Download private NAICS 111/112 beginning-quarter, stable, and any-quarter QWI employment | `qwi_county_ag_quarterly_employment.parquet` |
-| `04_04_qwi_quarterly_earnings.py` | Download private NAICS 111/112 QWI stable and beginning-quarter employment, their average monthly earnings and quarterly payroll for 2007--2024, each with its QWI status flag. Used only by the panel-IV stage 11 diagnostic | `qwi_county_ag_quarterly_earnings.parquet` |
+| `04_05_qcew_2026q2_earnings.py` | Download/cache the December 2, 2026 BLS QCEW `2026_qtrly_singlefile.zip` into canonical `data/raw/qcew_episode_2025_2026/` (superseding the November 14 Q1-only archive) and extract private county-quarter earnings (`2014--2026Q2`) across `NAICS 111, 112, 115, 1151, 115115, 10` (`H2A_ACQUIRE_QCEW_2026Q2=1` for live download) | `qcew_county_ag_quarterly_earnings_2026q2.parquet` |
+| `04_06_qwi_ag_demographics.py` | Unified Census QWI private county-quarter employment and earnings (`2007--2026Q1`) across `NAICS 111, 112, 115` and 5 demographic slices (`all`, `hispanic`, `non_hispanic`, `less_than_hs`, `high_school`; supersedes retired `04_03_qwi_quarterly_employment.py` and `04_04_qwi_quarterly_earnings.py`; `H2A_ACQUIRE_QWI_DEMO=1` for live Census API pulls) | `qwi_county_ag_demographics_earnings.parquet` |
 | `05_01_oews_geographic_crosswalk.py` | Harmonize OEWS reporting areas to counties | `oews_area_definitions.parquet` |
 | `05_02_oews_binaries.py` | Combine historical OEWS releases | `oews.parquet` |
 | `06_01_croplandcros_cdl_aggregate_using_exactextract.py` | Aggregate CDL rasters to county crop counts | County crop-pixel counts |
@@ -55,6 +55,8 @@ The sole numbering normalization is `a04_qcew_create_binaries.py`, now
 | `11_risk_management_agency_summary_of_business_binaries.py` | Convert RMA Summary of Business archives | Coverage and type-practice-unit Parquet files |
 | `12_risk_management_agency_actuarial_data_master_binaries.py` | Inspect ADM price records and layouts | No persistent artifact yet |
 | `13_farm_labor_survey.py` | Parse annual FLS wages and pair quarterly regional worker/wage tables from the same release | `fls_region.parquet`, `fls_region_quarterly_workers.parquet`, `fls_region_quarterly_wages.parquet`, and auxiliary files |
+| `14_cps_morg_ag_wages.py` | Acquire/normalize IPUMS CPS Basic Monthly Outgoing Rotation Group (`2019-01`--`2026-10`, 93 non-ASEC samples, `ELIGORG == 1`) direct hourly wages, agricultural/placebo flags, and DDI-decoded nativity/settlement indicators (`H2A_ACQUIRE_CPS=1` for live IPUMS API extract) | `cps_morg_ag_wages.parquet` |
+| `15_acs_ag_wages_nativity.py` | Acquire/normalize filtered IPUMS USA ACS 1-year (`2008--2024`, `OCC2010` in `6040, 6050, 9640`) agricultural hourly wages with `CITIZEN`, `BPL`, `YRIMMIG`, `GQ`, `HISPAN`, and `EDUC` (leaving frozen `acs_1year_for_wages.parquet` untouched; `H2A_ACQUIRE_ACS_NATIVITY=1` for live IPUMS API extract) | `acs_ag_wages_nativity_micro.parquet` |
 
 ## Ordering and credentials
 
@@ -99,8 +101,9 @@ The sole numbering normalization is `a04_qcew_create_binaries.py`, now
   downstream scripts do not rename or repair stale artifact schemas.
 - `GOOGLE_GEMINI_API_KEY` is used by `02_02`, `03_02`, `06_03`, and `06_04`;
   `GOOGLE_PLACES_API_KEY` by `02_02` (both only with `H2A_RUN_LOCATION_APIS=1`); `FRED_API_KEY` by `07`; and
-  `USDA_MYMARKETNEWS_API_KEY` by `10`. `04_03` uses `CENSUS_API_KEY` and
-  caches each state-industry API response for resumable downloads.
+  `USDA_MYMARKETNEWS_API_KEY` by `10`. `04_06` uses `CENSUS_API_KEY` (only with
+  `H2A_ACQUIRE_QWI_DEMO=1`) and caches each state-industry-slice API response
+  for resumable downloads.
 
 ## Audited wage and historical labor inputs
 

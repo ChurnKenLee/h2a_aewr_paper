@@ -1,0 +1,188 @@
+{
+  "schema_version": 1,
+  "audited_date": "2026-12-09",
+  "methodology": "Primary-text statutory audit of state unemployment insurance codes (verified directly from official .gov legislature servers plus the 5 states previously audited in code/designs/policy_2025/sources/ui_classification_review.json). Explicit sunset-date check applied: states whose H-2A exclusion applies only 'before January 1, 1980' or 'before January 1, 1993' are coded as covered (not excluded) unless a separate permanent exclusion exists. Any state with unverified statutory text or conflicting statutory vs. agency guidance is retained as ambiguous.",
+  "default_status": "ambiguous",
+  "states": {
+    "04": {
+      "state_abbr": "AZ",
+      "direct_agriculture": "covered",
+      "contractor_agriculture": "ambiguous",
+      "policy_2025_frozen": "ambiguous",
+      "statute": "A.R.S. § 23-617(1)",
+      "sunset_clause": "none",
+      "basis": "A.R.S. § 23-617(1) excludes agricultural labor only below the standard $20,000/quarter or 10-workers-in-20-weeks threshold; no H-2A/INA 214(c) alien exclusion appears in § 23-615 or § 23-617.",
+      "source_url": "https://www.azleg.gov/ars/23/00617.htm"
+    },
+    "06": {
+      "state_abbr": "CA",
+      "direct_agriculture": "covered",
+      "contractor_agriculture": "covered",
+      "policy_2025_frozen": "covered",
+      "statute": "Cal. Unemp. Ins. Code § 611",
+      "sunset_clause": "none",
+      "basis": "Previously audited in policy_2025: California covers agricultural employment broadly above $100 quarterly payroll without an H-2A statutory exclusion.",
+      "source_url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=UIC&sectionNum=611."
+    },
+    "10": {
+      "state_abbr": "DE",
+      "direct_agriculture": "covered",
+      "contractor_agriculture": "ambiguous",
+      "policy_2025_frozen": "ambiguous",
+      "statute": "19 Del. C. § 3302(15)(A)(vii)(II)",
+      "sunset_clause": "expired_1980_01_01",
+      "basis": "19 Del. C. § 3302(15)(A)(vii)(II) excludes alien agricultural labor only 'if performed prior to January 1, 1980'. Above-threshold agricultural labor is covered employment.",
+      "source_url": "https://delcode.delaware.gov/title19/c033/sc01/index.html"
+    },
+    "12": {
+      "state_abbr": "FL",
+      "direct_agriculture": "excluded",
+      "contractor_agriculture": "excluded",
+      "policy_2025_frozen": "excluded",
+      "statute": "Fla. Stat. § 443.1216(4)(a)2",
+      "sunset_clause": "none_permanent_exclusion",
+      "basis": "Previously audited in policy_2025: Florida permanently excludes H-2A agricultural alien services from state UI covered employment.",
+      "source_url": "https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&Search_String=&URL=0400-0499/0443/Sections/0443.1216.html"
+    },
+    "13": {
+      "state_abbr": "GA",
+      "direct_agriculture": "covered",
+      "contractor_agriculture": "ambiguous",
+      "policy_2025_frozen": "ambiguous",
+      "statute": "O.C.G.A. § 34-8-33(a)(3)(B); § 34-8-35; GDOL Rule 300-2-3-.16",
+      "sunset_clause": "expired_1993_01_01",
+      "basis": "O.C.G.A. § 34-8-33(a)(3)(B) excluded INA 214(c)/101(a)(15)(H) alien agricultural labor only 'before January 1, 1993'. Above the $20,000/10-worker threshold, Georgia agricultural employment is covered under GDOL Rule 300-2-3-.16.",
+      "source_url": "https://law.justia.com/codes/georgia/title-34/chapter-8/article-2/section-34-8-33/"
+    },
+    "22": {
+      "state_abbr": "LA",
+      "direct_agriculture": "excluded",
+      "contractor_agriculture": "ambiguous",
+      "policy_2025_frozen": "ambiguous",
+      "statute": "La. R.S. 23:1472(12)(F)(V)(a)(iii)",
+      "sunset_clause": "none_permanent_exclusion",
+      "basis": "La. R.S. 23:1472(12)(F)(V)(a)(iii) states without a sunset date that covered agricultural workers 'shall not include individuals performing agricultural labor who are aliens admitted to the United States to perform agricultural labor pursuant to Section 214(c) and Section 101(a)(15)(H) of the Immigration and Nationality Act.'",
+      "source_url": "https://legis.la.gov/Legis/Law.aspx?d=83649"
+    },
+    "23": {
+      "state_abbr": "ME",
+      "direct_agriculture": "excluded",
+      "contractor_agriculture": "excluded",
+      "policy_2025_frozen": "ambiguous",
+      "statute": "26 M.R.S. § 1043(11)(F)(5)",
+      "sunset_clause": "none_permanent_exclusion",
+      "basis": "26 M.R.S. § 1043(11)(F)(5) permanently excludes from 'employment' 'Service performed by an individual who is an alien admitted to the United States to perform agricultural labor pursuant to the United States Immigration and Nationality Act, Sections 214(c) and 101(a)(15)(H)' with no sunset date.",
+      "source_url": "https://legislature.maine.gov/statutes/26/title26sec1043.html"
+    },
+    "24": {
+      "state_abbr": "MD",
+      "direct_agriculture": "covered",
+      "contractor_agriculture": "covered",
+      "policy_2025_frozen": "ambiguous",
+      "statute": "Md. Lab. & Empl. § 8-207(b)-(d)",
+      "sunset_clause": "none",
+      "basis": "Md. Lab. & Empl. § 8-207(b) states 'Except as provided in subsection (c)... agricultural work, including agricultural work performed by an alien admitted... under §§ 101(a)(15)(h) and 214(c)... is not covered employment'; subsection (c) makes agricultural work (including crew leaders in (d)) covered employment above $20,000/10-worker thresholds.",
+      "source_url": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gle&section=8-207"
+    },
+    "26": {
+      "state_abbr": "MI",
+      "direct_agriculture": "excluded",
+      "contractor_agriculture": "excluded",
+      "policy_2025_frozen": "ambiguous",
+      "statute": "MCL 421.43(a)(i); MCL 421.42(6)",
+      "sunset_clause": "none_permanent_exclusion",
+      "basis": "MCL 421.43(a)(i) permanently excludes services performed by aliens admitted under INA §§ 214(c) and 101(a)(15)(H)(ii)(a) (8 U.S.C. §§ 1184, 1101(a)(15)(H)(ii)(a)) with no sunset. MCL 421.42(6) FUTA recapture does not apply because H-2A is FUTA-exempt under 26 U.S.C. § 3306(c)(1)(B).",
+      "source_url": "https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-421-43"
+    },
+    "27": {
+      "state_abbr": "MN",
+      "direct_agriculture": "excluded",
+      "contractor_agriculture": "excluded",
+      "policy_2025_frozen": "excluded",
+      "statute": "Minn. Stat. § 268.035, subd. 20(11)",
+      "sunset_clause": "none_permanent_exclusion",
+      "basis": "Previously audited in policy_2025: Minnesota permanently excludes nonimmigrant H-2A agricultural workers from covered employment.",
+      "source_url": "https://www.revisor.mn.gov/statutes/cite/268.035"
+    },
+    "32": {
+      "state_abbr": "NV",
+      "direct_agriculture": "excluded",
+      "contractor_agriculture": "ambiguous",
+      "policy_2025_frozen": "ambiguous",
+      "statute": "NRS 612.090(4)",
+      "sunset_clause": "none_permanent_exclusion",
+      "basis": "NRS 612.090(4) states agricultural coverage 'do[es] not apply to services performed by an alien admitted to the United States to perform agricultural labor pursuant to sections 214(c) and 101(a)(15)(H)... 8 U.S.C. §§ 1184(c) and 1101(a)(15)(H)(ii)(a), respectively, unless the alien or the services are required to be covered by the Federal Unemployment Tax Act.'",
+      "source_url": "https://www.leg.state.nv.us/NRS/NRS-612.html"
+    },
+    "36": {
+      "state_abbr": "NY",
+      "direct_agriculture": "excluded",
+      "contractor_agriculture": "excluded",
+      "policy_2025_frozen": "excluded",
+      "statute": "N.Y. Lab. Law § 511(6)(a)",
+      "sunset_clause": "none_permanent_exclusion",
+      "basis": "Previously audited in policy_2025: New York excludes H-2A nonresident alien agricultural workers from covered UI employment.",
+      "source_url": "https://www.nysenate.gov/legislation/laws/LAB/511"
+    },
+    "37": {
+      "state_abbr": "NC",
+      "direct_agriculture": "excluded",
+      "contractor_agriculture": "excluded",
+      "policy_2025_frozen": "ambiguous",
+      "statute": "N.C.G.S. § 96-1(b)(12)",
+      "sunset_clause": "none_permanent_exclusion",
+      "basis": "N.C.G.S. § 96-1(b)(12) defines 'Employment' directly by incorporating IRC § 3306 (FUTA), with statutory additions limited to governmental/nonprofit/tribal entities (§§ 3306(c)(7)-(8)). IRC § 3306(c)(1)(B)'s permanent H-2A exclusion therefore carries directly into North Carolina UI law (corroborated by NC State Extension UI compliance guides).",
+      "source_url": "https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_96/GS_96-1.html"
+    },
+    "41": {
+      "state_abbr": "OR",
+      "direct_agriculture": "covered",
+      "contractor_agriculture": "ambiguous",
+      "policy_2025_frozen": "ambiguous",
+      "statute": "ORS 657.045(2)",
+      "sunset_clause": "expired_1993_01_01",
+      "basis": "ORS 657.045(2) excludes noncitizen INA 214(c)/101(a)(15)(H) agricultural labor only 'before January 1, 1993'; 2025 HB 3142 seeking to restore an H-2A UI exemption failed in committee.",
+      "source_url": "https://www.oregonlegislature.gov/bills_laws/ors/ors657.html"
+    },
+    "45": {
+      "state_abbr": "SC",
+      "direct_agriculture": "covered",
+      "contractor_agriculture": "covered",
+      "policy_2025_frozen": "ambiguous",
+      "statute": "S.C. Code § 41-27-230(5)(b)-(d)",
+      "sunset_clause": "expired_1980_01_01",
+      "basis": "S.C. Code § 41-27-230(5)(b) excluded INA 214(c)/101(a)(15)(H) agricultural labor only 'if performed before January 1, 1980'. Above-threshold agricultural labor (including crew leaders in (c)-(d)) is covered.",
+      "source_url": "https://www.scstatehouse.gov/code/t41c027.php"
+    },
+    "48": {
+      "state_abbr": "TX",
+      "direct_agriculture": "excluded",
+      "contractor_agriculture": "ambiguous",
+      "policy_2025_frozen": "ambiguous",
+      "statute": "Tex. Lab. Code § 201.078",
+      "sunset_clause": "none_permanent_exclusion_cite_quirk",
+      "basis": "Tex. Lab. Code § 201.078 expressly excludes 'service performed by a nonresident alien during the period that the alien is temporarily in the United States under an H2-A visa' if exempt under FUTA (note: statutory parenthetical cites 26 U.S.C. § 3306(c)(19) rather than § 3306(c)(1)(B); sensitivity excluding TX is reported alongside the 10-state excluded pool).",
+      "source_url": "https://statutes.capitol.texas.gov/Docs/LA/htm/LA.201.htm"
+    },
+    "51": {
+      "state_abbr": "VA",
+      "direct_agriculture": "excluded",
+      "contractor_agriculture": "excluded",
+      "policy_2025_frozen": "ambiguous",
+      "statute": "Va. Code § 60.2-214(A)(2)",
+      "sunset_clause": "none_permanent_exclusion",
+      "basis": "Va. Code § 60.2-214(A)(2) permanently excludes agricultural labor by aliens admitted under 8 U.S.C. § 214(c) and § 101(a)(15)(H) from covered employment, explicitly stating that post-January 1, 1980 wages are counted only 'in determining whether an employer is subject to the Virginia unemployment tax for his other farmworkers.'",
+      "source_url": "https://law.lis.virginia.gov/vacode/title60.2/chapter2/section60.2-214/"
+    },
+    "53": {
+      "state_abbr": "WA",
+      "direct_agriculture": "covered",
+      "contractor_agriculture": "covered",
+      "policy_2025_frozen": "covered",
+      "statute": "RCW 50.04.150",
+      "sunset_clause": "none",
+      "basis": "Previously audited in policy_2025: Washington covers agricultural labor broadly without an H-2A statutory exclusion.",
+      "source_url": "https://app.leg.wa.gov/rcw/default.aspx?cite=50.04.150"
+    }
+  }
+}

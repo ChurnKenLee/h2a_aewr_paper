@@ -25,6 +25,11 @@ def _():
     import polars as pl
     from jax.flatten_util import ravel_pytree
 
+    # Enable float64 support so GMRES linear solves in train_bwd and ALO-CV can
+    # promote operators locally to float64 while keeping FISTA and serialized
+    # artifacts in float32.
+    jax.config.update("jax_enable_x64", True)
+
     from h2a.geography import assert_geo_columns
     from h2a.paths import CODE, INTERMEDIATE
 
@@ -58,6 +63,7 @@ def _(CODE, INTERMEDIATE):
 @app.cell
 def _(os):
     model_spec = "climate_norm_static_v1"
+    meta_objective = "county_blocked_5fold_cv_v1"
     _raw_cutoff_year = os.environ.get("H2A_CUTOFF_YEAR")
     cutoff_year_was_explicit = _raw_cutoff_year is not None
     if cutoff_year_was_explicit:
@@ -79,9 +85,9 @@ def _(os):
     print(
         f"H-2A model training window: 2008-{cutoff_year} "
         f"(cutoff explicitly supplied: {cutoff_year_was_explicit}); "
-        f"model spec: {model_spec}"
+        f"model spec: {model_spec}; meta objective: {meta_objective}"
     )
-    return cutoff_year, model_spec
+    return cutoff_year, meta_objective, model_spec
 
 
 @app.cell
@@ -139,9 +145,9 @@ def _(assert_geo_columns, binary_path, cutoff_year, pl):
 
 @app.cell
 def _(assert_geo_columns, binary_path, cutoff_year, pl):
-    # Climate normals are time-invariant county primitives. Repeating them over
-    # the training years aligns them with the county-year outcome without
-    # introducing realized annual weather into either fitting or scoring.
+    # Climate normals are time-invariant county primitives. We validate the
+    # balanced 2008-cutoff_year calendar here before collapsing to one row per
+    # county using exact Poisson sufficient statistics (mean annual clipped count).
     climate = pl.read_parquet(
         binary_path / "county_h2a_prediction_climate_basis_annual.parquet"
     )
@@ -169,7 +175,7 @@ def _(assert_geo_columns, binary_path, cutoff_year, pl):
 
     print(
         f"Climate design contains {len(normal_columns)} time-invariant normal "
-        f"features repeated over 2008-{cutoff_year}."
+        f"features over 2008-{cutoff_year} ({climate['county_fips'].n_unique():,} counties)."
     )
     return (climate,)
 
@@ -235,36 +241,90 @@ def _(itertools, jnp, np, pl):
         patch_cont_cols,
         cat_cols,
         max_order,
+        n_folds=5,
     ):
         """
-        Merge, standardize continuous variables, map categorical variables
+        Merge static county/soil features, collapse the balanced county-year
+        target to exact Poisson sufficient statistics (1 row per county),
+        standardize continuous variables, map categorical interactions, and
+        build deterministic county-blocked CV fold assignments.
         """
-        merged = soil.join(climate, on="county_fips", how="inner")
-        merged = merged.join(h2a, on=["county_fips", "year"], how="left").with_columns(
-            pl.col("h2a_certified").fill_null(0).alias("h2a_certified")
-        )
-        merged = merged.join(bea, on="county_fips", how="inner")
+        if n_folds < 2:
+            raise ValueError(f"n_folds must be at least 2; received {n_folds}.")
 
-        # Drop missing or zero employment counties entirely)
-        merged = merged.filter(
-            pl.col("bea_farm_emp_2011").is_not_null()
-            & (pl.col("bea_farm_emp_2011") > 0)
+        # 1. Build the balanced county-year target panel first, preserving exact
+        # annual rate clipping (clip at 2.0 per county-year) before averaging
+        # across the balanced training years. Because climate normals, soil, and
+        # bea_farm_emp_2011 are time-invariant within county, mean(mu_c - y_ct*log(mu_c))
+        # over all county-years equals mean(mu_c - y_bar_c*log(mu_c)) over unique counties.
+        county_years = (
+            climate.select(["county_fips", "year"])
+            .join(bea, on="county_fips", how="inner")
+            .filter(
+                pl.col("bea_farm_emp_2011").is_not_null()
+                & (pl.col("bea_farm_emp_2011") > 0)
+            )
+            .join(soil.select("county_fips").unique(), on="county_fips", how="inner")
+        )
+        if county_years.height == 0:
+            raise ValueError(
+                "No rows remain after joining soil, climate, and BEA data. "
+                "Check that county_fips keys overlap and BEA farm employment is positive."
+            )
+
+        training_year_min, training_year_max = county_years.select(
+            pl.min("year").alias("year_min"),
+            pl.max("year").alias("year_max"),
+        ).row(0)
+        expected_n_years = int(training_year_max) - int(training_year_min) + 1
+        year_counts = county_years.group_by("county_fips").agg(
+            pl.len().alias("n_training_years")
+        )
+        unique_year_counts = year_counts["n_training_years"].unique().to_list()
+        if unique_year_counts != [expected_n_years]:
+            raise ValueError(
+                "Static county-level Poisson sufficient-statistic collapse requires "
+                f"a balanced county-year panel with {expected_n_years} years per county; "
+                f"observed year counts: {unique_year_counts!r}."
+            )
+
+        county_years = (
+            county_years.join(h2a, on=["county_fips", "year"], how="left")
+            .with_columns(pl.col("h2a_certified").fill_null(0).alias("h2a_certified"))
+            .with_columns(
+                (pl.col("h2a_certified") / pl.col("bea_farm_emp_2011"))
+                .clip(0.0, 2.0)
+                .alias("h2a_rate")
+            )
+            .with_columns(
+                (pl.col("h2a_rate") * pl.col("bea_farm_emp_2011")).alias(
+                    "h2a_target_count"
+                )
+            )
+        )
+        county_targets = county_years.group_by("county_fips").agg(
+            pl.col("h2a_target_count").mean().alias("h2a_target_count")
+        )
+
+        # Collapse time-invariant climate normals to one row per county
+        climate_county = climate.select(["county_fips"] + county_cont_cols).unique(
+            subset=["county_fips"]
+        )
+        if climate_county.height != climate["county_fips"].n_unique():
+            raise ValueError(
+                "Climate normals failed to collapse cleanly to one row per county."
+            )
+
+        # Join soil patches with static county covariates, collapsed target, and BEA 2011
+        merged = (
+            soil.join(climate_county, on="county_fips", how="inner")
+            .join(county_targets, on="county_fips", how="inner")
+            .join(bea, on="county_fips", how="inner")
         )
         if merged.height == 0:
             raise ValueError(
-                "No rows remain after joining soil, climate, H-2A, and BEA data. "
-                "Check that county_fips/year keys overlap and BEA farm employment is positive."
+                "No rows remain after joining soil, collapsed climate, targets, and BEA."
             )
-
-        # Optional: cap target rate at a reasonable ceiling like 2.0 to prevent
-        # extreme BEA data artifacts from destroying gradient magnitudes
-        merged = merged.with_columns(
-            (pl.col("h2a_certified") / pl.col("bea_farm_emp_2011"))
-            .clip(0.0, 2.0)
-            .alias("h2a_rate")
-        ).with_columns(
-            (pl.col("h2a_rate") * pl.col("bea_farm_emp_2011")).alias("h2a_target_count")
-        )
 
         continuous_cols = county_cont_cols + patch_cont_cols
 
@@ -308,9 +368,9 @@ def _(itertools, jnp, np, pl):
             ]
         ).with_columns(pl.col(c).fill_null("MISSING") for c in cat_cols)
 
-        # Generate IDs for each county-year
+        # Generate IDs for each unique county (no year repetition)
         merged = merged.with_columns(
-            [pl.struct(["county_fips", "year"]).rank("dense").alias("group_id") - 1]
+            [pl.col("county_fips").rank("dense").cast(pl.Int32).alias("group_id") - 1]
         )
 
         # Calculate acreage fraction AND Patch Exposure (frac of total BEA farm emp allocated that patch)
@@ -329,23 +389,42 @@ def _(itertools, jnp, np, pl):
             merged["patch_exposure"].to_numpy(), dtype=jnp.float32
         )
         group_ids = jnp.array(merged["group_id"].to_numpy(), dtype=jnp.int32)
-        num_groups = merged["group_id"].max() + 1
+        num_groups = int(merged["group_id"].max()) + 1
 
-        # Table of just unique county-years (drops patch variation)
+        # Table of unique counties (drops patch variation)
         county_design = (
-            merged.select(["group_id"] + county_cont_cols).unique().sort("group_id")
-        )
-        assert county_design.height == num_groups  # Check we have every group
-
-        # Extract Unique target COUNTS per County-Year (Not Rates)
-        unique_targets = (
-            merged.group_by("group_id")
-            .agg(pl.first("h2a_target_count"))
+            merged.select(["group_id", "county_fips"] + county_cont_cols)
+            .unique()
             .sort("group_id")
         )
-        y_count_county_year = jnp.array(
+        assert county_design.height == num_groups  # Check we have every county
+
+        # Extract unique mean-annual target counts per county
+        unique_targets = (
+            merged.group_by("group_id")
+            .agg(
+                pl.first("county_fips").alias("county_fips"),
+                pl.first("h2a_target_count").alias("h2a_target_count"),
+            )
+            .sort("group_id")
+        )
+        y_count_county = jnp.array(
             unique_targets["h2a_target_count"].to_numpy(), dtype=jnp.float32
         )
+
+        # Deterministic county-blocked CV folds stratified by state and target rank
+        # so every fold has balanced geography and heavy-tail H-2A counts, with
+        # zero county leakage across training years.
+        fold_table = (
+            unique_targets.with_columns(
+                pl.col("county_fips").str.slice(0, 2).alias("state_fips")
+            )
+            .sort(["state_fips", "h2a_target_count", "county_fips"])
+            .with_row_index("strat_rank")
+            .with_columns((pl.col("strat_rank") % n_folds).cast(pl.Int32).alias("fold_id"))
+            .sort("group_id")
+        )
+        fold_ids = jnp.array(fold_table["fold_id"].to_numpy(), dtype=jnp.int32)
 
         # Standardize continuous variables
         # County-specific continuous variables
@@ -451,6 +530,8 @@ def _(itertools, jnp, np, pl):
 
             parent_ids[order] = jnp.array(parent_id_rows, dtype=jnp.int32)
 
+        training_year_bounds = (int(training_year_min), int(training_year_max))
+
         return (
             feature_ids,
             feature_sizes,
@@ -461,10 +542,12 @@ def _(itertools, jnp, np, pl):
             X_patch_cont,
             patch_exposure,
             group_ids,
-            y_count_county_year,
+            y_count_county,
             num_groups,
             merged,
             continuous_transforms,
+            fold_ids,
+            training_year_bounds,
         )
 
     return (prep_jax_composition_arrays,)
@@ -527,7 +610,7 @@ def _(jnp):
         log_mu = jnp.full(
             (group_ids.shape[0],),
             params["bias"],
-            dtype=jnp.float32,
+            dtype=params["bias"].dtype,
         )
 
         for order in sorted(feature_ids):
@@ -563,10 +646,11 @@ def _(compute_patch_log_worker, heredity_multiplier, jax, jnp):
         X_patch_cont: jnp.ndarray,
         patch_exposure: jnp.ndarray,
         group_ids: jnp.ndarray,
-        y_count_county_year: jnp.ndarray,
+        y_count_county: jnp.ndarray,
         num_groups: int,
         l1_rates: dict,
         l2_rates: dict,
+        group_mask: jnp.ndarray | None = None,
     ) -> float:
         """
         The FULL objective function.
@@ -574,7 +658,6 @@ def _(compute_patch_log_worker, heredity_multiplier, jax, jnp):
         It predicts the workers for every patch, sums them to the county level,
         and THEN calculates the Poisson Error.
         """
-        # 1. Get the log(rate) for all patches (identical to original)
         log_worker_per_patch = compute_patch_log_worker(
             params,
             feature_ids,
@@ -582,15 +665,16 @@ def _(compute_patch_log_worker, heredity_multiplier, jax, jnp):
             X_patch_cont,
             group_ids,
         )
-
-        # 2. Patch Exposure * exp(log_worker_per_patch)) = Predicted workers for that patch (identical)
         workers_in_patch = patch_exposure * jnp.exp(log_worker_per_patch)
+        mu_count_c = jax.ops.segment_sum(workers_in_patch, group_ids, num_groups)
+        group_nlls = mu_count_c - y_count_county * jnp.log(mu_count_c + 1e-7)
 
-        # 3. Sum up the workers to the county level (identical)
-        mu_count_cy = jax.ops.segment_sum(workers_in_patch, group_ids, num_groups)
-
-        # 4. POISSON NLL targeting the COUNTS (identical)
-        nll = jnp.mean(mu_count_cy - y_count_county_year * jnp.log(mu_count_cy + 1e-7))
+        if group_mask is None:
+            nll = jnp.mean(group_nlls)
+        else:
+            nll = jnp.sum(group_mask * group_nlls) / jnp.maximum(
+                jnp.sum(group_mask), 1.0
+            )
 
         total_penalty = 0.0
         for k in feature_ids:
@@ -619,9 +703,10 @@ def _(compute_patch_log_worker, jax, jnp):
         X_patch_cont: jnp.ndarray,
         patch_exposure: jnp.ndarray,
         group_ids: jnp.ndarray,
-        y_count_county_year: jnp.ndarray,
+        y_count_county: jnp.ndarray,
         num_groups: int,
         l2_rates: dict,
+        group_mask: jnp.ndarray | None = None,
     ) -> float:
         """
         The smooth part of the PPML objective function (Poisson NLL + L2 Ridge).
@@ -635,8 +720,15 @@ def _(compute_patch_log_worker, jax, jnp):
             group_ids,
         )
         workers_in_patch = patch_exposure * jnp.exp(log_worker_per_patch)
-        mu_count_cy = jax.ops.segment_sum(workers_in_patch, group_ids, num_groups)
-        nll = jnp.mean(mu_count_cy - y_count_county_year * jnp.log(mu_count_cy + 1e-7))
+        mu_count_c = jax.ops.segment_sum(workers_in_patch, group_ids, num_groups)
+        group_nlls = mu_count_c - y_count_county * jnp.log(mu_count_c + 1e-7)
+
+        if group_mask is None:
+            nll = jnp.mean(group_nlls)
+        else:
+            nll = jnp.sum(group_mask * group_nlls) / jnp.maximum(
+                jnp.sum(group_mask), 1.0
+            )
 
         # L2 ridge penalty only
         total_l2_penalty = 0.0
@@ -657,7 +749,7 @@ def _(jax, jnp):
         multiplier with shape (n_features_order, 1) for higher orders.
         """
         if order == 1:
-            return jnp.array(1.0, dtype=jnp.float32)
+            return jnp.array(1.0, dtype=params["bias"].dtype)
 
         parent_w = params["weights"][order - 1][parent_ids[order]]
         parent_strengths = jnp.mean(parent_w**2, axis=2)
@@ -749,22 +841,26 @@ def _(
         X_patch_cont,
         patch_exposure,
         group_ids,
-        y_county_year,
+        y_county,
         num_groups,
         feature_sizes_tup,
         l1_rates,
         l2_rates,
         inner_iters,
         inner_tol,
+        group_mask=None,
     ):  # note smaller tol, we are using FISTA
         X_county_cont.shape[1] + X_patch_cont.shape[1]
+        param_dtype = init_params["bias"].dtype
+        if group_mask is None:
+            group_mask = jnp.ones((num_groups,), dtype=patch_exposure.dtype)
 
         # FISTA initializations
         p = init_params  # Current parameters
         y_mom = init_params  # Momentum point (y_k)
-        t = jnp.array(1.0, dtype=jnp.float32)  # Nesterov momentum scalar
+        t = jnp.array(1.0, dtype=param_dtype)  # Nesterov momentum scalar
         L = jnp.array(
-            1.0, dtype=jnp.float32
+            1.0, dtype=param_dtype
         )  # Initial Lipschitz constant (can be adaptive or fixed)
 
         # Smooth loss function (for backtracking and gradient calculation)
@@ -776,9 +872,10 @@ def _(
                 X_patch_cont,
                 patch_exposure,
                 group_ids,
-                y_county_year,
+                y_county,
                 num_groups,
                 l2_rates,
+                group_mask=group_mask,
             )
 
         # JIT the value and gradient for efficiency
@@ -786,7 +883,7 @@ def _(
 
         # Implement FISTA while loop
         # Placeholder for the previous max_param_change to initiate the loop
-        prev_max_param_change = jnp.array(jnp.inf, dtype=jnp.float32)
+        prev_max_param_change = jnp.array(jnp.inf, dtype=param_dtype)
 
         def cond_fn_outer(carry):
             i, _, _, _, _, mpc, _, _ = carry
@@ -844,9 +941,16 @@ def _(
                 rhs = (
                     loss_y_val + grad_dot_diff + (0.5 * L_bt_current * diff_p_y_norm_sq)
                 )
+                # Guard against float32 ULP cancellation when |loss| >> step decrease,
+                # which otherwise triggers spurious backtracking and overflows L to inf.
+                bt_tol = (
+                    32.0
+                    * jnp.finfo(param_dtype).eps
+                    * jnp.maximum(jnp.asarray(1.0, dtype=param_dtype), jnp.abs(loss_y_val))
+                )
 
                 # Stop after 20 iterations to prevent infinite loop for ill-conditioned problems
-                return jnp.logical_and(lhs > rhs, k_bt < 20)
+                return jnp.logical_and(lhs > rhs + bt_tol, k_bt < 20)
 
             def body_fn_bt(carry_bt):
                 (k_bt, _, _, L_bt_current) = carry_bt
@@ -865,10 +969,12 @@ def _(
                 cond_fn_bt, body_fn_bt, bt_carry_init
             )
 
-            # Decay L for next outer iteration. L should always be positive.
-            L_new = L_final_bt * 0.9
-            # Ensure L does not drop too low or become zero.
-            L_new = jnp.maximum(L_new, 1e-8)
+            # Decay L for next outer iteration while keeping it finite and strictly positive.
+            L_new = jnp.clip(
+                L_final_bt * 0.9,
+                jnp.asarray(1e-8, dtype=param_dtype),
+                jnp.asarray(1e12, dtype=param_dtype),
+            )
 
             # Compute p_next using the final L from backtracking
             grad_y = jax.tree_util.tree_map(
@@ -889,9 +995,10 @@ def _(
             flat_p_next, _ = ravel_pytree(p_next)
             flat_y_mom, _ = ravel_pytree(y_mom)
 
-            # Check gradient-momentum alignment: <y_k - p_{k-1}, p_k - p_{k-1}> > 0
+            # Check generalized gradient-momentum alignment (O'Donoghue & Candes 2015, Eq. 12):
+            # <y_k - p_{k+1}, p_{k+1} - p_k> > 0 triggers restart when momentum overshoots.
             restart_condition = (
-                jnp.vdot(flat_y_mom - flat_p_prev, flat_p_next - flat_p_prev) > 0
+                jnp.vdot(flat_y_mom - flat_p_next, flat_p_next - flat_p_prev) > 0
             )
 
             # Update t based on restart
@@ -922,10 +1029,11 @@ def _(
                     X_patch_cont,
                     patch_exposure,
                     group_ids,
-                    y_county_year,
+                    y_county,
                     num_groups,
                     l1_rates,
                     l2_rates,
+                    group_mask=group_mask,
                 )
                 jax.debug.print(
                     "      Iter {iter}: Loss = {loss:.4f}, MaxParamChange = {mpc:.6f}, L = {L:.4f}, BT_iters={k_bt}",
@@ -960,7 +1068,7 @@ def _(
             L,  # L (Lipschitz constant)
             prev_max_param_change,  # prev_max_param_change (for convergence check)
             p,  # best_p (not directly used by FISTA, but useful to pass along)
-            jnp.array(jnp.inf, dtype=jnp.float32),  # best_loss (not directly used)
+            jnp.array(jnp.inf, dtype=param_dtype),  # best_loss (not directly used)
         )
         # Run the while loop
         final_i, final_params, _, _, _, final_mpc, _, _ = jax.lax.while_loop(
@@ -997,13 +1105,14 @@ def _(
         X_patch_cont,
         patch_exposure,
         group_ids,
-        y_county_year,
+        y_county,
         num_groups,
         feature_sizes_tup,
         l1_rates,
         l2_rates,
         inner_iters,
         inner_tol,
+        group_mask,
     ):
         return train_model_inner(
             init_params,
@@ -1013,13 +1122,14 @@ def _(
             X_patch_cont,
             patch_exposure,
             group_ids,
-            y_county_year,
+            y_county,
             num_groups,
             feature_sizes_tup,
             l1_rates,
             l2_rates,
             inner_iters,
             inner_tol,
+            group_mask=group_mask,
         )
 
     # Forwards pass is just solving the inner loop
@@ -1031,13 +1141,14 @@ def _(
         X_patch_cont,
         patch_exposure,
         group_ids,
-        y_county_year,
+        y_county,
         num_groups,
         feature_sizes_tup,
         l1_rates,
         l2_rates,
         inner_iters,
         inner_tol,
+        group_mask,
     ):
         opt_params = train_model_inner(
             init_params,
@@ -1047,13 +1158,14 @@ def _(
             X_patch_cont,
             patch_exposure,
             group_ids,
-            y_county_year,
+            y_county,
             num_groups,
             feature_sizes_tup,
             l1_rates,
             l2_rates,
             inner_iters=inner_iters,
             inner_tol=inner_tol,
+            group_mask=group_mask,
         )
 
         # Calculate active mask at the optimum
@@ -1069,17 +1181,18 @@ def _(
             X_patch_cont,
             patch_exposure,
             group_ids,
-            y_county_year,
+            y_county,
             num_groups,
             feature_sizes_tup,
             l1_rates,
             l2_rates,
             inner_iters,
             inner_tol,
+            group_mask,
         )
         return opt_params, residuals
 
-    # Backwards pass requires tracing out the chain of operations to obtain derivatives
+    # Backwards pass uses implicit differentiation on the active set KKT system
     def train_bwd(residuals, cotangents):
         (
             opt_params,
@@ -1090,119 +1203,127 @@ def _(
             X_patch_cont,
             patch_exposure,
             group_ids,
-            y_county_year,
+            y_county,
             num_groups,
             _feature_sizes_tup,
             _l1_rates,
             l2_rates,
             _inner_iters,
             _inner_tol,
+            group_mask,
         ) = residuals
 
         v = cotangents  # This 'v' is a pytree matching opt_params
+        out_dtype = opt_params["bias"].dtype
 
         # 1. Mask the RHS (cotangents 'v') for inactive components
         v_masked = jax.tree_util.tree_map(
             lambda val, mask: jnp.where(mask, val, 0.0), v, active_mask
         )
 
-        # Ravel and unravel functions for convenience
-        flat_opt_params, unravel_fn = ravel_pytree(opt_params)
-        flat_v_masked, _ = ravel_pytree(v_masked)
-
-        # 2. Define the flat smooth-only objective for Hessian calculations
-        def flat_smooth_only_loss(p_flat):
-            return ppml_objective_compositional_smooth_only(
-                unravel_fn(p_flat),
-                feature_ids,
-                X_county_cont,
-                X_patch_cont,
-                patch_exposure,
-                group_ids,
-                y_county_year,
-                num_groups,
-                l2_rates,
-            )
-
-        # 3. Construct the Subspace Preconditioned Operator
-        # This operator should apply H_smooth + ridge for active components, and identity for inactive.
-
-        # Map l2_rates back to parameter structure for the ridge diagonal
-        l2_param_pytree = jax.tree_util.tree_map(
-            lambda x: jnp.zeros_like(x, dtype=x.dtype), opt_params
+        # Promote linear solve locally to float64 so strict operator symmetry
+        # and low damping (1e-4) converge cleanly under lx.GMRES.
+        opt_params_f64 = jax.tree_util.tree_map(
+            lambda x: jnp.asarray(x, dtype=jnp.float64), opt_params
         )
-        for k, l2_val in l2_rates.items():
-            l2_param_pytree["weights"][k] = jnp.full_like(
-                opt_params["weights"][k], l2_val, dtype=opt_params["weights"][k].dtype
-            )
-        _flat_l2_param_pytree, _ = ravel_pytree(l2_param_pytree)
+        v_masked_f64 = jax.tree_util.tree_map(
+            lambda x: jnp.asarray(x, dtype=jnp.float64), v_masked
+        )
+        X_county_f64 = jnp.asarray(X_county_cont, dtype=jnp.float64)
+        X_patch_f64 = jnp.asarray(X_patch_cont, dtype=jnp.float64)
+        exposure_f64 = jnp.asarray(patch_exposure, dtype=jnp.float64)
+        y_county_f64 = jnp.asarray(y_county, dtype=jnp.float64)
+        group_mask_f64 = jnp.asarray(group_mask, dtype=jnp.float64)
+        l2_rates_f64 = {
+            k: jnp.asarray(val, dtype=jnp.float64) for k, val in l2_rates.items()
+        }
+
+        flat_opt_params_f64, unravel_fn_f64 = ravel_pytree(opt_params_f64)
+        flat_v_masked_f64, _ = ravel_pytree(v_masked_f64)
         flat_active_mask, _ = ravel_pytree(active_mask)
 
-        def full_hvp_plus_ridge(tangent_vec_flat):
-            # Hessian-vector product of the smooth loss
-            # The grad_grad_fn computes H_smooth @ v
-            _, hvp_active_flat = jax.jvp(
-                jax.grad(flat_smooth_only_loss), (flat_opt_params,), (tangent_vec_flat,)
+        # 2. Define the flat smooth-only objective in float64 for exact HVP
+        def flat_smooth_only_loss_f64(p_flat):
+            return ppml_objective_compositional_smooth_only(
+                unravel_fn_f64(p_flat),
+                feature_ids,
+                X_county_f64,
+                X_patch_f64,
+                exposure_f64,
+                group_ids,
+                y_county_f64,
+                num_groups,
+                l2_rates_f64,
+                group_mask=group_mask_f64,
             )
 
-            # Apply ridge only to active components of the tangent vector
-            # The IFT formulation usually has H^-1 (I - P_G)v, where P_G is projection onto subgradient.
-            # Here, we simplify by adding ridge to H_smooth for the active set and identity for inactive.
+        # 3. Symmetric Active-Set Operator: M = (I - D) + D H D + damping * D.
+        # Masking the tangent vector BEFORE jax.jvp guarantees strict symmetry
+        # (D H D == (D H D)^T). Because the compositional Poisson NLL
+        # mu_c - y_c * log(sum_p e_cp exp(x_cp^T beta)) has exact Hessian
+        # mu_c x_bar_c x_bar_c^T + (mu_c - y_c) Sigma_c, under-predicted counties
+        # (mu_c < y_c) can introduce negative eigenvalues into H. Tagging the
+        # operator symmetric (not PSD) and solving with GMRES in float64 handles
+        # symmetric indefinite curvature cleanly without CG breakdown.
+        def full_hvp_plus_ridge(tangent_vec_flat):
+            v_active = jnp.where(flat_active_mask, tangent_vec_flat, 0.0)
+            _, hvp_active_flat = jax.jvp(
+                jax.grad(flat_smooth_only_loss_f64),
+                (flat_opt_params_f64,),
+                (v_active,),
+            )
 
-            # For active components: (H_smooth + diag(l2_rates)) @ v_active
-            # Add a strict 1e-4 numerical jitter to the active diagonal.
-            # This forcibly caps the condition number to prevent solver divergence in float32.
-            damping_factor = 0.1
+            damping_factor = 1e-4
             active_contrib_flat = jnp.where(
                 flat_active_mask,
-                hvp_active_flat + damping_factor * tangent_vec_flat,
+                hvp_active_flat + damping_factor * v_active,
                 0.0,
             )
-            # For inactive components: 1 * v_inactive (identity)
             inactive_contrib_flat = jnp.where(~flat_active_mask, tangent_vec_flat, 0.0)
-
             return active_contrib_flat + inactive_contrib_flat
 
         hessian_op = lx.FunctionLinearOperator(
             full_hvp_plus_ridge,
             jax.eval_shape(
-                lambda: flat_opt_params
+                lambda: flat_opt_params_f64
             ),  # Pass ShapeDtypeStruct; flat_opt_params.shape is tuple, breaks FLO
-            tags=lx.positive_semidefinite_tag,
+            tags=lx.symmetric_tag,
         )
 
         jax.debug.print(
-            "  ->[Implicit VJP] Solving Hessian linear system for backward pass..."
+            "  ->[Implicit VJP] Solving symmetric float64 Hessian system with GMRES..."
         )
 
-        # 4. float32 precision often breaks strict matrix symmetry, which instantly crashes CG
-        # GMRES is immune to this.
-        solver = lx.CG(rtol=1e-2, atol=1e-2, max_steps=150)
+        # 4. Solve symmetric (possibly indefinite) active-set system in float64 with GMRES.
+        # Lineax evaluates tolerances in RMS norm, so keep atol tiny (1e-8) so
+        # stopping is governed by relative accuracy rtol=1e-4 independent of dimension.
+        solver = lx.GMRES(rtol=1e-4, atol=1e-8, max_steps=200, restart=40)
         solution = lx.linear_solve(
-            hessian_op, -flat_v_masked, solver=solver, throw=False
+            hessian_op, -flat_v_masked_f64, solver=solver, throw=False
         )
 
-        # 5. If the matrix is still too hostile and GMRES fails, replace NaNs with 0.0
-        # This safely zeroes the meta-gradient for this step  rather than corrupting the hyper-parameters
-        safe_solution_value = jnp.where(jnp.isnan(solution.value), 0.0, solution.value)
-        w_pytree = unravel_fn(safe_solution_value)
+        # 5. Guard non-finite values safely and restore pytree structure
+        safe_solution_value = jnp.where(
+            jnp.isfinite(solution.value), solution.value, 0.0
+        )
+        w_pytree = unravel_fn_f64(safe_solution_value)
 
         jax.debug.print("  -> [Implicit VJP] Linear solve completed.")
 
-        # 5. Algebraic KKT Output
+        # 6. Algebraic KKT Output
         grad_l1 = {}
         grad_l2 = {}
 
         for k in feature_ids:
             w_matrix_k = w_pytree["weights"][k]
-            opt_w_matrix_k = opt_params["weights"][k]
+            opt_w_matrix_k = opt_params_f64["weights"][k]
             active_sub_mask_k = active_mask["weights"][k]
 
             # Recalculate heredity multiplier at the optimum for this order (from opt_params)
-            multiplier_k = heredity_multiplier(opt_params, k, parent_ids)
+            multiplier_k = heredity_multiplier(opt_params_f64, k, parent_ids)
 
-            # Partial derivative of ALO w.r.t. L1_k (for active components)
-            # This is: sum_j in S_k { w_j * multiplier_j * sign(beta_j) }
+            # Partial derivative of outer loss w.r.t. L1_k (for active components):
+            # sum_{j in S_k} w_j * multiplier_j * sign(beta_j)
             grad_l1_k = jnp.sum(
                 jnp.where(
                     active_sub_mask_k,
@@ -1210,17 +1331,15 @@ def _(
                     0.0,
                 )
             )
-            grad_l1[k] = grad_l1_k
+            grad_l1[k] = grad_l1_k.astype(out_dtype)
 
-            # Partial derivative of ALO w.r.t. L2_k (for active components)
-            # This is: sum_j in S_k { w_j * 2 * beta_j }
+            # Partial derivative of outer loss w.r.t. L2_k (for active components):
+            # sum_{j in S_k} w_j * 2 * beta_j
             grad_l2_k = jnp.sum(
                 jnp.where(active_sub_mask_k, w_matrix_k * 2.0 * opt_w_matrix_k, 0.0)
             )
-            grad_l2[k] = grad_l2_k
+            grad_l2[k] = grad_l2_k.astype(out_dtype)
 
-        # Note: If lx.CG stagnates in float32 during finite difference tests due to high condition numbers,
-        # consider locally promoting CG solver inputs to jnp.float64 or temporarily increasing RIDGE to 1e-4.
         return (
             None,  # init_params
             None,  # feature_ids
@@ -1229,13 +1348,14 @@ def _(
             None,  # X_patch_cont
             None,  # patch_exposure
             None,  # group_ids
-            None,  # y_county_year
+            None,  # y_county
             None,  # num_groups
             None,  # feature_sizes_tup
             grad_l1,  # l1_rates
-            grad_l2,  # l2_rates,
+            grad_l2,  # l2_rates
             None,  # inner_iters
-            None,  # inner_tols
+            None,  # inner_tol
+            None,  # group_mask
         )
 
     train_model_cpu.defvjp(train_fwd, train_bwd)
@@ -1259,25 +1379,42 @@ def _(compute_patch_log_worker, jax, jnp, lx, np, ravel_pytree):
         X_patch_cont,
         patch_exposure,
         group_ids,
-        y_county_year,
+        y_county,
         num_groups,
         l1_rates,
         l2_rates,
         alo_k=1,
-        alo_cg_rtol=1e-2,
-        alo_cg_atol=1e-2,
-        alo_cg_max_steps=150,
+        alo_cg_rtol=1e-4,
+        alo_cg_atol=1e-8,
+        alo_cg_max_steps=200,
         active_threshold=1e-6,
         alo_row_chunk_size=50_000,
     ):
-        flat_p, unravel_fn = ravel_pytree(params)
+        """
+        Post-fit Leave-One-County-Out ALO diagnostic on the reduced active set,
+        evaluated in float64 with 1e-4 damping via GMRES (compositional Poisson
+        Hessians can be symmetric indefinite when under-predicted counties have
+        within-county patch variance).
+        """
+        params_f64 = jax.tree_util.tree_map(
+            lambda x: jnp.asarray(x, dtype=jnp.float64), params
+        )
+        X_county_f64 = jnp.asarray(X_county_cont, dtype=jnp.float64)
+        X_patch_f64 = jnp.asarray(X_patch_cont, dtype=jnp.float64)
+        exposure_f64 = jnp.asarray(patch_exposure, dtype=jnp.float64)
+        y_county_f64 = jnp.asarray(y_county, dtype=jnp.float64)
+        l2_rates_f64 = {
+            k: jnp.asarray(val, dtype=jnp.float64) for k, val in l2_rates.items()
+        }
+
+        flat_p, unravel_fn = ravel_pytree(params_f64)
         n_obs = group_ids.shape[0]
         num_chunks = (n_obs + alo_row_chunk_size - 1) // alo_row_chunk_size
         padded_n = num_chunks * alo_row_chunk_size
         pad_n = padded_n - n_obs
 
-        X_patch_pad = jnp.pad(X_patch_cont, ((0, pad_n), (0, 0)))
-        exposure_pad = jnp.pad(patch_exposure, (0, pad_n))
+        X_patch_pad = jnp.pad(X_patch_f64, ((0, pad_n), (0, 0)))
+        exposure_pad = jnp.pad(exposure_f64, (0, pad_n))
         group_ids_pad = jnp.pad(group_ids, (0, pad_n))
         feature_ids_pad = {
             order: jnp.pad(ids, ((0, pad_n), (0, 0)))
@@ -1289,7 +1426,7 @@ def _(compute_patch_log_worker, jax, jnp, lx, np, ravel_pytree):
         # the true active-set size. This function is intended for post-fit
         # diagnostics, not for the jitted bilevel loop.
         active_tree = jax.tree_util.tree_map(
-            lambda x: jnp.abs(x) > active_threshold, params
+            lambda x: jnp.abs(x) > active_threshold, params_f64
         )
         active_tree["bias"] = jnp.array(True)
         flat_active_mask, _ = ravel_pytree(active_tree)
@@ -1347,7 +1484,7 @@ def _(compute_patch_log_worker, jax, jnp, lx, np, ravel_pytree):
                 log_w = compute_patch_log_worker(
                     p,
                     feature_ids_chunk,
-                    X_county_cont,
+                    X_county_f64,
                     X_patch_chunk,
                     group_chunk,
                 )
@@ -1359,12 +1496,12 @@ def _(compute_patch_log_worker, jax, jnp, lx, np, ravel_pytree):
                 mu_acc += jax.ops.segment_sum(workers, group_chunk, num_groups)
                 return mu_acc, None
 
-            mu0 = jnp.zeros((num_groups,), dtype=patch_exposure.dtype)
+            mu0 = jnp.zeros((num_groups,), dtype=jnp.float64)
             mu, _ = jax.lax.scan(scan_chunk, mu0, jnp.arange(num_chunks))
             return mu
 
-        def group_nlls_from_mu(mu_cy):
-            return mu_cy - y_county_year * jnp.log(mu_cy + 1e-7)
+        def group_nlls_from_mu(mu_c):
+            return mu_c - y_county_f64 * jnp.log(mu_c + 1e-7)
 
         def group_nlls_active(theta):
             return group_nlls_from_mu(chunked_mu(expand_active(theta)))
@@ -1374,7 +1511,7 @@ def _(compute_patch_log_worker, jax, jnp, lx, np, ravel_pytree):
             group_nlls = group_nlls_from_mu(chunked_mu(p))
             total_l2_penalty = 0.0
             for k in feature_ids:
-                total_l2_penalty += l2_rates[k] * jnp.sum(p["weights"][k] ** 2)
+                total_l2_penalty += l2_rates_f64[k] * jnp.sum(p["weights"][k] ** 2)
             return jnp.mean(group_nlls) + total_l2_penalty
 
         group_nlls = group_nlls_active(theta0)
@@ -1388,21 +1525,22 @@ def _(compute_patch_log_worker, jax, jnp, lx, np, ravel_pytree):
                 (theta0,),
                 (v,),
             )
-            return hvp + 0.1 * v
+            return hvp + 1e-4 * v
 
         hessian_op = lx.FunctionLinearOperator(
             hvp_active,
             jax.eval_shape(lambda: theta0),
-            tags=lx.positive_semidefinite_tag,
+            tags=lx.symmetric_tag,
         )
-        solver = lx.CG(
+        solver = lx.GMRES(
             rtol=alo_cg_rtol,
             atol=alo_cg_atol,
             max_steps=alo_cg_max_steps,
+            restart=40,
         )
 
         key = jax.random.PRNGKey(42)
-        Z = jax.random.rademacher(key, (alo_k, num_groups), dtype=theta0.dtype)
+        Z = jax.random.rademacher(key, (alo_k, num_groups), dtype=jnp.float64)
 
         def compute_trace_sample(z):
             def z_weighted_nll(theta):
@@ -1410,13 +1548,13 @@ def _(compute_patch_log_worker, jax, jnp, lx, np, ravel_pytree):
 
             v = jax.grad(z_weighted_nll)(theta0)
             sol = lx.linear_solve(hessian_op, v, solver=solver, throw=False)
-            sol_value = jnp.where(jnp.isnan(sol.value), 0.0, sol.value)
+            sol_value = jnp.where(jnp.isfinite(sol.value), sol.value, 0.0)
             return jnp.dot(v, sol_value)
 
         def scan_trace(total, z):
             return total + compute_trace_sample(z), None
 
-        trace_total, _ = jax.lax.scan(scan_trace, jnp.array(0.0, theta0.dtype), Z)
+        trace_total, _ = jax.lax.scan(scan_trace, jnp.array(0.0, dtype=jnp.float64), Z)
         trace_est = trace_total / alo_k
         alo_score = jnp.mean(group_nlls) + trace_est / (num_groups**2)
 
@@ -1441,40 +1579,51 @@ def _(
         X_patch_cont,
         patch_exposure,
         group_ids,
-        y_county_year,
+        y_county,
         num_groups,
         l1_rates,
         l2_rates,
-        alo_k,
-        alo_cg_rtol,
-        alo_cg_atol,
-        alo_cg_max_steps,
+        alo_k=2,
+        alo_cg_rtol=1e-4,
+        alo_cg_atol=1e-8,
+        alo_cg_max_steps=200,
     ):
+        """
+        Post-fit Leave-One-County-Out ALO diagnostic on the full parameter
+        vector using the symmetric active-set operator (I - D) + D H D + 1e-4 D
+        solved via GMRES in float64. Intended as a post-fit diagnostic (not as
+        a stop_gradient bilevel training objective).
+        """
+        params_f64 = jax.tree_util.tree_map(
+            lambda x: jnp.asarray(x, dtype=jnp.float64), params
+        )
+        X_county_f64 = jnp.asarray(X_county_cont, dtype=jnp.float64)
+        X_patch_f64 = jnp.asarray(X_patch_cont, dtype=jnp.float64)
+        exposure_f64 = jnp.asarray(patch_exposure, dtype=jnp.float64)
+        y_county_f64 = jnp.asarray(y_county, dtype=jnp.float64)
+        l2_rates_f64 = {
+            k: jnp.asarray(val, dtype=jnp.float64) for k, val in l2_rates.items()
+        }
 
-        flat_p, unravel_fn = ravel_pytree(params)
+        flat_p, unravel_fn = ravel_pytree(params_f64)
 
-        # 1. Active Mask & L2 Parameter Mapping (For the exact operator)
-        active_mask = jax.tree_util.tree_map(lambda x: jnp.abs(x) > 1e-6, params)
+        # 1. Active mask on the fitted optimum
+        active_mask = jax.tree_util.tree_map(lambda x: jnp.abs(x) > 1e-6, params_f64)
         active_mask["bias"] = jnp.array(True)
         flat_active_mask, _ = ravel_pytree(active_mask)
 
-        l2_param_pytree = jax.tree_util.tree_map(lambda x: jnp.zeros_like(x), params)
-        for k, l2_val in l2_rates.items():
-            l2_param_pytree["weights"][k] = jnp.full_like(params["weights"][k], l2_val)
-        _flat_l2_param_pytree, _ = ravel_pytree(l2_param_pytree)
-
-        # 2. Smooth-Only Loss (Crucial: Do not take Hessian of L1 penalty!)
+        # 2. Smooth-Only Loss in float64 (do not take Hessian of L1 penalty)
         def flat_smooth_only_loss(p_flat):
             return ppml_objective_compositional_smooth_only(
                 unravel_fn(p_flat),
                 feature_ids,
-                X_county_cont,
-                X_patch_cont,
-                patch_exposure,
+                X_county_f64,
+                X_patch_f64,
+                exposure_f64,
                 group_ids,
-                y_county_year,
+                y_county_f64,
                 num_groups,
-                l2_rates,
+                l2_rates_f64,
             )
 
         def all_groups_nll(p_flat):
@@ -1482,27 +1631,26 @@ def _(
             log_w = compute_patch_log_worker(
                 p,
                 feature_ids,
-                X_county_cont,
-                X_patch_cont,
+                X_county_f64,
+                X_patch_f64,
                 group_ids,
             )
-            workers_in_patch = patch_exposure * jnp.exp(log_w)
-            mu_cy = jax.ops.segment_sum(workers_in_patch, group_ids, num_groups)
-            return mu_cy - y_county_year * jnp.log(mu_cy + 1e-7)
+            workers_in_patch = exposure_f64 * jnp.exp(log_w)
+            mu_c = jax.ops.segment_sum(workers_in_patch, group_ids, num_groups)
+            return mu_c - y_county_f64 * jnp.log(mu_c + 1e-7)
 
-        # 3. Fast, Matrix-Free Trace Estimator
-        def compute_leverages_no_grad(p_flat):
-            # Use the stabilized HVP operator from Phase 3
+        # 3. Matrix-free Hutchinson trace estimator with symmetric operator
+        def compute_leverages(p_flat):
             def full_hvp_plus_ridge(tangent_vec_flat):
+                v_active = jnp.where(flat_active_mask, tangent_vec_flat, 0.0)
                 _, hvp_active_flat = jax.jvp(
-                    jax.grad(flat_smooth_only_loss), (p_flat,), (tangent_vec_flat,)
+                    jax.grad(flat_smooth_only_loss), (p_flat,), (v_active,)
                 )
 
-                # 0.1 damping to stabilize CG
-                damping_factor = 0.1
+                damping_factor = 1e-4
                 active_contrib = jnp.where(
                     flat_active_mask,
-                    hvp_active_flat + damping_factor * tangent_vec_flat,
+                    hvp_active_flat + damping_factor * v_active,
                     0.0,
                 )
                 inactive_contrib = jnp.where(~flat_active_mask, tangent_vec_flat, 0.0)
@@ -1511,62 +1659,52 @@ def _(
             hessian_op = lx.FunctionLinearOperator(
                 full_hvp_plus_ridge,
                 jax.eval_shape(lambda: p_flat),
-                tags=lx.positive_semidefinite_tag,
+                tags=lx.symmetric_tag,
             )
 
-            solver = lx.CG(
+            solver = lx.GMRES(
                 rtol=alo_cg_rtol,
                 atol=alo_cg_atol,
                 max_steps=alo_cg_max_steps,
+                restart=40,
             )
 
-            # Hutchinson estimator. Keep K low because each draw requires a large
-            # gradient and linear solve over the full patch panel.
             K = alo_k
-
             key = jax.random.PRNGKey(42)
-            Z = jax.random.rademacher(key, (K, num_groups), dtype=p_flat.dtype)
+            Z = jax.random.rademacher(key, (K, num_groups), dtype=jnp.float64)
 
             def compute_trace_sample(z):
                 def z_weighted_nll(p):
                     return jnp.sum(z * all_groups_nll(p))
 
                 v = jax.grad(z_weighted_nll)(p_flat)
-
-                # Mask the RHS
                 v_masked = jnp.where(flat_active_mask, v, 0.0)
 
                 solution = lx.linear_solve(
                     hessian_op, v_masked, solver=solver, throw=False
                 )
-
-                # NaN Guard
-                w_safe = jnp.where(jnp.isnan(solution.value), 0.0, solution.value)
-
+                w_safe = jnp.where(jnp.isfinite(solution.value), solution.value, 0.0)
                 return jnp.dot(v_masked, w_safe)
 
             def scan_trace(total, z):
                 return total + compute_trace_sample(z), None
 
-            # Scan the draws sequentially. vmap launches the solves in parallel and
-            # duplicates the HVP working set, which is the allocation that breaks
-            # once crop-specific GDD columns are included.
-
-            trace_total, _ = jax.lax.scan(scan_trace, jnp.array(0.0, p_flat.dtype), Z)
+            trace_total, _ = jax.lax.scan(
+                scan_trace, jnp.array(0.0, dtype=jnp.float64), Z
+            )
             return trace_total / K
 
-        # 4. Stop gradients on the leverage calculation to prevent infinite meta-autodiff loops
         if alo_k == 0:
-            sum_leverages = jnp.array(0.0, dtype=flat_p.dtype)
+            sum_leverages = jnp.array(0.0, dtype=jnp.float64)
         else:
-            sum_leverages = jax.lax.stop_gradient(compute_leverages_no_grad(flat_p))
+            sum_leverages = compute_leverages(flat_p)
 
-        # 5. ALO Score calculation
+        # 4. Leave-one-county-out ALO score
         group_nlls = all_groups_nll(flat_p)
         alo_score = jnp.mean(group_nlls) + (sum_leverages / (num_groups**2))
 
         jax.debug.print(
-            "  -> [ALO-CV] Stochastic ALO: {alo:.4f} | Active Params: {k}",
+            "  -> [ALO-CV Diagnostic] Stochastic LOCO ALO: {alo:.4f} | Active Params: {k}",
             alo=alo_score,
             k=jnp.sum(flat_active_mask),
         )
@@ -1579,7 +1717,7 @@ def _(
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    # Bilevel meta-optimization to select optimal hyperparameters that minimize ALO-CV score
+    # Bilevel meta-optimization to select optimal hyperparameters via county-blocked K-fold CV
     """)
     return
 
@@ -1596,83 +1734,85 @@ def _(jnp):
 
 
 @app.cell
-def _(compute_alo_compositional, jax, parent_ids, train_model_cpu):
+def _(compute_patch_log_worker, jax, jnp, parent_ids, train_model_cpu):
     def meta_loss_fn(
         raw_l1,
         raw_l2,
-        init_params,
+        init_fold_params,
         feature_ids,
         X_county_cont,
         X_patch_cont,
         acreage,
         group_ids,
-        y_county_year,
+        y_county,
+        fold_ids,
         num_groups,
+        n_folds,
         feature_sizes_tup,
         inner_iters,
         inner_tol,
-        alo_k,
-        alo_cg_rtol,
-        alo_cg_atol,
-        alo_cg_max_steps,
     ):
         """
-        Compute ALO-CV score given L1 and L2 params
+        Compute out-of-sample county-blocked K-fold validation Poisson NLL
+        given L1 and L2 penalty rates. Differentiates cleanly through each
+        fold's inner FISTA solution via the symmetric float64 implicit VJP
+        without stop_gradient bias or county leakage.
         """
         # Enforce strict positivity constraints
         l1_rates = {k: jax.nn.softplus(v) for k, v in raw_l1.items()}
         l2_rates = {k: jax.nn.softplus(v) + 1e-4 for k, v in raw_l2.items()}
 
-        # 1. Train Inner Model
-        opt_params = train_model_cpu(
-            init_params,
-            feature_ids,
-            parent_ids,
-            X_county_cont,
-            X_patch_cont,
-            acreage,
-            group_ids,
-            y_county_year,
-            num_groups,
-            feature_sizes_tup,
-            l1_rates,
-            l2_rates,
-            inner_iters,
-            inner_tol,
-        )
+        total_val_nll = jnp.array(0.0, dtype=acreage.dtype)
+        next_fold_params = []
 
-        # 2. Evaluate with ALO-CV
-        alo = compute_alo_compositional(
-            opt_params,
-            feature_ids,
-            X_county_cont,
-            X_patch_cont,
-            acreage,
-            group_ids,
-            y_county_year,
-            num_groups,
-            l1_rates,
-            l2_rates,
-            alo_k,
-            alo_cg_rtol,
-            alo_cg_atol,
-            alo_cg_max_steps,
-        )
+        for fold_idx in range(n_folds):
+            val_mask = (fold_ids == fold_idx).astype(acreage.dtype)
+            train_mask = 1.0 - val_mask
 
-        return alo, opt_params
+            opt_fold_params = train_model_cpu(
+                init_fold_params[fold_idx],
+                feature_ids,
+                parent_ids,
+                X_county_cont,
+                X_patch_cont,
+                acreage,
+                group_ids,
+                y_county,
+                num_groups,
+                feature_sizes_tup,
+                l1_rates,
+                l2_rates,
+                inner_iters,
+                inner_tol,
+                train_mask,
+            )
+
+            log_w = compute_patch_log_worker(
+                opt_fold_params,
+                feature_ids,
+                X_county_cont,
+                X_patch_cont,
+                group_ids,
+            )
+            workers_in_patch = acreage * jnp.exp(log_w)
+            mu_c = jax.ops.segment_sum(workers_in_patch, group_ids, num_groups)
+            group_nlls = mu_c - y_county * jnp.log(mu_c + 1e-7)
+
+            total_val_nll = total_val_nll + jnp.sum(val_mask * group_nlls)
+            next_fold_params.append(opt_fold_params)
+
+        cv_val_nll = total_val_nll / num_groups
+        return cv_val_nll, tuple(next_fold_params)
 
     # JIT the meta-gradient calculator
     meta_val_and_grad = jax.jit(
         jax.value_and_grad(meta_loss_fn, argnums=(0, 1), has_aux=True),
         static_argnames=[
             "num_groups",
+            "n_folds",
             "feature_sizes_tup",
             "inner_iters",
             "inner_tol",
-            "alo_k",
-            "alo_cg_rtol",
-            "alo_cg_atol",
-            "alo_cg_max_steps",
         ],
     )
     return (meta_val_and_grad,)
@@ -1684,6 +1824,7 @@ def _(jax, jnp, meta_val_and_grad, optax, partial):
         jax.jit,
         static_argnames=[
             "num_groups",
+            "n_folds",
             "feature_sizes_tup",
             "target_iters",
             "patience",
@@ -1691,10 +1832,6 @@ def _(jax, jnp, meta_val_and_grad, optax, partial):
             "meta_optimizer",
             "inner_iters",
             "inner_tol",
-            "alo_k",
-            "alo_cg_rtol",
-            "alo_cg_atol",
-            "alo_cg_max_steps",
         ],
     )
     def compiled_meta_loop(
@@ -1704,8 +1841,10 @@ def _(jax, jnp, meta_val_and_grad, optax, partial):
         X_patch_cont,
         acreage,
         group_ids,
-        y_county_year,
+        y_county,
+        fold_ids,
         num_groups,
+        n_folds,
         feature_sizes_tup,
         target_iters,
         patience,
@@ -1713,10 +1852,6 @@ def _(jax, jnp, meta_val_and_grad, optax, partial):
         meta_optimizer,
         inner_iters,
         inner_tol,
-        alo_k,
-        alo_cg_rtol,
-        alo_cg_atol,
-        alo_cg_max_steps,
     ):
         """
         Natively compiled XLA outer While Loop. Runs entirely on GPU.
@@ -1740,42 +1875,38 @@ def _(jax, jnp, meta_val_and_grad, optax, partial):
                 hparams,
                 opt_state,
                 best_hparams,
-                best_alo,
+                best_val_nll,
                 wait,
                 history_buffer,
-                inner_params,
+                fold_inner_params,
             ) = carry
             raw_l1, raw_l2 = hparams
 
-            # 2. Execute the Inner Bilevel Step (Computes Loss & Gradients)
-            # Passes previous opt_params as initial inner_params
-            (alo, new_inner_params), (gl1, gl2) = meta_val_and_grad(
+            # 2. Execute the Inner Bilevel Step (Computes Held-Out CV NLL & Gradients)
+            (val_nll, new_fold_inner_params), (gl1, gl2) = meta_val_and_grad(
                 raw_l1,
                 raw_l2,
-                inner_params,
+                fold_inner_params,
                 feature_ids,
                 X_county_cont,
                 X_patch_cont,
                 acreage,
                 group_ids,
-                y_county_year,
+                y_county,
+                fold_ids,
                 num_groups,
+                n_folds,
                 feature_sizes_tup,
                 inner_iters,
                 inner_tol,
-                alo_k,
-                alo_cg_rtol,
-                alo_cg_atol,
-                alo_cg_max_steps,
             )
 
             # 3. Early Stopping Math
-            improved = alo < (best_alo - outer_tol)
-            new_best_alo = jnp.where(improved, alo, best_alo)
+            improved = val_nll < (best_val_nll - outer_tol)
+            new_best_val_nll = jnp.where(improved, val_nll, best_val_nll)
             new_wait = jnp.where(improved, 0, wait + 1)
 
             # 4. Conditionally update PyTrees (Dictionaries)
-            # We cannot use jnp.where directly on dicts. We map over the leaves.
             new_best_hparams = jax.tree_util.tree_map(
                 lambda current_val, best_val: jnp.where(
                     improved, current_val, best_val
@@ -1785,7 +1916,6 @@ def _(jax, jnp, meta_val_and_grad, optax, partial):
             )
 
             # 5. Apply Meta-Optimizer Updates
-            # We always apply gradients to explore the space, even if we didn't improve.
             updates, new_opt_state = meta_optimizer.update(
                 (gl1, gl2), opt_state, hparams
             )
@@ -1797,17 +1927,13 @@ def _(jax, jnp, meta_val_and_grad, optax, partial):
             )
             mean_l1 = jnp.mean(jnp.array(act_l1_vals))
 
-            # Pack the current step metrics into a 1D vector
-            new_metric_row = jnp.array([i, alo, mean_l1, new_wait], dtype=jnp.float32)
-
-            # Insert the vector into the history buffer matrix at the current chunk index
+            new_metric_row = jnp.array([i, val_nll, mean_l1, new_wait], dtype=jnp.float32)
             new_history_buffer = history_buffer.at[chunk_i].set(new_metric_row)
 
-            # jax.debug.print does not break JIT; it streams to stdout asynchronously
             jax.debug.print(
-                "Step {i} | ALO-CV: {alo} | Mean L1: {l1} | Wait: {w}/{p}",
+                "Step {i} | County-Blocked CV NLL: {val_nll} | Mean L1: {l1} | Wait: {w}/{p}",
                 i=i,
-                alo=alo,
+                val_nll=val_nll,
                 l1=mean_l1,
                 w=new_wait,
                 p=patience,
@@ -1820,10 +1946,10 @@ def _(jax, jnp, meta_val_and_grad, optax, partial):
                 new_hparams,
                 new_opt_state,
                 new_best_hparams,
-                new_best_alo,
+                new_best_val_nll,
                 new_wait,
                 new_history_buffer,
-                new_inner_params,
+                new_fold_inner_params,
             )
 
         # Execute the loop
@@ -1887,20 +2013,19 @@ def _(
         X_patch_cont,
         acreage,
         group_ids,
-        y_county_year,
+        y_county,
+        fold_ids,
         num_groups,
         feature_sizes_tup,
         model_spec,
+        meta_objective,
+        n_folds=5,
         outer_iters=400,
         outer_tol=1e-3,
         patience=30,
         chunk_size=20,
         inner_iters=250,
         inner_tol=1e-4,
-        alo_k=1,
-        alo_cg_rtol=5e-2,
-        alo_cg_atol=5e-2,
-        alo_cg_max_steps=50,
         checkpoint_path=None,
         log_path=None,
         meta_lr=0.01,  # ADAM params
@@ -1926,6 +2051,7 @@ def _(
             checkpoint = load_meta_checkpoint(
                 checkpoint_path,
                 expected_model_spec=model_spec,
+                expected_meta_objective=meta_objective,
                 hparams_template=hparams_template,
                 state_template=state_template,
                 inner_params_template=inner_params_template,
@@ -1933,7 +2059,7 @@ def _(
             hparams = checkpoint["hparams"]
             state = checkpoint["opt_state"]
             best_hparams = checkpoint["best_hparams"]
-            best_alo = checkpoint["best_alo"]
+            best_val_nll = checkpoint["best_val_nll"]
             wait = checkpoint["wait"]
             inner_params = checkpoint["inner_params"]
             start_iter = checkpoint["iter"]
@@ -1942,14 +2068,14 @@ def _(
                 f"\n--- Resuming Bilevel Hyperparameter Tuning from {checkpoint_path.name} ---"
             )
             print(
-                f"Resuming at Iteration {start_iter} (Best ALO so far: {float(best_alo):.4f} | Patience: {int(wait)}/{patience})"
+                f"Resuming at Iteration {start_iter} (Best CV NLL so far: {float(best_val_nll):.4f} | Patience: {int(wait)}/{patience})"
             )
 
         else:
             print("\n--- Starting Bilevel Hyperparameter Tuning from Scratch ---")
             hparams, state = get_hparam_templates(meta_optimizer, jax_inv_softplus)
             best_hparams = hparams
-            best_alo = jnp.array(jnp.inf, dtype=jnp.float32)
+            best_val_nll = jnp.array(jnp.inf, dtype=jnp.float32)
             wait = jnp.array(0, dtype=jnp.int32)
             start_iter = 0
             # Generate initial weights from scratch if not previously logged
@@ -1957,10 +2083,15 @@ def _(
             inner_params = initialize_params(feature_sizes_tup, num_continuous)
 
             with open(log_path, "w") as f:
-                f.write("Step,ALO_CV_Score,Mean_L1_Penalty,Wait\n")
+                f.write("Step,County_Blocked_CV_NLL,Mean_L1_Penalty,Wait\n")
+
+        # Maintain per-fold warm-start parameters in device carry; serialize the
+        # mean parameter pytree to keep checkpoints compact and compatible.
+        fold_inner_params = tuple(inner_params for _ in range(n_folds))
 
         print(
-            f"--- Chunked XLA Meta-Optimization (Chunk Size: {chunk_size}, Total Target: {outer_iters}) ---"
+            f"--- Chunked XLA Meta-Optimization ({n_folds}-Fold County-Blocked CV, "
+            f"Chunk Size: {chunk_size}, Total Target: {outer_iters}) ---"
         )
 
         # CHUNKING loop starts here
@@ -1981,13 +2112,13 @@ def _(
                 hparams,
                 state,
                 best_hparams,
-                best_alo,
+                best_val_nll,
                 wait,
                 history_buffer,
-                inner_params,
+                fold_inner_params,
             )
 
-            # Dispatch to GPU for 20 loop chunk
+            # Dispatch chunk to XLA
             t0 = time.time()
             final_carry = compiled_meta_loop(
                 carry_init,
@@ -1996,8 +2127,10 @@ def _(
                 X_patch_cont,
                 acreage,
                 group_ids,
-                y_county_year,
+                y_county,
+                fold_ids,
                 num_groups,
+                n_folds,
                 feature_sizes_tup,
                 target_iters=target_iter,
                 patience=patience,
@@ -2005,10 +2138,6 @@ def _(
                 meta_optimizer=meta_optimizer,
                 inner_iters=inner_iters,
                 inner_tol=inner_tol,
-                alo_k=alo_k,
-                alo_cg_rtol=alo_cg_rtol,
-                alo_cg_atol=alo_cg_atol,
-                alo_cg_max_steps=alo_cg_max_steps,
             )
             final_carry = jax.block_until_ready(final_carry)
             t1 = time.time()
@@ -2020,33 +2149,38 @@ def _(
                 hparams,
                 state,
                 best_hparams,
-                best_alo,
+                best_val_nll,
                 wait,
                 finished_history,
-                inner_params,
+                fold_inner_params,
             ) = final_carry
             current_iter = int(current_iter_jax)
+            inner_params = jax.tree_util.tree_map(
+                lambda *xs: sum(xs) / float(n_folds),
+                *fold_inner_params,
+            )
 
             print(
-                f"  [Host Sync] Chunk completed in {t1 - t0:.2f}s. Global Iter: {current_iter}. Best ALO: {float(best_alo):.4f}"
+                f"  [Host Sync] Chunk completed in {t1 - t0:.2f}s. Global Iter: {current_iter}. Best CV NLL: {float(best_val_nll):.4f}"
             )
 
             # Write telemetry to CSV, async after each GPU chunk
             with open(log_path, "a") as f:
                 for row in range(int(chunk_steps_completed)):
-                    step_val, alo_val, l1_val, wait_val = finished_history[row]
+                    step_val, val_nll_val, l1_val, wait_val = finished_history[row]
                     f.write(
-                        f"{int(step_val)},{float(alo_val):.4f},{float(l1_val):.6f},{int(wait_val)}\n"
+                        f"{int(step_val)},{float(val_nll_val):.4f},{float(l1_val):.6f},{int(wait_val)}\n"
                     )
 
             save_meta_checkpoint(
                 checkpoint_path,
                 model_spec=model_spec,
+                meta_objective=meta_objective,
                 iteration=current_iter,
                 hparams=hparams,
                 opt_state=state,
                 best_hparams=best_hparams,
-                best_alo=best_alo,
+                best_val_nll=best_val_nll,
                 wait=wait,
                 inner_params=inner_params,
             )
@@ -2054,7 +2188,7 @@ def _(
         # Final extraction (defensively wrapped with int())
         if int(wait) >= patience:
             print(
-                f"\n[!] Convergence Reached: ALO-CV Score has not improved by {outer_tol} in {patience} steps."
+                f"\n[!] Convergence Reached: County-Blocked CV NLL has not improved by {outer_tol} in {patience} steps."
             )
         elif current_iter >= outer_iters:
             print(f"\n[!] Maximum target iterations ({outer_iters}) reached.")
@@ -2082,17 +2216,19 @@ def _(jax, json):
         path,
         *,
         model_spec,
+        meta_objective,
         iteration,
         hparams,
         opt_state,
         best_hparams,
-        best_alo,
+        best_val_nll,
         wait,
         inner_params,
     ):
         tmp_path = path.with_suffix(path.suffix + ".tmp")
         data = {
             "model_spec": model_spec,
+            "meta_objective": meta_objective,
             "iter": int(iteration),
             "hparams_leaves": [
                 to_serializable(x) for x in jax.tree_util.tree_leaves(hparams)
@@ -2103,7 +2239,7 @@ def _(jax, json):
             "best_hparams_leaves": [
                 to_serializable(x) for x in jax.tree_util.tree_leaves(best_hparams)
             ],
-            "best_alo": float(best_alo),
+            "best_val_nll": float(best_val_nll),
             "wait": int(wait),
             "inner_params_leaves": [
                 to_serializable(x) for x in jax.tree_util.tree_leaves(inner_params)
@@ -2122,6 +2258,7 @@ def _(jax, jnp, json, restore_leaves):
         path,
         *,
         expected_model_spec,
+        expected_meta_objective,
         hparams_template,
         state_template,
         inner_params_template,
@@ -2134,6 +2271,13 @@ def _(jax, jnp, json, restore_leaves):
                 f"model_spec={expected_model_spec!r}, observed "
                 f"{chkpt.get('model_spec')!r}. Delete it or use a checkpoint "
                 "created by the current specification."
+            )
+        if chkpt.get("meta_objective") != expected_meta_objective:
+            raise ValueError(
+                f"Stale or incompatible checkpoint {path.name}: expected "
+                f"meta_objective={expected_meta_objective!r}, observed "
+                f"{chkpt.get('meta_objective')!r}. Archive/remove the pre-fix "
+                "checkpoint or run with reset=True."
             )
 
         hparams_template_leaves, hparams_treedef = jax.tree_util.tree_flatten(
@@ -2168,7 +2312,7 @@ def _(jax, jnp, json, restore_leaves):
             "hparams": hparams,
             "opt_state": opt_state,
             "best_hparams": best_hparams,
-            "best_alo": jnp.array(chkpt["best_alo"], dtype=jnp.float32),
+            "best_val_nll": jnp.array(chkpt["best_val_nll"], dtype=jnp.float32),
             "wait": jnp.array(chkpt["wait"], dtype=jnp.int32),
             "inner_params": inner_params,
         }
@@ -2201,6 +2345,7 @@ def _(get_hparam_templates, jax, load_meta_checkpoint, save_meta_checkpoint):
         restart_checkpoint_path,
         *,
         model_spec,
+        meta_objective,
         meta_optimizer,
         initialize_params,
         train_model_inner,
@@ -2229,6 +2374,7 @@ def _(get_hparam_templates, jax, load_meta_checkpoint, save_meta_checkpoint):
         loaded = load_meta_checkpoint(
             source_checkpoint_path,
             expected_model_spec=model_spec,
+            expected_meta_objective=meta_objective,
             hparams_template=hparams_template,
             state_template=state_template,
             inner_params_template=inner_template,
@@ -2240,7 +2386,7 @@ def _(get_hparam_templates, jax, load_meta_checkpoint, save_meta_checkpoint):
         best_l1 = {k: jax.nn.softplus(v) for k, v in best_raw_l1.items()}
         best_l2 = {k: jax.nn.softplus(v) + 1e-4 for k, v in best_raw_l2.items()}
 
-        # Use loaded inner params as warm start, but refit under best hparams.
+        # Use loaded inner params as warm start, refit on 100% of counties under best hparams.
         best_inner_params = train_model_inner(
             loaded["inner_params"],
             feature_ids,
@@ -2263,11 +2409,12 @@ def _(get_hparam_templates, jax, load_meta_checkpoint, save_meta_checkpoint):
         save_meta_checkpoint(
             restart_checkpoint_path,
             model_spec=model_spec,
+            meta_objective=meta_objective,
             iteration=restart_iter,
             hparams=best_hparams,
             opt_state=fresh_state,
             best_hparams=best_hparams,
-            best_alo=loaded["best_alo"],
+            best_val_nll=loaded["best_val_nll"],
             wait=0,
             inner_params=best_inner_params,
         )
@@ -2288,6 +2435,7 @@ def _(
         checkpoint_path,
         *,
         model_spec,
+        meta_objective,
         meta_optimizer,
         initialize_params,
         train_model_inner,
@@ -2305,9 +2453,9 @@ def _(
         inner_iters=1000,
         inner_tol=1e-6,
         alo_k=2,
-        alo_cg_rtol=1e-2,
-        alo_cg_atol=1e-2,
-        alo_cg_max_steps=150,
+        alo_cg_rtol=1e-4,
+        alo_cg_atol=1e-8,
+        alo_cg_max_steps=200,
         use_active_alo=True,
         active_threshold=1e-6,
         alo_row_chunk_size=50_000,
@@ -2323,6 +2471,7 @@ def _(
         loaded = load_meta_checkpoint(
             checkpoint_path,
             expected_model_spec=model_spec,
+            expected_meta_objective=meta_objective,
             hparams_template=hparams_template,
             state_template=state_template,
             inner_params_template=inner_template,
@@ -2332,6 +2481,7 @@ def _(
         best_l1 = {k: jax.nn.softplus(v) for k, v in best_raw_l1.items()}
         best_l2 = {k: jax.nn.softplus(v) + 1e-4 for k, v in best_raw_l2.items()}
 
+        # Final refit on 100% of counties (group_mask=None -> uniform over all counties)
         params = train_model_inner(
             loaded["inner_params"],
             feature_ids,
@@ -2349,6 +2499,7 @@ def _(
             inner_tol=inner_tol,
         )
 
+        # Post-fit Leave-One-County-Out ALO diagnostic in float64
         if use_active_alo:
             alo = compute_alo_compositional_active_only(
                 params,
@@ -2409,11 +2560,11 @@ def _(
     h2a,
     np,
     patch_cont_cols,
-    pl,
     prep_jax_composition_arrays,
     soil,
 ):
-    # Prep input data
+    # Prep input data (collapsed to 1 row per unique county using exact Poisson sufficient statistics)
+    n_cv_folds = 5
     (
         feature_ids,
         feature_sizes,
@@ -2428,6 +2579,8 @@ def _(
         num_groups,
         merged_df,
         continuous_transforms,
+        fold_ids,
+        _training_year_bounds,
     ) = prep_jax_composition_arrays(
         h2a,
         bea,
@@ -2437,13 +2590,11 @@ def _(
         patch_cont_cols,
         cat_cols,
         max_order=3,
+        n_folds=n_cv_folds,
     )
     feature_sizes_tup = tuple(sorted(feature_sizes.items()))
 
-    _training_year_min, _training_year_max = merged_df.select(
-        pl.min("year").alias("year_min"),
-        pl.max("year").alias("year_max"),
-    ).row(0)
+    _training_year_min, _training_year_max = _training_year_bounds
     if _training_year_min != 2008 or _training_year_max != cutoff_year:
         raise ValueError(
             "Unexpected fitted-model training window: "
@@ -2452,7 +2603,9 @@ def _(
         )
     print(
         f"Fitted-model training sample spans "
-        f"{_training_year_min}-{_training_year_max} (inclusive)."
+        f"{_training_year_min}-{_training_year_max} (inclusive), collapsed to "
+        f"{num_groups:,} unique counties ({merged_df.height:,} soil patches, "
+        f"{n_cv_folds} county-blocked CV folds)."
     )
 
     # Check for any remaining NaNs or Infs
@@ -2478,8 +2631,10 @@ def _(
         continuous_transforms,
         feature_ids,
         feature_sizes_tup,
+        fold_ids,
         group_ids,
         merged_df,
+        n_cv_folds,
         num_groups,
         parent_ids,
         patch_exposure,
@@ -2495,8 +2650,11 @@ def _(
     cutoff_year,
     feature_ids,
     feature_sizes_tup,
+    fold_ids,
     group_ids,
+    meta_objective,
     model_spec,
+    n_cv_folds,
     num_groups,
     patch_exposure,
     run_meta_optimization_chunked,
@@ -2504,7 +2662,7 @@ def _(
     y_target_count,
 ):
     start_time = time.perf_counter()
-    # Tune L1 and L2 (full GPU dispatch)
+    # Tune L1 and L2 via county-blocked K-fold CV (full XLA dispatch)
     checkpoint_path = (
         code_path / "json" / f"meta_ppml_opt_checkpoint_cutoff_{cutoff_year}.json"
     )
@@ -2516,18 +2674,17 @@ def _(
         patch_exposure,
         group_ids,
         y_target_count,
+        fold_ids,
         num_groups,
         feature_sizes_tup,
         model_spec=model_spec,
+        meta_objective=meta_objective,
+        n_folds=n_cv_folds,
         outer_iters=1000,
         patience=50,
         chunk_size=10,
         inner_iters=500,
         inner_tol=1e-4,
-        alo_k=2,
-        alo_cg_rtol=5e-2,
-        alo_cg_atol=5e-2,
-        alo_cg_max_steps=50,
         checkpoint_path=checkpoint_path,
         log_path=log_path,
         meta_lr=0.01,
@@ -2565,6 +2722,7 @@ def _(
     initialize_params,
     jax_inv_softplus,
     make_meta_optimizer,
+    meta_objective,
     model_spec,
     num_groups,
     parent_ids,
@@ -2576,6 +2734,7 @@ def _(
     alo_check, trained_params, _best_l1, _best_l2 = evaluate_checkpoint_best_hparams(
         checkpoint_path,
         model_spec=model_spec,
+        meta_objective=meta_objective,
         meta_optimizer=meta_optimizer,
         initialize_params=initialize_params,
         train_model_inner=train_model_inner,
@@ -2593,12 +2752,12 @@ def _(
         inner_iters=1000,
         inner_tol=1e-6,
         alo_k=2,
-        alo_cg_rtol=1e-2,
-        alo_cg_atol=1e-2,
-        alo_cg_max_steps=150,
+        alo_cg_rtol=1e-4,
+        alo_cg_atol=1e-8,
+        alo_cg_max_steps=200,
     )
     print("\n--- Model Estimation with Optimized Penalty Parameters ---")
-    print(f"Best-check ALO-CV: {float(alo_check):.4f}")
+    print(f"Post-fit LOCO ALO-CV Diagnostic: {float(alo_check):.4f}")
     print(f"Final Global Base Rate (Bias): {trained_params['bias']:.4f}")
     return (trained_params,)
 

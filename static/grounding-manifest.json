@@ -41,6 +41,11 @@
       "text": "# Empirical-design instructions\n\n- Each design owns its estimand, treatment construction, sample, fixed effects,\n  inference, diagnostics, and outputs. Do not share design objects implicitly.\n- Before changing a design, enumerate treatment timing, sample years,\n  normalization, controls, fixed effects, clusters or reference law, weights,\n  support restrictions, and affected outputs.\n- Treat numerical equivalence as testable. Compare identical samples with a\n  tolerance tied to the estimand rather than visually comparing tables.\n- Preserve diagnostics that challenge the preferred interpretation. Placebo\n  failures, weak first stages, rank ceilings, support violations, and\n  out-of-range predictions are findings, not cleanup targets.\n- Update the canonical design page whenever a substantive choice changes.\n- Keep `content/contracts/causal-outcomes-and-model-inputs.md` aligned with\n  executable outcome registries, transformations, denominators, sample rules,\n  and required estimation fields.\n"
     },
     {
+      "path": "code/designs/ag_wages/AGENTS.md",
+      "sha256": "15c50ba9621c6ef29db7aadf34e69021fcfa9aea04bffb94c9f54b3c22cdbaad",
+      "text": "# Agricultural wages branch instructions\n\n- Read `README.md`, `design.json`, and `content/designs/ag-wages.md` before\n  changing specifications.\n- All analyses in this branch are post-inspection; Stage 01 (`QCEW 2025Q4-2026Q2`)\n  must remain explicitly labeled as a second look / update following the\n  November 14, 2026 interim `2025Q4-2026Q1` look in `code/designs/policy_2025`.\n- Never modify active frozen `code/designs/policy_2025` inputs (`9` active\n  H-2A/panel/schedule/CDL inputs verified in Stage 05), hashes, or fixtures,\n  nor overwrite the shared `data/processed/county_year_panel.parquet`.\n- State UI H-2A classifications in `sources/ui_h2a_statutes_verified.json`\n  require verbatim primary statutory/agency text with explicit audit of expired\n  1980/1993 sunset clauses; keep unverified or conflicting states `ambiguous`.\n- Preserve honest nulls, cluster-deletion failures, placebo distributions, and\n  80% MDEs across all four empirical pillars.\n- Default execution via `scripts/run_ag_wages.sh` consumes only cached local\n  inputs and must not make network calls or read `.env` credentials.\n"
+    },
+    {
       "path": "code/designs/bite/AGENTS.md",
       "sha256": "30e242e61710a7fab562034b6a5589b13d3b706335747a29ab69bdc37be05e69",
       "text": "# Full-panel FE-PPML bite design instructions\n\n- Read `README.md` and `content/designs/bite.md` before changing the estimator,\n  exposures, inference, or sample conventions.\n- This is a standalone branch (`scripts/run_bite.sh`) that remains outside\n  `scripts/run_all.sh`. Do not modify `code/c01_clean/`, `code/c02_build/`, or\n  `code/designs/did/` from here.\n- Preserve the balanced 3,108-county by 18-year (`2008--2025`) full-panel frame,\n  string geographic identifiers (`GEO-001`), and canonical `2009 aewr` NULL\n  (`AEWR-001`). Never drop `\"always takers\"` or high-H-2A counties.\n- Keep FE-PPML (`fixest::fepois`) for count and hours outcomes; do not replace\n  it with `log(Y + 1)` or `asinh` transformations.\n- Freeze all baseline exposures (`E_p25`, `E_oews`, all-real `E_sf_log`) over\n  `2008/2010` only and keep predetermined `2008--2010` covariates (`X_pre x Year`)\n  so `2023--2025` observations are never truncated by discontinued BEA controls.\n- Never relabel `E_c x ln(AEWR)` relative differential coefficients as aggregate\n  AEWR elasticities, and never translate the standalone `ln(prevailing_ag_min_wage)`\n  domestic-floor margin into an AEWR elasticity.\n- Always report exact delete-one-cluster jackknife (**CV3J**) SEs, MDE\n  (`2.8 x CV3J`), LOO min/max ranges, `1a-PPML` variance retention, Fisher-info\n  `G_eff`, Addendum-B extensive-margin thresholds, and the `2011--2019` vs\n  `2020--2025` balanced-employer split, even when unfavorable.\n- Run `03_validate_bite.R` after any edit and keep `outputs/reports/bite_provenance.json`\n  synchronized with the unified `county_year_panel.parquet` SHA-256.\n"
@@ -51,9 +56,19 @@
       "text": "# AEWR-border redesign instructions\n\n- Treat `design.json` as the executable v7 registry. The redesign is exploratory\n  and informed by v5 outcomes; never select a model by its coefficient or p-value.\n- Preserve the original four geography/seven model v5 registry and its complete\n  audit as labeled benchmarks. Stage04's diagnostic primary is the OLD h1 model;\n  the structural redesign candidate and its sensitivities live in stage07.\n- Geography may use only 2008--2010 crop/climate features, static soil, 2010\n  adjacency/land area, 2007 cropland, 2008--2010 farm employment and stable\n  AEWR-region membership. Both endpoints of qualifying edges retain the frozen\n  7.5% cropland, 30 farm jobs/100sqmi and 90% coverage rules.\n- New screened geographies apply the same support rules to EVERY member before\n  disjoint assignment. Iteratively require an own-region retained path within\n  one step of a surviving qualifying edge and a passing opposite-core feature\n  caliper for noncore members. Preserve connectivity and actual boundary support.\n- Region matching uses the declared maximum-cardinality/core-edge/lexical rule\n  based only on geography. More memberships do not create independent regions.\n- Retain the direct current-real-AEWR treatment, user-approved 2011--2025 baseline policy sample,\n  certifications/fixed-2011-farm-employment outcome, and county/component-year\n  FE. Fixed 2008--2010 employment weights change the weighted population, not\n  the outcome denominator. The sole history adjustment is baseline mean outcome\n  interacted with linear time; disclose its additional trend assumption.\n- Keep original pair CRV1/WCR11-FNW/Webb9999/seed201103/CV3J and raw-row\n  pair-by-region CRV1 as comparisons. Dyadic inference covers either shared\n  endpoint but remains a small-node sensitivity; preserve negative variances\n  and failed/unbounded confidence sets. Region deletion is influence, not CV3J.\n- Preserve the declared bounded size/power DGPs, one-thread resource guard,\n  seeds, signed effects and MDE grids. No randomization inference without an\n  assignment mechanism; no observed-effect post-hoc power or noise tuning to\n  promote a favorable specification.\n- Canonical 2009 AEWR is null; application means have a separate nonstatutory\n  field. Stage04 alone restores `v5_aewr_ppi_comparator` for the labeled old\n  diagnostic. New wage diagnostics exclude 2009; FE-only noise calibration\n  retains all three 2008--2010 outcome years without requiring an observed wage.\n- `data_input_design.json` owns the four fixed-denominator sensitivities and\n  native/common samples. Keep their units explicit, preserve size failures, and\n  never select the primary denominator by estimated effects or standard errors.\n  Allocated position-days are certification capacity, not realized employment;\n  capacity-weighted wage references cannot become predetermined instruments.\n- Use publicly released NASS inputs; non-public NASS access/tabulations are\n  unavailable by user instruction. The county analysis does not require a\n  farm-level nonparticipant frame. Such a frame would be needed to estimate\n  farm participation, a separate unsupported outcome. Keep public geographic\n  utilization measures distinct from farm adoption probabilities.\n- Validate geography, keys, role/weight/sample metadata, exact FWL/gap/deletion\n  equivalence, covariance and bootstrap behavior, simulation size and signed MDE.\n  Keep adverse findings. Generated reports must distinguish implementation,\n  integrated validation and empirical adequacy; no automatic manuscript/welfare use.\n- `statewide_design.json` is a separate, user-requested registry for the\n  2025-10-02 statewide-AEWR state-border design (stages 12--13). It never\n  changes the regional-reference registry or outputs. Its geography, treatment, outcome,\n  calibration years and scenarios were frozen before any post-policy outcome\n  was parsed; stage 13 must fail if a post-policy fiscal year is present and\n  must not use post-period residuals for scale. Estimation is a later stage\n  with its own cohort alignment; FY2026 Q4 is now parsed upstream. Keep failed gates.\n"
     },
     {
+      "path": "code/designs/crew_adjustment/AGENTS.md",
+      "sha256": "2b2085b5b52efd15bf316e1c5521361f5393ad0c4ee70aeb02f7b13fe04a157d",
+      "text": "# Crew adjustment, 15-region inference, and distributional CDF-DiD instructions\n\n- Read `README.md`, `design.json`, and `content/designs/crew-adjustment.md`\n  before editing. All analyses here are post-inspection; do not describe them\n  as preregistrations.\n- Keep this branch standalone outside `scripts/run_all.sh` and strictly\n  read-only on shared `c01_clean`/`c02_build`/`b01_derived` artifacts and\n  `code/designs/policy_2025` inputs (`9` pinned source inputs plus `2`\n  reusable filer caches verified bit-for-bit in Stages 01 and 03).\n- Never read from `explorations/` or download network inputs; default execution\n  via `scripts/run_crew_adjustment.sh` consumes only cached canonical `data/`\n  and `outputs/tables/policy_2025/` artifacts.\n- Keep geographic identifiers as canonical strings via `h2a.geography`; never\n  coerce `state_fips`, `county_fips`, or `aewr_region_id` to numeric storage.\n- Always round `filer_cases.certified_workers` to exact integers (`round(0)`)\n  for canonical employer count transitions while retaining the raw-float\n  comparator row and float-dust audit explicitly.\n- Preserve every honest null and diagnostic caveat: the FY2024--FY2025\n  pre-policy placebo on small `1--4` farms (`+1.34` to `+1.40` pp at $g > 0$ and\n  $g > +0.25$), null medium `5--24` / large `25+` / cap-100 worker-weighted\n  CDF-DiD shifts, `AZ--NM` variance concentration (`80.3%`, Bell--McCaffrey\n  effective df `1.29`), Arkansas variance concentration (`86.9%` on `net`), and\n  idiosyncratic mega-firm exits behind the uncapped $w_0$-weighted left-tail\n  shift.\n- Never relax `1e-10` fixture validation or independent cross-checks in\n  `03_validate_and_publish.py`, or hand-edit generated LaTeX tables, figures,\n  or reports.\n"
+    },
+    {
       "path": "code/designs/did/AGENTS.md",
       "sha256": "5d8cf392521c28c05497227c17b8c7d9f12cb78141ca23f4e33f027b68210cec",
       "text": "# Difference-in-differences instructions\n\n- This branch consumes the shared panel and owns its design panel, retained\n  tables, and coefficient plot.\n- Preserve the continuous baseline treatment, post-2011 timing, direct county\n  and year fixed effects, and CZ-by-AEWR-region clustered inference unless the\n  requested change explicitly revises the estimand.\n- Regression families retain four columns: full and no-border samples, each\n  without and with controls, using common samples where documented.\n- Event-study reference and 2011-slope handling are substantive. Do not change\n  coefficient indexing or reference periods as formatting work.\n- Dry-run the branch runner, parse every changed R file, and compare regenerated\n  estimates when data are available.\n"
+    },
+    {
+      "path": "code/designs/employer_compliance/AGENTS.md",
+      "sha256": "347a2236066e97cfd7c8f5e44ce5cc62757e643fa249eeee5deeb02810fdd567",
+      "text": "# Employer compliance and multi-regime anatomy instructions\n\n- Read `README.md`, `design.json`, and `content/designs/employer-compliance.md`\n  before editing. All analyses here are post-inspection; do not describe them\n  as preregistrations.\n- Keep this branch standalone outside `scripts/run_all.sh` and strictly read-only\n  on shared `c01_clean`/`c02_build`/`b01_derived` artifacts and `policy_2025`\n  outputs.\n- Geographic identifiers must remain canonical strings via\n  `code/c00_shared/geography.R`; never coerce FIPS codes to numeric storage.\n- Preserve every honest null (continuous state penalty gradients, FY2026\n  non-rebound of `45-2091` trucking wording, formal 46-state CV3J upward vs.\n  downward pass-through contrast, bond split-year/placebo caveats, and the SD\n  `FIPS 46` LOO diagnostic in 2022--2023 `State + SOC FE`).\n- Never relax `1e-10` fixture validation in `04_validate_and_report.R` or\n  hand-edit generated LaTeX tables, figures, or reports.\n"
     },
     {
       "path": "code/designs/mundlak_chamberlain/AGENTS.md",
@@ -67,8 +82,8 @@
     },
     {
       "path": "code/designs/policy_2025/AGENTS.md",
-      "sha256": "08310bbec321af908712185c83269bb64c321abd8fa4bfe22fed73f87bb47352",
-      "text": "# 2025 policy design instructions\n\n- Read `README.md`, `design.json`, and the canonical policy-2025 page before\n  editing. All work here is after outcome inspection.\n- The baseline is the complete FY2026 H-2A disclosure (Q4 release, user\n  instruction of November 21, 2026): full-fiscal-year wage window and an\n  exposure table rebuilt from that vintage. A further refresh or specification\n  change needs a dated record under `history/`; never update hashes just to\n  make checks pass.\n- The current owner includes wage offers and covered earnings only. Do not\n  add the 2013 shutdown or import another design's configuration implicitly.\n- Preserve all declared fits and failed estimates, state-deletion failures,\n  applicability unknowns, UI uncertainty and partial-window labels.\n- Validation compares the entire result ledgers with the current vintage's\n  reference ledgers at absolute tolerance 1e-10 and independently reproduces\n  primary wage WLS and earnings OLS.\n- Use the standalone runner. Default execution reads local sources and must\n  not download data or call the full-window acquisition path.\n- Write retained artifacts only after validation, with the destination map\n  and code/input/output provenance owned by `12_publish.R`.\n"
+      "sha256": "efeab599de2bc2f5bb2248da483c84291aac51cc76842bda6b74e51d1c23d8d4",
+      "text": "# 2025 policy design instructions\n\n- Read `README.md`, `design.json`, and the canonical policy-2025 page before\n  editing. All work here is after outcome inspection.\n- The baseline is the complete FY2026 H-2A disclosure (Q4 release, user\n  instruction of November 21, 2026): full-fiscal-year wage window and an\n  exposure table rebuilt from that vintage. A further refresh or specification\n  change needs a dated record under `history/`; never update hashes just to\n  make checks pass.\n- The current owner includes H-2A wage offers, Track 1 county quantities,\n  mechanism heterogeneity, and skill-tier experience notch / pass-through\n  decomposition (`564` validated rows, `9` active pinned inputs). Covered\n  agricultural earnings were superseded on December 9, 2026\n  (`history/earnings_supersession_2026_12_09.json`) by `code/designs/ag_wages/`.\n  Do not add the 2013 shutdown or import another design's configuration implicitly.\n- Preserve all declared fits and failed estimates, state-deletion failures, and\n  applicability unknowns.\n- Validation compares all four active result ledgers (`564` rows) with the\n  current vintage's reference ledgers at absolute tolerance 1e-10 and\n  independently reproduces primary wage WLS, quantity PPML, and mechanism PPML.\n- Use the standalone runner. Default execution reads local sources and must\n  not download data or call the full-window acquisition path.\n- Write retained artifacts only after validation, with the destination map\n  and code/input/output provenance owned by `12_publish.R`.\n"
     },
     {
       "path": "code/welfare/AGENTS.md",
@@ -87,8 +102,8 @@
     },
     {
       "path": "draft/AGENTS.md",
-      "sha256": "c5945ac03c3e2436702bad998cd5aaf6197f16d94e81f6a8bb5f75a6c5801a67",
-      "text": "# Manuscript instructions\n\n- The manuscript presents selected results; it is not executable design truth.\n  Confirm every number, table, figure, and claim against owning code and\n  retained outputs.\n- Do not hand-edit included generated tables or figures. Regenerate them from\n  the owning branch (`code/designs/policy_2025`, `code/welfare`,\n  `code/designs/bite`, `code/designs/panel_iv`, or `code/descriptives`).\n- The restructured manuscript (`draft/draft1.tex`, built with `tectonic` using\n  `natbib` and `draft/h2a_paper.bib`) centers on the 2025 statewide AEWR reform\n  (`code/designs/policy_2025`: offered wages, Track 1 complete FY2026 Q4 county\n  quantities, five-panel mechanism heterogeneity, and exploratory interim QCEW\n  earnings) and certification-space envelope-theorem producer incidence bounds\n  (`code/welfare`). Pre-2025 county-panel designs (`code/designs/bite`,\n  `code/designs/border_discontinuity`, `code/designs/panel_iv`, and\n  `code/designs/mundlak_chamberlain`) appear strictly as power-ceiling context\n  and appendix evidence; legacy `code/designs/did` tables are retired from the\n  manuscript.\n- Causal caveats, post-inspection disclosures (`POLICY2025-001`), Holm\n  multiplicity adjustments, support limits, unresolved job-level legal floors,\n  realized-hours scaling ($\\rho$), and placebo evidence are substantive and\n  cannot be removed merely for narrative smoothness.\n- A changed description of sample, treatment, inference, or result requires a\n  corresponding executable and canonical-design review.\n- Authorship provenance: the author intends to write the entire manuscript by\n  hand. All LLM-drafted placeholder prose, headings, title, abstract, equation\n  exposition, and figure captions in `draft/draft1.tex` are explicitly\n  delimited by `llmdraft` / `\\llmcaption` / `\\llminline` (and source comments)\n  and BibTeX provenance headers in `draft/h2a_paper.bib`. Never remove those\n  markers from LLM-generated text or insert unmarked LLM prose into `draft/`.\n"
+      "sha256": "8b1b3ea15876a72b71da7b58a4c68d0362caafefd622a28fbbd08f05a3000a05",
+      "text": "# Manuscript instructions\n\n- The manuscript presents selected results; it is not executable design truth.\n  Confirm every number, table, figure, and claim against owning code and\n  retained outputs.\n- Do not hand-edit included generated tables or figures. Regenerate them from\n  the owning branch (`code/designs/policy_2025`, `code/designs/ag_wages`,\n  `code/designs/employer_compliance`, `code/welfare`, `code/designs/bite`,\n  `code/designs/panel_iv`, or `code/descriptives`).\n- The restructured manuscript (`draft/draft1.tex`, built with `tectonic` using\n  `natbib` and `draft/h2a_paper.bib`) integrates the 2008--2026 multi-regime\n  employer lock-in, historical AEWR reset, 2022 surety-bond, and 2023\n  occupation-rule analyses (`code/designs/employer_compliance`), the 2025\n  statewide AEWR reform (`code/designs/policy_2025`: offered wages, Amendment 3\n  skill-tier experience notch and pass-through decomposition, Track 1 complete\n  FY2026 Q4 county quantities, and five-panel mechanism heterogeneity), the\n  superseded four-pillar agricultural-wages evidence (`code/designs/ag_wages`:\n  complete `2025Q4--2026Q2` BLS QCEW with verified 18-state UI statutory audit,\n  Census QWI demographics, IPUMS CPS-MORG, and IPUMS USA ACS nativity), and\n  certification-space envelope-theorem producer incidence bounds (`code/welfare`).\n  Pre-2025 county-panel designs (`code/designs/bite`,\n  `code/designs/border_discontinuity`, `code/designs/panel_iv`, and\n  `code/designs/mundlak_chamberlain`) appear strictly as power-ceiling context\n  and appendix evidence; legacy `code/designs/did` tables are retired from the\n  manuscript.\n- Causal caveats, post-inspection disclosures (`POLICY2025-001`, `AGWAGES-001`),\n  Holm multiplicity adjustments, support limits, unresolved job-level legal floors,\n  realized-hours scaling ($\\rho$), and placebo evidence are substantive and\n  cannot be removed merely for narrative smoothness.\n- A changed description of sample, treatment, inference, or result requires a\n  corresponding executable and canonical-design review.\n- Authorship provenance: the author intends to write the entire manuscript by\n  hand. All LLM-drafted placeholder prose, headings, title, abstract, equation\n  exposition, and figure captions in `draft/draft1.tex` are explicitly\n  delimited by `llmdraft` / `\\llmcaption` / `\\llminline` (and source comments)\n  and BibTeX provenance headers in `draft/h2a_paper.bib`. Never remove those\n  markers from LLM-generated text or insert unmarked LLM prose into `draft/`.\n"
     },
     {
       "path": "outputs/AGENTS.md",
@@ -660,51 +675,8 @@
     {
       "checks": [
         {
-          "contains": "Awaiting 2026 Q2 publication: do not open post-policy earnings",
-          "path": "explorations/chapter_directions/05_extract_earnings.py"
-        },
-        {
-          "contains": "Missing quarter: no partial-window estimate",
-          "path": "explorations/chapter_directions/helpers.R"
-        },
-        {
-          "contains": "calendar_coverage_known=!year %in% 2014:2015",
-          "path": "explorations/chapter_directions/03_build_administration.R"
-        },
-        {
-          "contains": "sha256sum --check explorations/chapter_directions/interim_amendment.sha256",
-          "path": "explorations/chapter_directions/run_interim.sh"
-        },
-        {
-          "contains": "Missing declared interim quarter",
-          "path": "explorations/chapter_directions/interim_helpers.R"
-        }
-      ],
-      "id": "CHAPTER-001",
-      "owner": "isolated chapter-direction exploration",
-      "review_when": "A declared sample, outcome, floor classification, baseline exposure, UI classification, date correction, release gate, dependency hash, inference rule or chapter recommendation changes.",
-      "risk": "critical",
-      "scopes": [
-        "explorations/chapter_directions",
-        "content/designs/chapter-directions.md",
-        "markdowns/chapter_directions_exploration.md"
-      ],
-      "source": "content/designs/chapter-directions.md",
-      "statement": "Offered wages and reference schedules do not establish applicable legal floors or realized earnings. Administrative exposure uses only recurring 2011/2012 cases; unavailable requested-start coverage stays unknown. The original earnings registry remains frozen as a historical record. The user-authorized November 14 interim amendment permits a declared 2025Q4/2026Q1 window with complete current/prior pairs; the original three-quarter estimate still requires full coverage and verified publication. Interim and later estimates are multiple outcome looks."
-    },
-    {
-      "checks": [
-        {
-          "contains": "Missing declared interim quarter",
-          "path": "code/designs/policy_2025/interim_helpers.R"
-        },
-        {
-          "contains": "Missing quarter: no partial-window estimate",
-          "path": "code/designs/policy_2025/helpers.R"
-        },
-        {
-          "contains": "Awaiting 2026 Q2 publication: do not open post-policy earnings",
-          "path": "code/designs/policy_2025/05_extract_earnings.py"
+          "contains": "code/designs/ag_wages/",
+          "path": "code/designs/policy_2025/history/earnings_supersession_2026_12_09.json"
         },
         {
           "contains": "effective_floor=NA_real_",
@@ -713,11 +685,15 @@
         {
           "contains": "independent_wage_WLS",
           "path": "code/designs/policy_2025/07_validate.R"
+        },
+        {
+          "contains": "run_step code/designs/policy_2025/11c_estimate_skill_notch.R",
+          "path": "scripts/run_policy_2025.sh"
         }
       ],
       "id": "POLICY2025-001",
       "owner": "2025 policy-shift design",
-      "review_when": "A source vintage, frozen hash, outcome, timing window, sample, treatment, normalization, weight, fixed effect, inference rule, UI/floor classification or ownership changes.",
+      "review_when": "A source vintage, frozen hash, outcome, timing window, sample, treatment, normalization, weight, fixed effect, inference rule, floor classification or ownership changes.",
       "risk": "critical",
       "scopes": [
         "code/designs/policy_2025",
@@ -725,7 +701,7 @@
         "outputs/reports/policy_2025.md"
       ],
       "source": "content/designs/policy-2025.md",
-      "statement": "Since the user's instruction of November 21, 2026 the baseline is the complete FY2026 H-2A disclosure (Q4 release): the wage window is the full fiscal year and the exposure table is rebuilt from that vintage; earlier specifications are not preserved and outcomes were inspected beforehand. The November 25, 2026 dated vintage update (history/vintage_update_2026_11_25.json) aligned state_real_minwages.parquet and county_year_panel.parquet to the unified A01 FRED minimum-wage producer, added an explicit !anyNA(r$ag_min) guard in 01_build_wages.R, and re-baselined only the 48 schedule_envelope_* reference-diagnostic rows in tests/fixtures/wage_estimates.csv (44->46 states in 2024--2025, 39->46 in 2026; max_abs_diff = 0.0 across all 135 earnings_pre, 46 earnings_interim, and 299 non-envelope wage rows). The first November 26, 2026 additive amendment (history/quantity_amendment_2026_11_26.json) added stage 11_estimate_quantity.R (79 Track 1 county quantity rows across 2,921 multi-state counties and 46 states, County + Former-Region x FY FE, state-deletion CV3J t(45) inference) while keeping all 22 source inputs and all 528 existing wage and earnings rows invariant; its complete FY2026 Q4 full-FY PPML certified-hours estimate (-0.078, 95% CI [-0.598, +0.443], MDE 0.72) anchors the separate code/welfare v2 bounds grid as a one-season lower bound rather than a tightly pinned point estimate. A second November 26, 2026 additive amendment (history/mechanisms_amendment_2026_11_26.json) added stage 11b_estimate_mechanisms.R (96 mechanism-heterogeneity rows across 5 panels with 12 Holm-adjusted primary hypotheses, min p_holm = 0.939, and matched FY2024--FY2025 placebos) plus code-generated manuscript tables and figures, expanding sources/input_vintage.json to 24 cached inputs while keeping all 607 pre-existing rows invariant (703 total validated rows, 356/356 validation checks, 52 published artifacts). The current earnings window is 2025Q4/2026Q1 with complete current/prior pairs; the original full-window release gate remains distinct. R7 filers are not worksite businesses, exact wage floors remain unresolved, and covered earnings do not identify domestic-worker wage rates. Every declared fit and failed deletion is retained with state jackknife inference; 2013 shutdown work stays outside this design."
+      "statement": "Since the user's instruction of November 21, 2026 the baseline is the complete FY2026 H-2A disclosure (Q4 release): the wage window is the full fiscal year and the exposure table is rebuilt from that vintage; earlier specifications are not preserved and outcomes were inspected beforehand. Dated updates include the November 25, 2026 unified minimum-wage vintage update (history/vintage_update_2026_11_25.json), November 26 Track 1 county quantity amendment (history/quantity_amendment_2026_11_26.json, 79 rows), November 26 five-panel mechanism heterogeneity amendment (history/mechanisms_amendment_2026_11_26.json, 96 rows, 12 Holm-adjusted hypotheses), November 27 skill-tier experience-notch amendment (history/skill_notch_amendment_2026_11_27.json, 42 rows, 6 Holm-adjusted hypotheses), November 29 upstream disclosure requirement integration (history/upstream_disclosure_integration_2026_11_29.json), and December 9 covered-earnings supersession (history/earnings_supersession_2026_12_09.json), which retired the exploratory November 14 interim 2025Q4--2026Q1 QCEW earnings stages (05/06/09/10, interim_helpers.R, ui_classification_review.json, table_policy_2025_earnings.tex) in favor of the standalone four-pillar code/designs/ag_wages branch. This branch now pins the 9 active H-2A/panel/schedule/CDL inputs (plus 2 reusable filer caches) and validates all 564 active rows (347 wage, 79 Track 1 quantity, 96 mechanism heterogeneity, 42 skill-notch) at 1e-10 tolerance. R7 filers are not worksite businesses and exact legal wage floors remain unresolved. Every declared fit and failed deletion is retained with state jackknife inference; 2013 shutdown work stays outside this design."
     },
     {
       "checks": [
@@ -762,6 +738,114 @@
       ],
       "source": "content/designs/bite.md",
       "statement": "The standalone full-panel FE-PPML bite branch (code/designs/bite, scripts/run_bite.sh) remains outside scripts/run_all.sh and leaves shared C01/C02 and retained DiD untouched. It uses the balanced 3,108-county x 18-year (2008--2025) panel with canonical 2009 AEWR strictly NULL, freezes all exposures (E_p25, E_oews, all-real E_sf_log) strictly over 2008/2010, preserves 2023--2025 via predetermined 2008--2010 X_pre x Year controls, retains full-panel zeros via FE-PPML without excluding always-takers, and reports exact delete-one-cluster jackknife (CV3J) SEs alongside CRV1. Relative differential coefficients on E_c x ln(AEWR) are not aggregate AEWR elasticities, and the standalone 48-state ln(prevailing_ag_min_wage) domestic-floor margin is never translated into an AEWR elasticity."
+    },
+    {
+      "checks": [
+        {
+          "contains": "run_step code/designs/employer_compliance/04_validate_and_report.R",
+          "path": "scripts/run_employer_compliance.sh"
+        },
+        {
+          "contains": "\"equivalence_tolerance\": 1e-10",
+          "path": "code/designs/employer_compliance/design.json"
+        },
+        {
+          "contains": "bootstrap_mode <- identical(Sys.getenv(\"EC_BOOTSTRAP_FIXTURES\"), \"1\")",
+          "path": "code/designs/employer_compliance/04_validate_and_report.R"
+        },
+        {
+          "contains": "not distinguishable from zero",
+          "path": "content/designs/employer-compliance.md"
+        }
+      ],
+      "id": "COMPLIANCE-001",
+      "owner": "multi-regime employer compliance branch",
+      "review_when": "Any sample rule, linkage tier, fixture tolerance, runner order, or preservation of null diagnostics changes.",
+      "risk": "critical",
+      "scopes": [
+        "code/designs/employer_compliance",
+        "scripts/run_employer_compliance.sh",
+        "content/designs/employer-compliance.md",
+        "outputs/reports/employer_compliance.md"
+      ],
+      "source": "content/designs/employer-compliance.md",
+      "statement": "The standalone code/designs/employer_compliance branch (scripts/run_employer_compliance.sh, outside scripts/run_all.sh) is a post-inspection multi-regime production branch covering 2008--2025 employer lock-in and cleaned annual AEWR resets, 2022 H-2ALC surety-bond threshold bunching, and 2023 occupation-disaggregation upward wage pass-through and 45-2091 trucking-wording scrubbing using cached local inputs including harmonized job-order requirement fields in upstream h2a_disclosure_records.parquet. It validates all 5 reference fixtures at 1e-10 tolerance (182 checks, 27 published artifacts), keeps geographic identifiers as canonical strings, and preserves all honest nulls (continuous state penalty gradients, FY2026 trucking non-rebound, paired 46-state CV3J upward-minus-downward pass-through difference, SD FIPS 46 LOO outlier, and bond split-year/placebo caveats)."
+    },
+    {
+      "checks": [
+        {
+          "contains": "run_step code/designs/ag_wages/05_validate_and_report.R",
+          "path": "scripts/run_ag_wages.sh"
+        },
+        {
+          "contains": "\"status\": \"post_inspection_second_look\"",
+          "path": "code/designs/ag_wages/design.json"
+        },
+        {
+          "contains": "policy2025_all_9_inputs_intact",
+          "path": "code/designs/ag_wages/05_validate_and_report.R"
+        },
+        {
+          "contains": "\"expired_1993_01_01\"",
+          "path": "code/designs/ag_wages/sources/ui_h2a_statutes_verified.json"
+        },
+        {
+          "contains": "explicit second-look update",
+          "path": "content/designs/ag-wages.md"
+        }
+      ],
+      "id": "AGWAGES-001",
+      "owner": "agricultural wages empirical branch",
+      "review_when": "Any of the four A01 wage datasets, primary-text UI statute classifications, second-look disclosure, spot-check tolerance, or non-interference guarantee changes.",
+      "risk": "critical",
+      "scopes": [
+        "code/designs/ag_wages",
+        "scripts/run_ag_wages.sh",
+        "content/designs/ag-wages.md",
+        "outputs/reports/ag_wages.md",
+        "code/a01_sources/04_05_qcew_2026q2_earnings.py",
+        "code/a01_sources/04_06_qwi_ag_demographics.py",
+        "code/a01_sources/14_cps_morg_ag_wages.py",
+        "code/a01_sources/15_acs_ag_wages_nativity.py"
+      ],
+      "source": "content/designs/ag-wages.md",
+      "statement": "The standalone code/designs/ag_wages branch (scripts/run_ag_wages.sh, outside scripts/run_all.sh) is the canonical cache-only post-inspection four-pillar owner of covered agricultural earnings and domestic wage-spillover evidence, superseding policy_2025's November 14 interim earnings stages, the Q1-only QCEW 2026 archive, retired 04_03/04_04 QWI extractors (consolidating panel_iv stages 03 and 11 onto 04_06_qwi_ag_demographics.py), duplicate 04_02_qcew_quarterly_emp.py, and unused 05_01_acs_ag_wage.R without altering any active policy_2025 (9 pinned inputs), bite, welfare, or shared county_year_panel.parquet artifacts. Stage 01 (QCEW 2025Q4--2026Q2) is explicitly disclosed as a second-look update following the November 14, 2026 interim look. State UI H-2A coverage classifications in sources/ui_h2a_statutes_verified.json require verbatim primary statutory/agency text auditing expired 1980/1993 sunset clauses (reclassifying DE, GA, OR, SC as covered; keeping unverified or conflicting states ambiguous). Stage 05 validates canonical string FIPS keys, independent 1e-10 OLS/WLS spot-checks across all four pillars, and bit-for-bit SHA-256 invariance of all 9 active policy_2025 inputs before publishing 28 byte-verified artifacts."
+    },
+    {
+      "checks": [
+        {
+          "contains": "run_step code/designs/crew_adjustment/03_validate_and_publish.py",
+          "path": "scripts/run_crew_adjustment.sh"
+        },
+        {
+          "contains": "\"equivalence_tolerance\": 1e-10",
+          "path": "code/designs/crew_adjustment/design.json"
+        },
+        {
+          "contains": "policy2025_all_9_inputs_intact",
+          "path": "code/designs/crew_adjustment/03_validate_and_publish.py"
+        },
+        {
+          "contains": "bootstrap_mode = os.environ.get(\"CA_BOOTSTRAP_FIXTURES\") == \"1\"",
+          "path": "code/designs/crew_adjustment/03_validate_and_publish.py"
+        },
+        {
+          "contains": "FY2024--FY2025 pre-policy placebo on small `1--4` farms",
+          "path": "content/designs/crew-adjustment.md"
+        }
+      ],
+      "id": "CREWADJ-001",
+      "owner": "crew-size adjustment, 15-region inference, and distributional CDF-DiD branch",
+      "review_when": "Any sample rule, integer-rounding convention, 15-region jackknife or RI seed/draw count, CDF cutoff grid, fixture tolerance, non-interference guarantee, or preservation of placebo/null diagnostics changes.",
+      "risk": "critical",
+      "scopes": [
+        "code/designs/crew_adjustment",
+        "scripts/run_crew_adjustment.sh",
+        "content/designs/crew-adjustment.md",
+        "outputs/reports/crew_adjustment.md"
+      ],
+      "source": "content/designs/crew-adjustment.md",
+      "statement": "The standalone code/designs/crew_adjustment branch (scripts/run_crew_adjustment.sh, outside scripts/run_all.sh) is a cache-only post-inspection JAX x64 production branch covering 15-former-region CV3J dyad-corrected inference and 100k restricted-null stratified G-space RI on Track 1 county PPML and employer crew-size transitions, integer-rounded worker-count hygiene (round(0) fixing IEEE-754 allocation dust), strictly pre-policy (FY2011--FY2025) spell-duration adjustment hazards h(d), and vectorized Kim--Wooldridge nonlinear Logit QMLE CDF-DiD on DHS arc-changes. It consumes only canonical cached data/ and outputs/tables/policy_2025/ artifacts (never explorations/), verifies bit-for-bit SHA-256 invariance of all 9 active policy_2025 inputs and 2 reusable filer caches, reproduces all 6 Track 1 PPML specs against policy_2025/quantity_estimates.csv within 1e-10, validates all 9 pinned reference fixtures at 1e-10, and preserves every honest null and diagnostic caveat including the FY2024--FY2025 small 1--4 farm placebo pre-trend (+1.34 to +1.40 pp), AZ--NM variance concentration (80.3%, Bell--McCaffrey df = 1.29), and uncapped w0 mega-firm exit leverage."
     }
   ],
   "documents": [
@@ -784,7 +868,7 @@
     {
       "description": "Which pipeline stage owns each persistent artifact.",
       "path": "content/architecture/artifact-ownership.md",
-      "prose_sha256": "fb3aef737f6f48468319c01e55e3ea46fb699a84333d81e007309344eccc969b",
+      "prose_sha256": "de3953a56e9ba1aeb5906d7cbbf25c2be65532882cbf1bc153086df589eb5b61",
       "route": "/architecture/artifact-ownership/",
       "scopes": [
         "code",
@@ -944,6 +1028,22 @@
       "title": "Empirical designs"
     },
     {
+      "description": "Standalone four-pillar empirical branch (2008--2026) evaluating H-2A and AEWR wage effects across BLS QCEW 2026Q2, IPUMS CPS-MORG, expanded Census QWI demographics, IPUMS USA ACS nativity/GQ microdata, and a primary-text state UI statute audit.",
+      "path": "content/designs/ag-wages.md",
+      "prose_sha256": "742356dd805e293d69f3642a7604a795e62ce1954683fc21bc97eec95a15c6dd",
+      "route": "/designs/ag-wages/",
+      "scopes": [
+        "code/designs/ag_wages",
+        "scripts/run_ag_wages.sh",
+        "outputs/reports/ag_wages.md",
+        "code/a01_sources/04_05_qcew_2026q2_earnings.py",
+        "code/a01_sources/04_06_qwi_ag_demographics.py",
+        "code/a01_sources/14_cps_morg_ag_wages.py",
+        "code/a01_sources/15_acs_ag_wages_nativity.py"
+      ],
+      "title": "Agricultural wage effects and spillovers"
+    },
+    {
       "description": "Standalone full-panel county-year FE-PPML bite estimand, frozen 2008/2010 exposures, CV3J jackknife inference, diagnostics, and standalone domestic-floor margin.",
       "path": "content/designs/bite.md",
       "prose_sha256": "6a68712cb8f3bacbb9a17235957cdc3c83d2cebb7c6f2f848151cd1e534054e7",
@@ -980,17 +1080,16 @@
       "title": "AEWR-border redesign"
     },
     {
-      "description": "Offered wages, the 2013 processing interruption, and release-gated agricultural earnings.",
-      "path": "content/designs/chapter-directions.md",
-      "prose_sha256": "cba8eb2f3f434a5976f62c6423c25077751cf84aeb040b608168ddf249f2aa82",
-      "route": "/designs/chapter-directions/",
+      "description": "Standalone 2010--2026 JAX x64 branch providing 15-former-region CV3J dyad-corrected inference and 100k stratified G-space RI on Track 1 county PPML and employer crew-size transitions, integer-rounded worker-count hygiene, pre-policy spell-duration stickiness hazards h(d), and Kim--Wooldridge Logit QMLE CDF-DiD on DHS arc-changes.",
+      "path": "content/designs/crew-adjustment.md",
+      "prose_sha256": "6391c6080a1b0050ced4bcd1e306ef94383206367f49d700b5cebef65522a9c1",
+      "route": "/designs/crew-adjustment/",
       "scopes": [
-        "explorations/chapter_directions",
-        "markdowns/chapter_directions_exploration.md",
-        "markdowns/chapter_directions_specifications.md",
-        "markdowns/chapter_directions_earnings_interim.md"
+        "code/designs/crew_adjustment",
+        "scripts/run_crew_adjustment.sh",
+        "outputs/reports/crew_adjustment.md"
       ],
-      "title": "Three chapter-direction explorations"
+      "title": "Crew-size adjustment, 15-region inference, and distributional CDF-DiD"
     },
     {
       "description": "Treatment construction, estimation samples, fixed effects, and event-study specification.",
@@ -1002,6 +1101,18 @@
         "scripts/run_did.sh"
       ],
       "title": "Difference-in-differences"
+    },
+    {
+      "description": "Standalone 2008--2026 branch for sunk-cost employer retention hazards, 6-year entrant cohort survival, cleaned annual AEWR resets, 2022 surety-bond bunching, and 2023 occupation-rule pass-through and trucking-wording scrubbing.",
+      "path": "content/designs/employer-compliance.md",
+      "prose_sha256": "a7ae9b67a918635eaaaa2a8d74455252eb8079b8087b18fc2d32a79ba387187d",
+      "route": "/designs/employer-compliance/",
+      "scopes": [
+        "code/designs/employer_compliance",
+        "scripts/run_employer_compliance.sh",
+        "outputs/reports/employer_compliance.md"
+      ],
+      "title": "Multi-regime employer lock-in and regulatory avoidance"
     },
     {
       "description": "Version-4 treatment registry, linear-history OLS, estimands, inference, and diagnostics.",
@@ -1017,7 +1128,7 @@
     {
       "description": "Original moving-wage county panel IV with deterministic R calibration.",
       "path": "content/designs/panel-iv.md",
-      "prose_sha256": "ead14b9550e7776b9c61937f27bd25ddcde8b66c92666e8f20060c8f1b59688c",
+      "prose_sha256": "8090c85bfe8bda969552057bfcc95a214781cccc2d66e6cb5b7fad27ad1fa31c",
       "route": "/designs/panel-iv/",
       "scopes": [
         "code/designs/panel_iv",
@@ -1026,9 +1137,9 @@
       "title": "Panel IV"
     },
     {
-      "description": "Separate design for offered wages, Track 1 county H-2A quantities, mechanism heterogeneity, and covered crop earnings on the complete FY2026 H-2A disclosure, with the partial earnings window.",
+      "description": "Separate design for offered wages, Track 1 county H-2A quantities, mechanism heterogeneity, and skill-tier experience notch on the complete FY2026 H-2A disclosure (covered crop earnings superseded by code/designs/ag_wages).",
       "path": "content/designs/policy-2025.md",
-      "prose_sha256": "ba863470cab0b1721050f06f00a57b9e4ece868661570dddb99e2e21756661fc",
+      "prose_sha256": "f651b0a9db1ef121a2405344b3d39c56dddf5e713c75015fbd48906614c4ad53",
       "route": "/designs/policy-2025/",
       "scopes": [
         "code/designs/policy_2025",
@@ -1362,6 +1473,15 @@
       "source": "code/c02_build/01_build_county_panel.R"
     },
     {
+      "anchor": "ag-wages-runner",
+      "document": "content/designs/ag-wages.md",
+      "document_title": "Agricultural wage effects and spillovers",
+      "excerpt": "run_step code/designs/ag_wages/01_estimate_qcew_2026q2.R\nrun_step code/designs/ag_wages/02_estimate_cps_morg.R\nrun_step code/designs/ag_wages/03_estimate_qwi_demographics.R\nrun_step code/designs/ag_wages/04_estimate_acs_nativity.R\nrun_step code/designs/ag_wages/05_validate_and_report.R",
+      "id": "content/designs/ag-wages.md::scripts/run_ag_wages.sh#ag-wages-runner",
+      "sha256": "a2a95808d1517dfbd452dbe7757010e68b5546ef891d3917024d06322a97a285",
+      "source": "scripts/run_ag_wages.sh"
+    },
+    {
       "anchor": "bite-runner",
       "document": "content/designs/bite.md",
       "document_title": "Full-panel FE-PPML bite design",
@@ -1398,13 +1518,13 @@
       "source": "code/designs/border_discontinuity/04_estimate_models.R"
     },
     {
-      "anchor": "chapter-earnings-complete-window",
-      "document": "content/designs/chapter-directions.md",
-      "document_title": "Three chapter-direction explorations",
-      "excerpt": "cd_window <- function(q, tau) {\n  need <- tibble(year = c(tau-2L, tau-1L, tau-1L, tau-1L, tau, tau), qtr = c(4L,1L,2L,4L,1L,2L))\n  if (nrow(anti_join(need, distinct(q, year, qtr), by=c(\"year\",\"qtr\")))) stop(\"Missing quarter: no partial-window estimate\")\n  cd_keys(q, c(\"county_fips\",\"year\",\"qtr\"))\n  z <- q %>% semi_join(need, by=c(\"year\",\"qtr\")) %>% filter(disclosed, emp >= 10, is.finite(avg_wkly_wage), avg_wkly_wage > 0) %>%\n    mutate(lw=log(avg_wkly_wage))\n  z %>% inner_join(z %>% transmute(county_fips,year=year+1L,qtr,lw_l=lw,emp_l=emp), by=c(\"county_fips\",\"year\",\"qtr\")) %>%\n    filter((year==tau-1L & qtr==4L) | (year==tau & qtr %in% 1:2)) %>% group_by(county_fips) %>%\n    summarise(nq=n(),change=mean(lw-lw_l),emp_l=mean(emp_l),.groups=\"drop\") %>% filter(nq==3)\n}",
-      "id": "content/designs/chapter-directions.md::explorations/chapter_directions/helpers.R#chapter-earnings-complete-window",
-      "sha256": "51503cc63e3c408ca15f7621b3026f35d2590fce8a7127d37bf993aca976e50c",
-      "source": "explorations/chapter_directions/helpers.R"
+      "anchor": "crew-adjustment-runner",
+      "document": "content/designs/crew-adjustment.md",
+      "document_title": "Crew-size adjustment, 15-region inference, and distributional CDF-DiD",
+      "excerpt": "run_step code/designs/crew_adjustment/01_build_transitions.py\nrun_step code/designs/crew_adjustment/02_estimate_crew_adjustment.py\nrun_step code/designs/crew_adjustment/03_validate_and_publish.py",
+      "id": "content/designs/crew-adjustment.md::scripts/run_crew_adjustment.sh#crew-adjustment-runner",
+      "sha256": "432ee3d68c6ab8db93ee8ea76e3b83bef9db73dac1b47dad8daa492c6f74213f",
+      "source": "scripts/run_crew_adjustment.sh"
     },
     {
       "anchor": "did-estimation-contract",
@@ -1414,6 +1534,15 @@
       "id": "content/designs/difference-in-differences.md::code/designs/did/helpers.R#did-estimation-contract",
       "sha256": "4822f93257431fac0a7ffe9399d475d9aa14324d6f76580d666775e9b3b5ab9c",
       "source": "code/designs/did/helpers.R"
+    },
+    {
+      "anchor": "employer-compliance-runner",
+      "document": "content/designs/employer-compliance.md",
+      "document_title": "Multi-regime employer lock-in and regulatory avoidance",
+      "excerpt": "run_step code/designs/employer_compliance/01_hysteresis_and_resets.R\nrun_step code/designs/employer_compliance/02_bond_thresholds.R\nrun_step code/designs/employer_compliance/03_rule2023_passthrough_and_scrubbing.R\nrun_step code/designs/employer_compliance/04_validate_and_report.R",
+      "id": "content/designs/employer-compliance.md::scripts/run_employer_compliance.sh#employer-compliance-runner",
+      "sha256": "f6ac2b98ebdc8291abfb801d68f49e163d1d0f913c783dc362a743ba17f13ba0",
+      "source": "scripts/run_employer_compliance.sh"
     },
     {
       "anchor": "mundlak-design-contract",
@@ -1437,28 +1566,10 @@
       "anchor": "policy-2025-runner",
       "document": "content/designs/policy-2025.md",
       "document_title": "2025 H-2A policy shift",
-      "excerpt": "run_step code/designs/policy_2025/00_prepare.py\nrun_step code/designs/policy_2025/01_build_wages.R \"$POLICY2025_WORK\" \"$POLICY2025_WORK/filer\"\nrun_step code/designs/policy_2025/02_estimate_wages.R\nrun_step code/designs/policy_2025/05_extract_earnings.py\nrun_step code/designs/policy_2025/06_estimate_earnings.R \"$POLICY2025_WORK\" pre\nrun_step code/designs/policy_2025/09_extract_interim.py\nrun_step code/designs/policy_2025/10_estimate_interim.R\nrun_step code/designs/policy_2025/11_estimate_quantity.R\nrun_step code/designs/policy_2025/11b_estimate_mechanisms.R\nrun_step code/designs/policy_2025/tests/check_interim.R\nrun_step code/designs/policy_2025/07_validate.R\nrun_step code/designs/policy_2025/08_report.R\nrun_step code/designs/policy_2025/12_publish.R",
+      "excerpt": "run_step code/designs/policy_2025/00_prepare.py\nrun_step code/designs/policy_2025/01_build_wages.R \"$POLICY2025_WORK\" \"$POLICY2025_WORK/filer\"\nrun_step code/designs/policy_2025/02_estimate_wages.R\nrun_step code/designs/policy_2025/11_estimate_quantity.R\nrun_step code/designs/policy_2025/11b_estimate_mechanisms.R\nrun_step code/designs/policy_2025/11c_estimate_skill_notch.R\nrun_step code/designs/policy_2025/07_validate.R\nrun_step code/designs/policy_2025/08_report.R\nrun_step code/designs/policy_2025/12_publish.R",
       "id": "content/designs/policy-2025.md::scripts/run_policy_2025.sh#policy-2025-runner",
-      "sha256": "d42641a3a0db58aa50419820420202a9b722f90c19122feceee702e960e7eee0",
+      "sha256": "e7874f3ffb9a4ef3566d3366d4665707cc63f003ee6b1dd76767e0cd74943988",
       "source": "scripts/run_policy_2025.sh"
-    },
-    {
-      "anchor": "policy-2025-interim-window",
-      "document": "content/designs/policy-2025.md",
-      "document_title": "2025 H-2A policy shift",
-      "excerpt": "interim_window <- function(q, target) {\n  cd_keys(target,c(\"year\",\"qtr\"));stopifnot(all(target$qtr %in% 1:4))\n  need<-bind_rows(target,target %>% mutate(year=year-1L)) %>% distinct()\n  if(nrow(anti_join(need,distinct(q,year,qtr),by=c(\"year\",\"qtr\"))))stop(\"Missing declared interim quarter\")\n  cd_keys(q,c(\"county_fips\",\"year\",\"qtr\"))\n  eligible<-q %>% semi_join(need,by=c(\"year\",\"qtr\")) %>% filter(disclosed,emp>=10,is.finite(avg_wkly_wage),avg_wkly_wage>0) %>% mutate(lw=log(avg_wkly_wage))\n  paired<-eligible %>% inner_join(eligible %>% transmute(county_fips,year=year+1L,qtr,prior_log=lw,prior_emp=emp),by=c(\"county_fips\",\"year\",\"qtr\")) %>% semi_join(target,by=c(\"year\",\"qtr\"))\n  paired %>% group_by(county_fips) %>% summarise(nq=n(),change=mean(lw-prior_log),emp_l=mean(prior_emp),.groups=\"drop\") %>% filter(nq==nrow(target))\n}",
-      "id": "content/designs/policy-2025.md::code/designs/policy_2025/interim_helpers.R#policy-2025-interim-window",
-      "sha256": "27e55643bb8c0dbfd9870c66c677fe945a396b263cda54467dfb249830cd921d",
-      "source": "code/designs/policy_2025/interim_helpers.R"
-    },
-    {
-      "anchor": "policy-2025-complete-window",
-      "document": "content/designs/policy-2025.md",
-      "document_title": "2025 H-2A policy shift",
-      "excerpt": "cd_window <- function(q, tau) {\n  need <- tibble(year = c(tau-2L, tau-1L, tau-1L, tau-1L, tau, tau), qtr = c(4L,1L,2L,4L,1L,2L))\n  if (nrow(anti_join(need, distinct(q, year, qtr), by=c(\"year\",\"qtr\")))) stop(\"Missing quarter: no partial-window estimate\")\n  cd_keys(q, c(\"county_fips\",\"year\",\"qtr\"))\n  z <- q %>% semi_join(need, by=c(\"year\",\"qtr\")) %>% filter(disclosed, emp >= 10, is.finite(avg_wkly_wage), avg_wkly_wage > 0) %>%\n    mutate(lw=log(avg_wkly_wage))\n  z %>% inner_join(z %>% transmute(county_fips,year=year+1L,qtr,lw_l=lw,emp_l=emp), by=c(\"county_fips\",\"year\",\"qtr\")) %>%\n    filter((year==tau-1L & qtr==4L) | (year==tau & qtr %in% 1:2)) %>% group_by(county_fips) %>%\n    summarise(nq=n(),change=mean(lw-lw_l),emp_l=mean(emp_l),.groups=\"drop\") %>% filter(nq==3)\n}",
-      "id": "content/designs/policy-2025.md::code/designs/policy_2025/helpers.R#policy-2025-complete-window",
-      "sha256": "51503cc63e3c408ca15f7621b3026f35d2590fce8a7127d37bf993aca976e50c",
-      "source": "code/designs/policy_2025/helpers.R"
     },
     {
       "anchor": "wage-reforms-estimation",

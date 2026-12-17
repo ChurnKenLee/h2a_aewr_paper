@@ -1,0 +1,173 @@
+{
+  "design_id": "crew_adjustment_v1",
+  "status": "post_inspection_standalone_branch",
+  "recorded_at": "2026-12-17T03:45:06.792987+00:00",
+  "validation_checks_passed": 49,
+  "max_policy2025_parity_diff": 2.1996293675385914e-15,
+  "inputs_verified": [
+    {
+      "path": "data/processed/county_year_panel.parquet",
+      "sha256": "4e2e56d0884715ea0ff26b8251339c18748cc1966692a5ab0eac31171cf51b92",
+      "kind": "policy2025_input"
+    },
+    {
+      "path": "data/intermediate/h2a_allocated_worksites.parquet",
+      "sha256": "6b415382b669da35a0d58e796a7e27469121b357c3581ee3276d64abf97fc74c",
+      "kind": "policy2025_input"
+    },
+    {
+      "path": "data/intermediate/h2a_disclosure_records.parquet",
+      "sha256": "30a3e9ced1e4cbe260f7ebdb28290e02ecae7a82ae2fab70f7fa9cae1a2a71ec",
+      "kind": "policy2025_input"
+    },
+    {
+      "path": "data/intermediate/h2a_employer_record_membership.parquet",
+      "sha256": "80444ae26981e170b2768e08ecf6c7aec3ee6996b77acdb51848892509fde09c",
+      "kind": "policy2025_input"
+    },
+    {
+      "path": "data/intermediate/aewr_rate_schedule.parquet",
+      "sha256": "42f309c7d63e79fe857c744295ddd9ad95942eeae62bc8e88632f09241b2d75b",
+      "kind": "policy2025_input"
+    },
+    {
+      "path": "data/intermediate/aewr_occupation_skill_rates.parquet",
+      "sha256": "c8d952ac670b4874a67cbdbd63247e2dcace491ba824e1e96f2ab4602fe3175d",
+      "kind": "policy2025_input"
+    },
+    {
+      "path": "data/intermediate/state_real_minwages.parquet",
+      "sha256": "14fe913b890c591218b8efab352cfc0db9e7b6d5c2fd1bc956699749cf244cde",
+      "kind": "policy2025_input"
+    },
+    {
+      "path": "data/intermediate/croplandcros_county_crop_type_acres.parquet",
+      "sha256": "74c7e6dc3f0b1ff628e8493aef9046ddd3f80743e547ba5edefc69287bbb9307",
+      "kind": "policy2025_input"
+    },
+    {
+      "path": "data/intermediate/h2a_with_fips.parquet",
+      "sha256": "5067724976ed6395db0904f8cd30a1fa629b1d95b1d5b6c1e44b022247324e28",
+      "kind": "policy2025_input"
+    },
+    {
+      "path": "data/intermediate/policy_2025/filer/filer_cases.parquet",
+      "sha256": "addcf8fc066bd38edd99ed7e2048d2d1260c6390b287a514d673065411b11f76",
+      "kind": "policy2025_cache"
+    },
+    {
+      "path": "data/intermediate/policy_2025/filer/filer_ids.parquet",
+      "sha256": "bcfcecd95fdad24a98cadb609f19080c1f9357c80aaede40527d22e7bd7bce1e",
+      "kind": "policy2025_cache"
+    }
+  ],
+  "code_sha256": [
+    {
+      "path": "code/designs/crew_adjustment/01_build_transitions.py",
+      "sha256": "9ccbef013f26937b2c7fc38c9a4a08db4e1af5e2810814b1cdd55a39f35d3933"
+    },
+    {
+      "path": "code/designs/crew_adjustment/02_estimate_crew_adjustment.py",
+      "sha256": "cf7cbe5b319a6a1e49d5adca3298b376e01abd5a0be20d0bb01bb937aae32666"
+    },
+    {
+      "path": "code/designs/crew_adjustment/03_validate_and_publish.py",
+      "sha256": "472b6d045bf5450d51f4c621bc8c88f55259e5305531c4ff48b72dcaa5d05219"
+    },
+    {
+      "path": "code/designs/crew_adjustment/design.json",
+      "sha256": "c0e719c98f1f0a4af5d207924d18f583f995d93a4f41edc9af54381651100a9d"
+    },
+    {
+      "path": "scripts/run_crew_adjustment.sh",
+      "sha256": "82d08014be145529aa7b329ccfc1661403276e14e37d458b3b86c80772a910df"
+    }
+  ],
+  "published_outputs": [
+    {
+      "path": "outputs/tables/crew_adjustment/audit_float_dust_by_fy.csv",
+      "sha256": "d1a0c5990f624097a3a505d7eaf37436a5d9a73373c6dccb4560d650806b453b",
+      "bytes": 1078
+    },
+    {
+      "path": "outputs/tables/crew_adjustment/audit_float_dust_keep_impact.csv",
+      "sha256": "2feebb81a26ffc97d41e73be635670930ccf58655686045b46d2d5b6c4b6d2d8",
+      "bytes": 755
+    },
+    {
+      "path": "outputs/tables/crew_adjustment/track1_region_inference.csv",
+      "sha256": "e884445d6c41d681ec4e5676a8bf382adee4e3f83160d2494438cd5814511c7c",
+      "bytes": 3291
+    },
+    {
+      "path": "outputs/tables/crew_adjustment/crew_transitions_jk15_ri100k.csv",
+      "sha256": "19fc5ab4c65ab82793d08aa0d94cd40a011d85ba1a4158cad8729f4185beb95d",
+      "bytes": 7113
+    },
+    {
+      "path": "outputs/tables/crew_adjustment/stickiness_hazard_by_size.csv",
+      "sha256": "750cd787d24c368f9500b70049a9aee8eee65061841126ff4dbf88750bfc84f4",
+      "bytes": 3562
+    },
+    {
+      "path": "outputs/tables/crew_adjustment/stickiness_hazard_slope_tests.csv",
+      "sha256": "4c60723c8d42d0b7cef6a23a503c7433a8d9ebc7eadb916c86d9650212e60092",
+      "bytes": 3010
+    },
+    {
+      "path": "outputs/tables/crew_adjustment/stickiness_fein_crosscheck.csv",
+      "sha256": "f4039c3bb3e611b9b85b2fbec34a2bdcd6dffe8f731b14e4fcea1d779749edbb",
+      "bytes": 332
+    },
+    {
+      "path": "outputs/tables/crew_adjustment/cdf_did_kim_wooldridge.csv",
+      "sha256": "e31eda9b52fa201183eaceaa8998466a294a6c239ad6ce7fe75eaaa13f2f26da",
+      "bytes": 20703
+    },
+    {
+      "path": "outputs/tables/crew_adjustment/cdf_did_uniform_ks.csv",
+      "sha256": "ee463bab56de0db82779fead16f12fa1d051fc317171d85c264af54684402fcf",
+      "bytes": 985
+    },
+    {
+      "path": "outputs/tables/table_crew_adjustment_track1_region_inference.tex",
+      "sha256": "34c2820f9352f84f48c21eb37744e1275e04a5627d2417449b36094801e3a32a",
+      "bytes": 3003
+    },
+    {
+      "path": "outputs/tables/table_crew_adjustment_transitions_cdf_did.tex",
+      "sha256": "55e32bbf1dbdd8c6dc94764620376ede7c16b3707c5a29da6299238d0f200c15",
+      "bytes": 4959
+    },
+    {
+      "path": "outputs/tables/table_crew_adjustment_stickiness_hazard.tex",
+      "sha256": "73e7794ee670298542adad9a041f68d7e76fe25c1f701295e9e50caf595b2f96",
+      "bytes": 4010
+    },
+    {
+      "path": "outputs/figures/fig_crew_adjustment_hazard_stickiness.pdf",
+      "sha256": "12907bd041237484d92c84f623e725a07c10156ddd1454cbaeedf210b293e9ba",
+      "bytes": 40757
+    },
+    {
+      "path": "outputs/figures/fig_crew_adjustment_hazard_stickiness.png",
+      "sha256": "e6d26356d95b46219b7faddf9f4996661b01665958953906b5962a99ddc4b398",
+      "bytes": 329624
+    },
+    {
+      "path": "outputs/figures/fig_crew_adjustment_kw_cdf_did.pdf",
+      "sha256": "8c64f4dbcf5b2d29bc261a0cfca512d5cbc0bd9e3335b64724bf27f9f59911f8",
+      "bytes": 45217
+    },
+    {
+      "path": "outputs/figures/fig_crew_adjustment_kw_cdf_did.png",
+      "sha256": "6ec85ec8b08515fe9707ce08a293aa2cde0d81fdcdfc2bf2c181467c117a85ab",
+      "bytes": 375393
+    },
+    {
+      "path": "outputs/reports/crew_adjustment.md",
+      "sha256": "11caadedff8adf68607ff848527fc6e7fd7f94672b8baa19e0dd03e8ea3ba83c",
+      "bytes": 11289
+    }
+  ]
+}

@@ -74,7 +74,7 @@
 }
 
 % === [LLM-WRITTEN: Title] ===
-\title{\llminline{TITLE}{Wage Floors, Short-Run Labor Demand, and Producer Incidence in the U.S.\ H-2A Program}}
+\title{\llminline{TITLE}{Wage Floors, Employer Lock-In, Regulatory Avoidance, and Producer Incidence in the U.S.\ H-2A Program (2008--2026)}}
 
 % === [AUTHOR METADATA (originally from commit 2a012bf)] ===
 \author[1]{David J.\ Bier}
@@ -119,20 +119,33 @@ at least the statutory Adverse Effect Wage Rate (AEWR), which binds on roughly
 power ceiling on panel designs. We exploit the October 2, 2025 Interim Final
 Rule, which abruptly replaced regional FLS schedules with statewide OEWS
 skill-tier schedules, generating statutory wage cuts averaging $-\$3.74$/hr
-nationally alongside sharp within-former-region variation across 46 states. Using complete FY2026 Q4 disclosures
-and exact delete-one-state jackknife inference, we establish three main
-findings. First, offered wages respond immediately and strongly: continuing
-filers pass through $\$0.623$ per statutory dollar (95\% CI $[0.422, 0.824]$),
-with $\$0.442$ ($[0.205, 0.679]$) within multi-state filers and flat
-FY2024--FY2025 placebos, alongside suggestive but specification-sensitive
-declines in interim QCEW crop weekly earnings. Second, one-season certified
+nationally alongside sharp within-former-region variation across 46 states. Using complete FY2008--FY2026 Q4 disclosures
+and exact delete-one-state jackknife inference, we establish four main
+findings. First, offered wages respond immediately and nearly one-for-one
+within statutory tiers across both upward and downward reforms: continuing
+filers pass through $\$0.885$ per statutory dollar under the March 30, 2023
+occupation-disaggregation rule (95\% CI $[0.771, 0.999]$; snapping back to
+FLS during the five-week 2025 vacatur) and $\$0.623$ ($[0.422, 0.824]$)
+overall under the October 2, 2025 cut, with tier-conditional pass-through
+reaching $\$0.850$--$\$0.904$ on Skill~I and $\$1.005$ on Skill~II alongside
+suggestive but specification-sensitive declines in interim QCEW crop weekly
+earnings. Second, employers respond aggressively to discrete administrative
+notches across three consecutive federal rules: H-2ALC applications bunch
+$+31.6$~pp ($[+19.4, +43.7]$) one worker below the 2022 surety-bond steps;
+45-2091 equipment-operator orders scrub trucking text from $30.2\%$ to $2.9\%$
+after the 2023 rule at a $7{:}1$ scrubbing-to-unbundling ratio ($66.2\%$ vs.\
+$9.2\%$); and field orders specifying 2~months of experience surge tenfold
+($2.69\%$ to $27.13\%$) right below the 2025 IFR's 3-month Skill-II cliff, with
+H-2ALC contractors shaving experience $+11.6$~pp more aggressively within
+state--SOC cells and thereby explaining roughly three-quarters of their higher
+hours-weighted downward pass-through. Third, one-season certified
 labor demand is tightly bounded as inelastic: size-weighted PPML certified
 hours yield a statutory elasticity of $-0.078$ (95\% CI $[-0.598, +0.443]$,
 ruling out unit-elastic demand), with direct-farm growers bounded even more
-tightly at $-0.066$ ($[-0.440, +0.308]$). Across five mechanism panels with
-Holm multiplicity control, this rigidity is not driven by administrative
-denials---requested hours and approval rates are flat---nor offset by contract
-duration or weekly-hours expansion. Third, applying the envelope theorem across
+tightly at $-0.066$ ($[-0.440, +0.308]$), grounded in 2008--2025 employer
+lock-in where position-weighted annual retention climbs from $67.2\%$ for
+entrants to $98.0\%$ for 10+ year incumbents and six-year cohort volume stays
+at $90.1\%$. Fourth, applying the envelope theorem across
 all 3,108 contiguous U.S.\ counties shows that short-run AEWR changes operate
 overwhelmingly as direct wage transfers: a $+\$1$/hr increase reduces
 certification-space farm quasi-rent by $\$209.7$M to $\$205.0$M per year over
@@ -199,13 +212,21 @@ states). The pass-through holds under fixed baseline occupation composition
 within multi-state filers operating across state lines ($\$0.442$, 95\% CI
 $[0.205, 0.679]$), and on a county-level first stage ($\$0.671$, SE $0.099$),
 while FY2023--FY2024 ($\$0.026$) and FY2024--FY2025 ($\$0.079$) placebos sit
-near zero. In interim QCEW private crop-production (NAICS 111) weekly earnings
-covering 2025Q4--2026Q1, higher-intensity counties in larger-cut states show a
-statistically significant relative earnings decline (implied $-1.97\%$, 95\% CI
-$[-3.60\%, -0.30\%]$ at intensity $0.30$ and a $-\$4$ cut), though this
-secondary earnings finding is sensitive to employment weighting, exposure
-definition, and omitting the baseline intensity control, and cannot separate
-wage rates from hours or workforce composition.
+near zero. Across the complete three-quarter BLS QCEW private crop-production
+(NAICS 111) window covering 2025Q4--2026Q2 (December 2, 2026 release),
+higher-intensity counties in larger-cut states show only a borderline,
+attenuating relative weekly earnings decline (implied $-1.42\%$, 95\% CI
+$[-2.86\%, +0.04\%]$, $p=0.056$ at intensity $0.30$ and a $-\$4$ cut) that
+concentrates in 2025Q4 ($-3.53\%$), vanishes in peak-season 2026Q2 ($-0.30\%$,
+$p=0.851$), shrinks under employment weighting ($-0.70\%$, $p=0.502$) or
+omitting the baseline intensity control ($-0.25\%$), and sits near zero across
+10 primary-text-verified UI-excluded states ($-1.08\%$, $p=0.301$, 80\% MDE
+$3.07\%$). Companion multi-source checks in Census QWI (2007--2026Q1), IPUMS
+CPS-MORG hourly wages (2019--2026M10), and IPUMS USA ACS nativity splits
+(2011--2024) reinforce null effects for broad crop production and U.S.-born
+agricultural workers, while isolating a localized equal-weighted decline among
+Hispanic and less-than-high-school workers in agricultural support services
+(NAICS 115).
 
 Second, despite large immediate wage reductions, one-season H-2A labor
 utilization is sharply bounded as inelastic. Across all 2,921 positive-farm-employment
@@ -367,6 +388,48 @@ Three regulatory transitions punctuate this regime:
     audits all receipt and decision cutoffs around August 3 and August 26.
 \end{enumerate}
 
+\subsection{Employer Lock-In and Annual AEWR Compliance (2008--2025)}
+\label{sec:hysteresis}
+
+Before turning to causal reform shocks, Figure~\ref{fig:employer_hysteresis}
+and Table~\ref{tab:employer_hysteresis} document the 2008--2025 structural
+anatomy of H-2A participation that underlies both pre-reform panel power limits
+and short-run demand rigidity. Across reconciled non-association R7 filers over
+FY2015--FY2024, program participation exhibits sharp sunk-cost lock-in:
+next-year return rates rise monotonically from $76.0\%$ ($67.2\%$
+position-weighted; median $3$ positions) among Year-1 entrants to $92.8\%$
+($96.3\%$ position-weighted) at Years~6--9 and $94.3\%$ ($98.0\%$
+position-weighted; mean $51.4$ positions) at Years~10+. Across 8,580
+post-washout entrant cohorts first certified in FY2012--FY2019, $48.7\%$ remain
+active six years later, surviving filers nearly double in mean crew size
+($21.4$ to $39.6$ positions; median $4$ to $7$), and total cohort volume
+including exiting zeros remains at $90.1\%$ of entry-year certifications at
+horizon $+6$. In annual FLS AEWR updates of at least $\$0.10$/hr where state
+agricultural minimum wages do not bind (FY2015--FY2024), $97.2\%$ of filings
+received within 0--55 days of an upward reset ($N=34{,}252$, 402 state-updates)
+snap within $\pm\$0.01$ of the new statutory rate, compared with $83.8\%$ after
+downward resets ($N=1{,}382$, 24 state-updates; $7.9\%$ at the old floor and
+$14.2\%$ strictly above the new floor versus $1.7\%$ on rises).
+\end{llmdraft}
+% === [LLM-WRITTEN END: Section 2.1b — Employer Lock-In] ===
+
+% === [CODE-GENERATED ARTIFACT: fig_employer_hysteresis.pdf (caption LLM-written)] ===
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.95\textwidth]{../outputs/figures/fig_employer_hysteresis.pdf}
+  \llmcaption{Employer lock-in and six-year entrant cohort survival in the H-2A
+    program (2012--2024). Panel~A plots position-weighted next-year retention by
+    program tenure for direct growers versus H-2ALC labor contractors
+    (FY2021--FY2024). Panel~B tracks 8,580 post-washout entrant cohorts
+    (FY2012--FY2019) over six years including exiting zeros.}
+  \label{fig:employer_hysteresis}
+\end{figure}
+
+% === [CODE-GENERATED ARTIFACT: table_employer_hysteresis.tex] ===
+\input{../outputs/tables/table_employer_hysteresis.tex}
+
+% === [LLM-WRITTEN START: Section 2.3 — Conceptual Framework] ===
+\begin{llmdraft}{Section 2.3: Conceptual Framework and the Envelope Theorem}
 \subsection{Conceptual Framework and the Envelope Theorem}
 
 Consider a price-taking farm operation choosing H-2A certified hours $H^c$ and
@@ -456,10 +519,14 @@ Register notices, and the October 2, 2025 / August 3, 2026 OEWS skill-tier
 lookup tables, joined to a unified 51-jurisdiction FRED state and applicable
 agricultural minimum-wage panel (\texttt{state\_real\_minwages.parquet}) covering all
 46 multi-state-region states through 2026 without missing federal-floor states.
-For secondary earnings, crop-capital, and welfare scale checks, we incorporate
-cached BLS QCEW quarterly single-file archives through 2026Q1 (private NAICS
-111 crop production, NAICS 112 animal production, and all-private wages),
-USDA CroplandCROS Cropland Data Layer (CDL) county crop-type shares over
+For secondary agricultural-wage, crop-capital, and welfare scale checks, we
+incorporate cached BLS QCEW quarterly single-file archives through 2026Q2
+(private NAICS 111 crop production, NAICS 112 animal production, NAICS 115
+agricultural support services, and all-private wages), expanded Census QWI
+demographic/industry earnings (2007--2026Q1), IPUMS CPS-MORG individual hourly
+wages (2019--2026M10), IPUMS USA ACS 1-year microdata with nativity and
+group-quarters flags (2008--2024), a primary-text statutory audit of state UI
+H-2A coverage, USDA CroplandCROS Cropland Data Layer (CDL) county crop-type shares over
 2022--2024 (covering 100\% of our 2,921 Track 1 counties), BEA farm employment
 and CAINC45 farm hired-labor expenses and crop cash receipts (2011--2022,
 deflated by the WPU01 farm-products PPI, $2012 = 100$), and ACS commuting-zone
@@ -511,7 +578,7 @@ FY2024--FY2025 as a pre-policy placebo for every headline and mechanism outcome.
 
 \paragraph{Inference, multiplicity, and post-inspection disclosure.}
 Because policy assignment varies at the state level across 46 states (47 in
-QCEW interim earnings), primary inference in every specification uses the exact
+QCEW covered-earnings regressions), primary inference in every specification uses the exact
 delete-one-state cluster jackknife (CV3J) with $t(G-1)$ critical values
 \citep{mackinnon_nielsen_webb_2023}, alongside conventional state-clustered CRV1
 standard errors. Paired subgroup contrasts (such as entrant minus incumbent,
@@ -594,49 +661,242 @@ schedule-envelope audit sit in states where a competing minimum wage exceeds
 the lowest statutory reference). Second, offered wages measure certified
 contract offers rather than realized payroll earnings.
 
-\subsection{Exploratory Interim Covered Crop Earnings (2025Q4--2026Q1)}
+\subsection{Skill-Tier Experience Reclassification and Pass-Through Decomposition}
+\label{sec:skill_notch}
 
-To examine whether the statutory cut moved broader covered agricultural
-payroll, Table~\ref{tab:policy_2025_earnings} reports interim county QCEW
-regressions of mean year-over-year log changes in private crop-production
-(NAICS 111) average weekly earnings over 2025Q4--2026Q1 on frozen 2022--2024
-H-2A intensity $S_c$ interacted with the October 2, 2025 state statutory cut,
-controlling for $S_c$ and state fixed effects (1,457 eligible counties across
-47 states; 2026Q2 remains pending verified publication).
+Why do continuing filers pass through $\$0.623$ rather than $\$1.00$ per
+statutory Skill-I dollar in Table~\ref{tab:policy_2025_wages}? Reading the
+harmonized job-order experience requirement field
+(\texttt{work\_experience\_months}) directly from our upstream FY2022--FY2026 Q4
+H-2A disclosure records (\texttt{h2a\_disclosure\_records.parquet}) reveals that
+the October 2, 2025 IFR imposed a sharp statutory wage cliff at exactly 3~months
+of stated agricultural work experience: in non-MW-binding FY2026 pre-August-3
+field filings, $83.6\%$ of 2-month orders land at Skill~I (mean $\$13.28$/hr;
+$81.4\%$ and $\$13.51$/hr pooling 1--2~months) versus $84.0\%$ of 3-month orders
+landing at Skill~II (mean $\$17.32$/hr, a $+\$4.04$/hr cliff from 2 to 3~months
+and $+\$3.82$/hr relative to 1--2~months pooled).
+Table~\ref{tab:policy_2025_skill_notch} and
+Figure~\ref{fig:policy_2025_skill_notch} trace the resulting pass-through
+decomposition (Amendment~3; post-inspection audit with Holm step-down
+adjustment across six declared primary hypotheses).
+\end{llmdraft}
+% === [LLM-WRITTEN END: Section 4.1b — Skill-Tier Decomposition Intro] ===
+
+% === [CODE-GENERATED ARTIFACT: fig_policy_2025_skill_notch.pdf (caption LLM-written)] ===
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.95\textwidth]{../outputs/figures/fig_policy_2025_skill_notch.pdf}
+  \llmcaption{FY2026 experience-requirement bunching and offered-wage
+    pass-through decomposition. Panel~A plots quarterly shares of field H-2A
+    orders requiring 2 versus 3~months of experience (2023Q4--2026Q3). Panel~B
+    decomposes baseline R7 pass-through ($0.623$) by institutional scope,
+    organizational form, and actual FY2026 skill tier with 95\% CV3J jackknife
+    intervals.}
+  \label{fig:policy_2025_skill_notch}
+\end{figure}
+
+% === [CODE-GENERATED ARTIFACT: table_policy_2025_skill_notch.tex] ===
+\input{../outputs/tables/table_policy_2025_skill_notch.tex}
+
+% === [LLM-WRITTEN START: Section 4.1b — Skill-Tier Decomposition Discussion & Earnings Intro] ===
+\begin{llmdraft}{Section 4.1b--4.2: Skill-Tier Decomposition Discussion and Interim Earnings Intro}
+Conditioning on institutional scope (receipt $\ge$ October~2, single-state,
+common field SOCs, non-MW-binding states) raises pass-through from $\$0.623$ to
+$\$0.719$ ($[0.535, 0.902]$). Conditioning further on actual FY2026 skill-tier
+classification resolves nearly the entire remaining gap: continuing cells
+filing at $\le 2$~months of experience pass through $\$0.850$ (CV3J SE
+$\$0.050$, Holm $p<0.001$; $\$0.904$, SE $\$0.042$, among cells starting at the
+FY2025 AEWR), while cells retaining $\ge 3$~months pass through $\$1.005$ (SE
+$\$0.181$, Holm $p<0.001$) of their actual Skill-II statutory floor (versus
+$\$0.515$ on the misspecified Skill-I cut). Moreover, comparing H-2ALC labor
+contractors against direct growers within the exact same state and SOC yields
+an hours-weighted pass-through gap of $+\$0.344$ (SE $\$0.164$, Holm
+$p=0.087$; $+\$0.307$ with firm-size and pre-IFR experience controls; placebo
+$-\$0.059$; equal-weighted $+\$0.027$, SE $\$0.143$), which shrinks by roughly
+three-quarters to $+\$0.081$ (SE $\$0.062$) once conditioning on actual FY2026
+Skill-I filing ($\text{exp}_1 \le 2$~mo). H-2ALCs achieve larger effective wage
+cuts primarily by shaving stated experience from 3~months to 2~months more
+aggressively ($+11.6$~pp within state--SOC cells, CV3J SE $2.4$~pp, Holm
+$p<0.001$; position-weighted $+5.8$~pp; placebo $+2.3$~pp) and rarely freezing
+offers at the old FY2025 FLS rate ($0.7\%$ of clean hours versus $5.3\%$ for
+direct growers). By contrast, firm size ($\ln h_0$: $-0.002$), 2008--2024
+program tenure ($-0.017$), cross-state multi-state firm pay spillovers
+($-0.068$), and the cross-state Skill-II$-$I notch slope ($-0.045$, Holm
+$p=0.397$) are all cleanly null.
+
+\subsection{Covered Agricultural Earnings and Multi-Source Wage Spillovers (2025Q4--2026Q2)}
+
+To examine whether the statutory cut moved broader agricultural wages beyond
+H-2A contract offers, our standalone agricultural-wages branch
+(\texttt{code/designs/ag\_wages}, superseding the earlier 2025Q4--2026Q1 interim
+check) evaluates the complete December 2, 2026 BLS QCEW three-quarter window
+(2025Q4--2026Q2) alongside a primary-text statutory audit of state UI H-2A
+coverage and three companion datasets (Census QWI demographics, IPUMS CPS-MORG
+hourly wages, and IPUMS USA ACS nativity splits).
+Table~\ref{tab:ag_wages_qcew_2026q2} reports county QCEW regressions of mean
+year-over-year log changes in private crop-production (NAICS 111) average
+weekly earnings over 2025Q4--2026Q2 on frozen 2022--2024 H-2A intensity $S_c$
+interacted with the October 2, 2025 state statutory cut, controlling for $S_c$
+and state fixed effects (1,419 complete-pair counties across 47 states).
 \end{llmdraft}
 % === [LLM-WRITTEN END: Section 4.1–4.2 — Wage Discussion & Earnings Intro] ===
 
-% === [CODE-GENERATED ARTIFACT: table_policy_2025_earnings.tex] ===
-\input{../outputs/tables/table_policy_2025_earnings.tex}
+% === [CODE-GENERATED ARTIFACT: table_ag_wages_qcew_2026q2.tex] ===
+\input{../outputs/tables/table_ag_wages_qcew_2026q2.tex}
 
-% === [LLM-WRITTEN START: Section 4.2 — Interim Earnings Discussion] ===
-\begin{llmdraft}{Section 4.2: Exploratory Interim Covered Crop Earnings Discussion}
-In the primary equal-weighted specification (Panel A, row 1), the interaction
-slope is $+0.0165$ (CV3J SE $0.0070$, 95\% CI $[0.0025, 0.0306]$): because
-$\text{cut}_s < 0$, a positive slope indicates relative earnings declined more
-in H-2A-intensive counties facing larger statutory cuts, implying a $-1.97\%$
-relative earnings difference ($[-3.60\%, -0.30\%]$) at intensity $S=0.30$ and a
-$-\$4$/hr cut. Quarter-by-quarter estimates concentrate in 2025Q4 ($+0.0311$,
-95\% CI $[0.0007, 0.0615]$ on the common sample) rather than 2026Q1
-($+0.0020$, 95\% CI $[-0.0231, 0.0271]$), while the prior-window lead
-($-0.0150$, 95\% CI $[-0.0375, 0.0075]$) and nine matched 2016--2024 Q4--Q1
-placebos (mean $+0.0001$, range $[-0.0090, +0.0129]$) remain centered at zero.
+% === [LLM-WRITTEN START: Section 4.2 — Covered Agricultural Earnings Discussion] ===
+\begin{llmdraft}{Section 4.2: Covered Agricultural Earnings and Multi-Source Wage Spillovers Discussion}
+Updating from the two-quarter interim benchmark (2025Q4--2026Q1: $+0.0163$,
+CV3J SE $0.0068$, $p=0.020$, implied $-1.94\%$) to the complete three-quarter
+window (2025Q4--2026Q2, Panel A) attenuates the equal-weighted interaction
+slope to $+0.0119$ (CV3J SE $0.0061$, 95\% CI $[-0.0003, +0.0242]$,
+$p=0.056$). Because $\text{cut}_s < 0$, this implies a borderline $-1.42\%$
+relative earnings difference ($[-2.86\%, +0.04\%]$, 80\% MDE $2.07\%$) at
+intensity $S=0.30$ and a $-\$4$/hr cut. Common-sample quarterly estimates
+(1,419 counties) show that the gradient is confined entirely to 2025Q4
+($+0.0299$, SE $0.0150$, $p=0.052$, $-3.53\%$) and disappears in 2026Q1
+($+0.0034$, SE $0.0144$, $p=0.813$, $-0.41\%$) and newly released peak-season
+2026Q2 ($+0.0025$, SE $0.0131$, $p=0.851$, $-0.30\%$). The prior-window
+three-quarter lead (2024Q4--2025Q2: $-0.0150$, SE $0.0112$, $p=0.185$) and
+nine matched historical 2016--2024 three-quarter placebos (0/9 at $p<0.05$,
+range $[-0.0109, +0.0099]$) remain centered near zero.
 
-We explicitly treat these interim earnings estimates as exploratory and
-specification-sensitive rather than confirmatory proof of domestic wage
-spillovers. As Panel B documents, weighting by prior-year crop employment
-reduces the point estimate to $+0.0050$ ($[-0.0142, 0.0243]$), replacing the
-U.S.\ Skill-I dose with H-2A Skill-I cash ($+0.0146$, $[-0.0013, 0.0305]$) or
-aggregating exposure to commuting zones ($+0.0169$, $[-0.0047, 0.0385]$) leaves
-the 95\% CI crossing zero, and omitting the $S_c$ control brings the slope to
-$+0.0012$. Comparison industries---animal production ($-0.0025$) and all
-private sectors ($+0.0032$)---show near-zero slopes. Moreover, QCEW weekly
-earnings combine hourly wage rates, weekly hours, and workforce composition,
-and incomplete state UI coverage classification (42 of 47 states are
-ambiguous; H-2A covered states have only $G=2$ states) prevents separating
-mechanical H-2A payroll changes from domestic-worker spillovers.
+Specification checks and statutory UI splits confirm that QCEW crop earnings
+provide no robust evidence of broad domestic wage spillovers. Weighting by
+prior-year crop employment shrinks the full three-quarter slope to $+0.0058$
+(SE $0.0086$, $p=0.502$, $-0.70\%$), H-2A cash dose ($+0.0147$, $p=0.056$) and
+commuting-zone exposure ($+0.0141$, $p=0.077$) remain borderline, and omitting
+the $S_c$ control cuts the slope to $+0.0021$ (SE $0.0013$, $p=0.121$).
+Crucially, Panel B leverages a primary-text audit of state unemployment
+insurance statutes (explicitly verifying expired 1980/1993 sunset clauses across
+18 classified states): in the 10 verified UI-excluded states where H-2A
+payroll is statutorily absent from QCEW (FL, LA, ME, MI, MN, NC, NV, NY, TX,
+VA; 444 counties), the domestic-only slope is $+0.0090$ (SE $0.0082$,
+$p=0.301$, $-1.08\%$, 80\% MDE $3.07\%$; employment-weighted $+0.0039$,
+$p=0.779$, $-0.47\%$; excluding Texas $+0.0073$, $p=0.456$). The 8 verified
+UI-covered states (AZ, CA, DE, GA, MD, OR, SC, WA; 212 counties) exhibit a
+larger point estimate ($+0.0254$, $-3.00\%$) with wide uncertainty (SE
+$0.0729$, $p=0.738$), and the 29 unverified/ambiguous states sit at $+0.0117$
+(SE $0.0136$, $p=0.396$). Comparison industries---animal production ($-0.0163$,
+$p=0.296$), agricultural support services ($+0.0190$, $p=0.177$), and all
+private sectors ($+0.0024$, $p=0.364$)---remain statistically null on the full
+window.
+
+Three companion datasets in \texttt{code/designs/ag\_wages} reinforce this
+picture. First, Census QWI (2007--2026Q1) finds null October 2025 effects in
+NAICS 111 crop production ($+0.0038$ for 2025Q4 stable earnings; $+0.0018$ for
+2025Q4--2026Q1 beginning-of-quarter earnings) and across 2011--2024 annual
+panels, but isolates a localized equal-weighted decline in NAICS 115
+agricultural support services (farm labor contractors) among Hispanic workers
+($+0.0796$, SE $0.0163$, implied $-9.11\%$; employment-weighted $-5.34\%$,
+$p=0.29$) and less-than-high-school workers ($+0.0746$, SE $0.0241$, implied
+$-8.57\%$; employment-weighted $-3.46\%$, $p=0.58$). Second, direct individual
+hourly wage regressions in IPUMS CPS-MORG (2019--2026M10) are statistically
+null around the October 2, 2025 cut, with wide agricultural minimum detectable
+elasticities ($1.34$--$2.17$ under 46-state region-by-quarter fixed effects;
+$0.81$--$1.03$ under 48-state fixed effects). Third, IPUMS USA ACS 1-year
+nativity splits (2011--2024) show null AEWR wage elasticities for U.S.-born
+household workers ($-0.130$, SE $0.173$) and U.S.\ citizens ($-0.056$, SE
+$0.149$), contrasting with positive but imprecise gradients among settled
+non-citizen household ($+0.472$, SE $0.295$) and recent non-citizen or
+group-quarters workers ($+0.574$, SE $0.667$).
 \end{llmdraft}
-% === [LLM-WRITTEN END: Section 4.2 — Interim Earnings Discussion] ===
+% === [LLM-WRITTEN END: Section 4.2 — Covered Agricultural Earnings Discussion] ===
+
+\FloatBarrier
+% === [LLM-WRITTEN START: Section 4B — Two-Sided Pass-Through and Three Federal Notches] ===
+\begin{llmdraft}{Section 5: Two-Sided Pass-Through and Administrative Notch Avoidance (2022--2026)}
+\section{Two-Sided Pass-Through and Regulatory Notch Avoidance (2022--2026)}
+\label{sec:notches}
+
+To place the October 2, 2025 wage cut in broader historical perspective, our
+standalone multi-regime compliance branch (\texttt{code/designs/employer\_compliance})
+combines upward wage pass-through under the March 30, 2023 occupation-disaggregation
+rule \citep{dol_2023_fr} with three discrete administrative notch experiments
+spanning 2022 through FY2026 Q4: the November 14, 2022 H-2ALC surety-bond tier
+expansion \citep{dol_2022_fr}, the March 30, 2023 non-field OEWS trucking notch,
+and the October 2, 2025 3-month Skill-II experience notch
+(Figure~\ref{fig:three_notches} and Table~\ref{tab:rule2023_and_notches}).
+\end{llmdraft}
+% === [LLM-WRITTEN END: Section 4B — Intro] ===
+
+% === [CODE-GENERATED ARTIFACT: fig_three_notches.pdf (caption LLM-written)] ===
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.98\textwidth]{../outputs/figures/fig_three_notches.pdf}
+  \llmcaption{Employer avoidance across three consecutive federal H-2A
+    regulatory notches (2022--2026). Panel~A shows H-2ALC application bunching
+    at $-1$ worker below new surety-bond tiers (150/200/250/300). Panel~B plots
+    the collapse and FY2026 persistence of trucking-language removal in 45-2091
+    equipment-operator orders. Panel~C plots the tenfold 2025Q4 surge in
+    2-month field experience requirements right below the 3-month Skill-II
+    cliff.}
+  \label{fig:three_notches}
+\end{figure}
+
+% === [CODE-GENERATED ARTIFACT: table_rule2023_and_notches.tex] ===
+\input{../outputs/tables/table_rule2023_and_notches.tex}
+
+% === [LLM-WRITTEN START: Section 4B — Discussion] ===
+\begin{llmdraft}{Section 5: Discussion of Upward Pass-Through and Three Regulatory Notches}
+Panel~A of Table~\ref{tab:rule2023_and_notches} confirms that statutory floors
+transmit nearly one-for-one in the upward direction as well. Crossing the March
+30, 2023 disaggregation rule (2022$\rightarrow$2023, State~FE, $N=8{,}285$
+continuing R7 cells across 47 states), each statutory dollar of non-field OEWS
+wedge above FLS raised hourly offers by $\$0.885$ (CV3J SE $\$0.057$, 95\% CI
+$[0.771, 0.999]$; equal-weighted $\$0.868$, SE $\$0.026$; within-employer
+Filer+State~FE $\$0.816$, SE $\$0.043$; two-year 2022$\rightarrow$2024
+State+SOC~FE $\$0.902$, SE $\$0.142$; pre-rule 2021$\rightarrow$2022 placebo
+$-\$0.032$, SE $\$0.019$). Single-year 2022$\rightarrow$2023 State+SOC~FE is
+pulled to $\$0.454$ (SE $\$0.429$) by one South Dakota construction cell (FIPS
+46); dropping South Dakota restores $\$0.848$ (SE $\$0.192$). Across legal
+regimes on all non-field hourly offers, mean offers jumped from $\$15.31$
+($74.2\%$ at FLS) to $\$22.16$ ($71.6\%$ at OEWS), snapped immediately back to
+$\$18.41$ ($70.1\%$ at FLS) during the five-week August~29--October~1, 2025
+vacatur, and re-anchored to IFR Skill~I ($51.9\%$) and Skill~II ($32.0\%$)
+thereafter (reversal pass-through $\$0.447$ on Skill~I). A paired 46-state CV3J
+test of 2023 upward minus 2025 baseline downward pass-through yields $+\$0.206$
+(SE $\$0.149$, $p=0.174$), reinforcing that within statutory tiers offered
+wages track floors nearly symmetrically in both directions.
+
+Panel~B and Figure~\ref{fig:three_notches} document striking job-order
+rewriting across all three statutory notches:
+\begin{enumerate}
+  \item \emph{2022 H-2ALC surety-bond steps:} Following the November 14, 2022
+    rule adding bond increments every 50 workers above 100, H-2ALC applications
+    exact-one-worker below a new step (149, 199, 249, or 299) jumped $+31.6$~pp
+    relative to non-contractor individual employers (filer-clustered 95\% CI
+    $[+19.4, +43.7]$~pp, $N=487$; quiet early-window split-year placebo
+    $-2.7$~pp, $[-16.9, +11.4]$~pp, though broader five-size bands and non-step
+    sizes also moved).
+  \item \emph{2023 trucking-wording scrubbing vs.\ task unbundling:} When the
+    March 2023 rule placed heavy truck driving (53-3032) on OEWS rates averaging
+    $+\$9.46$/hr above FLS, explicit trucking wording in recurring 45-2091
+    equipment-operator cells fell from $30.2\%$ to $2.9\%$ in one season
+    ($-27.2$~pp across $2{,}219$ cells; placebo $0.000$), while the generic
+    driver-requirement checkbox barely moved ($87.1\%$ to $86.3\%$). Tracking
+    all $959$ pre-rule 45-2091 filer--states with trucking text shows that
+    $66.2\%$ scrubbed the text and filed zero 53-3032 orders whereas only
+    $9.2\%$ switched ($5.3\%$) or unbundled ($3.9\%$) into 53-3032---a $7{:}1$
+    paper-scrubbing to compliance ratio. Trucking wording did not rebound in
+    FY2026 ($3.1\%$ recurring; $4.6\%$--$6.7\%$ quarterly) because the 2025 IFR
+    retained separate 53-3032 OEWS rates ($+\$6.80$/hr median Skill-I penalty).
+  \item \emph{2025 IFR 3-month experience bunching:} Across FY2022--FY2025,
+    field orders requiring 2~months of experience were flat at $2.69\%$--$2.87\%$
+    while 3-month orders stood at $56.3\%$--$59.6\%$. Immediately in 2025Q4,
+    2-month orders surged tenfold to $27.13\%$ for FY2026 ($33.1\%$ in 2026Q2)
+    while 3-month orders dropped to $33.5\%$, with $35.8\%$ of continuing
+    3-month direct growers and $45.1\%$ of H-2ALCs moving to literally 2~months
+    (versus $0.17\%$ and $0.47\%$ in the FY2024--FY2025 placebo).
+\end{enumerate}
+Crucially, cross-state continuous penalty gradients are null in both the 2023
+trucking notch ($-0.019$, SE $0.024$) and the 2025 experience notch ($-0.045$,
+SE $0.052$): because both wage cliffs were large in every state (minimum
+$+\$6.31$/hr in 2023; IQR $\$3.29$--$\$4.63$/hr in 2025), regulatory rewriting
+behaved as a sharp nationwide corner response differentiated by legal timing
+and organizational form rather than smooth cross-state penalty slopes.
+\end{llmdraft}
+% === [LLM-WRITTEN END: Section 4B — Discussion] ===
 
 \FloatBarrier
 % === [LLM-WRITTEN START: Section 5.1 — Quantity Bounds (Intro)] ===
@@ -936,8 +1196,8 @@ Second, three alternative pre-2025 county designs hit closely related walls:
     2011--2023):} Calibrating county donor weights to published FLS moments
     yields a strong statistical first stage ($F = 44.71$ across 80 subregions)
     and negative 2SLS point estimates for normalized certified hours
-    ($-65.52$, SE $31.61$; Appendix Table~\ref{tab:iv_h2a_adjustment_margins})
-    and workers ($-0.089$, SE $0.049$), but relies on current-year FLS targets
+    ($-65.59$, SE $31.62$; Appendix Table~\ref{tab:iv_h2a_adjustment_margins})
+    and workers ($-0.090$, SE $0.049$), but relies on current-year FLS targets
     that can induce mechanical relevance and shares regional economic shocks
     across same-region donors without establishing exclusion.
   \item \emph{Correlated random-effects continuous-dose panels
@@ -964,9 +1224,10 @@ statewide OEWS skill-tier AEWRs provides the sharpest quasi-experimental window
 to date into how U.S.\ agricultural employers respond to statutory guest-worker
 wage floors. Across 46 states, continuing H-2A filers passed through $\$0.623$
 per statutory dollar into nominal hourly offers within the first fiscal year
-($\$0.442$ within multi-state filers), accompanied by suggestive---though
-specification-sensitive---relative declines in interim QCEW crop weekly
-earnings. Yet complete FY2026 Q4 disclosures bound the one-season certified
+($\$0.442$ within multi-state filers), accompanied by modest,
+specification-sensitive relative declines in 2025Q4--2026Q2 QCEW crop weekly
+earnings that attenuate to zero in peak-season 2026Q2 and across
+primary-text-verified UI-excluded states. Yet complete FY2026 Q4 disclosures bound the one-season certified
 hours response tightly against elastic expansion: the statutory PPML elasticity
 is $-0.078$ (95\% CI $[-0.598, +0.443]$), ruling out unit-elastic demand, with
 fixed-site direct growers bounded even more tightly at $-0.066$ ($[-0.440,

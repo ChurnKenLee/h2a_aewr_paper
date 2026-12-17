@@ -1,10 +1,10 @@
 {
   "design": "policy_2025_v1",
-  "generated_at": "2026-11-27 05:34:43.760559",
+  "generated_at": "2026-12-10 06:07:34.048548",
   "specification_changed": true,
   "outcomes_previously_inspected": true,
   "inputs": {
-    "recorded_at": "2026-11-27T05:24:08.439528+00:00",
+    "recorded_at": "2026-12-10T05:57:19.316874+00:00",
     "design": "policy_2025_v1",
     "inputs": [
       {
@@ -17,7 +17,7 @@
       },
       {
         "path": "data/intermediate/h2a_disclosure_records.parquet",
-        "sha256": "1ea7a2969e13ff62c787178f5d3bf61b6558f1919a04dc29e0d18b334b16e7dc"
+        "sha256": "30a3e9ced1e4cbe260f7ebdb28290e02ecae7a82ae2fab70f7fa9cae1a2a71ec"
       },
       {
         "path": "data/intermediate/h2a_employer_record_membership.parquet",
@@ -36,72 +36,12 @@
         "sha256": "14fe913b890c591218b8efab352cfc0db9e7b6d5c2fd1bc956699749cf244cde"
       },
       {
-        "path": "data/intermediate/qwi_county_ag_quarterly_earnings.parquet",
-        "sha256": "38d2986f2aef4f7a734e9d5404f9afe14fd312d8ab6920a3c9159e99ce6e2420"
-      },
-      {
-        "path": "data/raw/qcew/2014_qtrly_singlefile.zip",
-        "sha256": "59cffadb9ea33ae2fd6a775514f458d4982108050acdefe4444b3116191bc6c3"
-      },
-      {
-        "path": "data/raw/qcew/2015_qtrly_singlefile.zip",
-        "sha256": "ee1f4b7ca537d735024a446f66847681650629489131aeeb383ff1cb2d26a0d3"
-      },
-      {
-        "path": "data/raw/qcew/2016_qtrly_singlefile.zip",
-        "sha256": "ea9c8671603ea0ec4c2a7d106bfbf7fcf30dcc626df143c7b5d7fdec397f9c36"
-      },
-      {
-        "path": "data/raw/qcew/2017_qtrly_singlefile.zip",
-        "sha256": "8160295f7c94ef3c0d045e896a8cebd7d3bb1b162378e7d55ee7f3533d3b046d"
-      },
-      {
-        "path": "data/raw/qcew/2018_qtrly_singlefile.zip",
-        "sha256": "1f55d28705a40fc91d8425b9df0a8f9312422c44401e8388f609261248fb85b3"
-      },
-      {
-        "path": "data/raw/qcew/2019_qtrly_singlefile.zip",
-        "sha256": "6e34c6e1ba43251ecc38fc1761db5707dc33d088230b1750fbeeeaedeca8346f"
-      },
-      {
-        "path": "data/raw/qcew/2020_qtrly_singlefile.zip",
-        "sha256": "09f5cdd51d489c44d92ed8d8da12192d79458e8585c7a7ee92886e2af1661c43"
-      },
-      {
-        "path": "data/raw/qcew/2021_qtrly_singlefile.zip",
-        "sha256": "5521b535753d50bac0244f218ac84e4d442354b70fa5eec8c359e5f66fbce732"
-      },
-      {
-        "path": "data/raw/qcew/2022_qtrly_singlefile.zip",
-        "sha256": "cde0d0b23567d1ad35ca30ff956b0f8ef31a88a6b8c145ccc93acb2e3a0ac25d"
-      },
-      {
-        "path": "data/raw/qcew/2023_qtrly_singlefile.zip",
-        "sha256": "0a5f3aa6252ebd1369eef8ba4a3a34e9adc096b2e1a0b22177a3a6d907378960"
-      },
-      {
-        "path": "data/raw/qcew/2024_qtrly_singlefile.zip",
-        "sha256": "b0a67b5cab3eb662d8772f7802faec606f307674fb611846a64d38ce182923d4"
-      },
-      {
-        "path": "data/raw/qcew_episode_2025_2026/2025_qtrly_singlefile.zip",
-        "sha256": "207db563cdd331055b55140786d8209da1e6ef5fbcfa61f039718db5e4f4afb2"
-      },
-      {
-        "path": "data/raw/qcew_episode_2025_2026/2026_qtrly_singlefile.zip",
-        "sha256": "27a5d0eeaca62c1823cb0cde06310fd8dd24524cf91d5ce5894e21cb7948fd96"
-      },
-      {
-        "path": "data/raw/qcew_episode_2025_2026/MANIFEST.csv",
-        "sha256": "dba21f3aaa766b4ca61d1f16ddfb9a0252c4f58f8b0f3419f035d5b254aa8787"
-      },
-      {
         "path": "data/intermediate/croplandcros_county_crop_type_acres.parquet",
         "sha256": "74c7e6dc3f0b1ff628e8493aef9046ddd3f80743e547ba5edefc69287bbb9307"
       },
       {
         "path": "data/intermediate/h2a_with_fips.parquet",
-        "sha256": "1ab3ad4dfa2d57f73237e7f446ff7090e479053731e584d2b19dc449490c665b"
+        "sha256": "5067724976ed6395db0904f8cd30a1fa629b1d95b1d5b6c1e44b022247324e28"
       }
     ],
     "reused": [
@@ -114,36 +54,29 @@
         "destination": "filer/filer_ids.parquet",
         "source": "/home/ken/Dropbox/projects/H-2A_Paper/data/intermediate/policy_2025/filer/filer_ids.parquet",
         "sha256": "bcfcecd95fdad24a98cadb609f19080c1f9357c80aaede40527d22e7bd7bce1e"
-      },
-      {
-        "destination": "earnings_pre.parquet",
-        "source": "/home/ken/Dropbox/projects/H-2A_Paper/data/processed/policy_2025/earnings_pre.parquet",
-        "sha256": "94f1e5204e123301586ac6436bce06155b0991549d2f93cd1c426f8d61617ca4"
       }
     ],
     "outcomes_previously_inspected": true,
-    "vintage": "FY2026 Q4 baseline (2026-11-21 update; 2026-11-25 unified minimum-wage vintage update): full-fiscal-year wage window, exposure unchanged from 2026-11-21, unified A01 FRED state minimum wages",
+    "vintage": "FY2026 Q4 baseline (2026-11-21 update; 2026-11-25 unified minimum-wage update; 2026-11-29 upstream requirement integration; 2026-12-09 covered-earnings supersession by code/designs/ag_wages)",
     "project_root": "/home/ken/Dropbox/projects/H-2A_Paper"
   },
   "source_hashes": {
-    "code/designs/policy_2025/00_prepare.py": "b187ab0bccf920c799d43c85c72a555192e2372d517557a5b146b266036f3424",
+    "code/designs/policy_2025/00_prepare.py": "464fc71f2f755139cb3ad10b141fa7dbacdf51b47f67591eba0d5900d9567f7c",
     "code/designs/policy_2025/01_build_wages.R": "ed9cf4e666e60c2287dc887307cf7262e06f4a0036af414e1db592b97f43014f",
     "code/designs/policy_2025/02_estimate_wages.R": "d7f62cac45c9334674fa6aa51aecc799ce9a2316ba54cd88c797f39f4ce65fe3",
-    "code/designs/policy_2025/05_extract_earnings.py": "fd9b56362ea73cc4b333deb2b893c8d3db7e0b85306a0c98b016fc02c8fa0995",
-    "code/designs/policy_2025/06_estimate_earnings.R": "f2cb8ece11bcb761ef970113fce22e738db121c737af17e0e2185a8e200e2540",
-    "code/designs/policy_2025/07_validate.R": "dfac8968359a774657693232e9786634b5313a9a517980a591ed74aedecbdefe",
-    "code/designs/policy_2025/08_report.R": "1b28a37372dccfa065f4b70c5bdd2764850938f6c60ecbf78b75faaf3085f44d",
-    "code/designs/policy_2025/09_extract_interim.py": "e168fa78ec68886140e0231b41d5d8585248bcd59b6bcc3628f367d3656e4c0e",
-    "code/designs/policy_2025/10_estimate_interim.R": "86651b5533d521ef610d743ef50b3c0e35b7f063775899f148e125111bca9d95",
+    "code/designs/policy_2025/07_validate.R": "5b9344978cad60d03e525fa25ba00a3d472d2582232c6c924daa0e160f9f1373",
+    "code/designs/policy_2025/08_report.R": "2b063e816378e08be2543597e1e60e72ea4d329dbd219e0125aa450b7f9afc5c",
     "code/designs/policy_2025/11_estimate_quantity.R": "52b3c325047b2482e30fb19072957be17f4cd8c060ecfa6eed143384eb7b69cb",
     "code/designs/policy_2025/11b_estimate_mechanisms.R": "669dc38e986ea3834cce0cb6e3938c43aece5518eb1fcd40d766c8339b0bc6d9",
-    "code/designs/policy_2025/12_publish.R": "d4789132bf492ca366b7d2876c4e85566501bb43dd5f89034ace25165e50d2ae",
-    "code/designs/policy_2025/AGENTS.md": "08310bbec321af908712185c83269bb64c321abd8fa4bfe22fed73f87bb47352",
-    "code/designs/policy_2025/design.json": "b1b107181a383f97cadacbe85377d148aee57ce13ffe30b60f8a9005c1a8ea1c",
-    "code/designs/policy_2025/helpers.R": "5618f70cde9151eb9c57f099ee1a34e53860ee09eb4622dc23ccab42270f9c04",
+    "code/designs/policy_2025/11c_estimate_skill_notch.R": "a6173add4c3b2e233e2d7eb6e1ad67d6e6613293dcc8283eb86bb22f952be57f",
+    "code/designs/policy_2025/12_publish.R": "e167b6c36a465255e30306f8f847528c186e80e976e688599cc9977bfacbf7c1",
+    "code/designs/policy_2025/AGENTS.md": "efeab599de2bc2f5bb2248da483c84291aac51cc76842bda6b74e51d1c23d8d4",
+    "code/designs/policy_2025/design.json": "0031bd5d056209231127477ab357424fef8fe461c48cd03f1f5700800038b56c",
+    "code/designs/policy_2025/helpers.R": "a37af90201b49c7a5ab85d9dc15db2e7e9fee839a130cb2c1e6741715aac9abd",
     "code/designs/policy_2025/history/domestic_wage_registry.json": "4445932db97a3e35b3d07c2fa7583fa78de44b10a0d873f851b7ee9ca7a67621",
     "code/designs/policy_2025/history/domestic_wage_registry.sha256": "4c600a20216cc73b99119a15b98253d1cc477cb4d1da86880e71d951d135df83",
     "code/designs/policy_2025/history/earnings_amendment.sha256": "918d7bcf5d39f655132bbcfcaaf50d23c37175b064647bb7b2fd4ce7d58488d6",
+    "code/designs/policy_2025/history/earnings_supersession_2026_12_09.json": "d803be185a4c2bd471b62d8901510cf0dbe8f85d4a39e69a16500e757818c830",
     "code/designs/policy_2025/history/interim_amendment_2026_11_14.json": "a1870e1ebd70bf98e9e423a11c8b3922bf03da61f1aa59c8a33382d7d3f7619f",
     "code/designs/policy_2025/history/interim_amendment.sha256": "edbdc4580922d6dda6f0454e24fbe9702b7aef312e378b78cb462b2a3cd42f48",
     "code/designs/policy_2025/history/measurement_amendment_2026_11_14.json": "6bd2dfdb2d67915072ca77b6095bfb980a36d85f4fab998b58490aea2abb6d8e",
@@ -151,91 +84,31 @@
     "code/designs/policy_2025/history/quantity_amendment_2026_11_26.json": "65be51b3b6cc330e83081e5ce3d57c3da94f326b3c37e4b03d9d43c40d8a0d34",
     "code/designs/policy_2025/history/registry.json": "86702463c43fc61eb461fb0a5d1f819e5360bca2bb55d96de9785157082c08a3",
     "code/designs/policy_2025/history/registry.sha256": "8c9bc91e61e3d194f49d5ef7d9330a249849bfa63d5a7885baa37e547cf59adf",
+    "code/designs/policy_2025/history/skill_notch_amendment_2026_11_27.json": "2ccac42127aedaaee40a1ac1b4e59cdca9cf53b3d7a11514c8a5ba6118b58900",
+    "code/designs/policy_2025/history/upstream_disclosure_integration_2026_11_29.json": "3b6a79d62e636566dd74d441242b9a3109d3b7c4427d5368cd661def7220a61f",
     "code/designs/policy_2025/history/vintage_update_2026_11_21.json": "75db62b3677c51c821fb9c94beba791521e39af91df04f3c358a530ab638aa22",
     "code/designs/policy_2025/history/vintage_update_2026_11_25.json": "49055cf06fe839f1403ac9bfc34a3576f37fecf5ff46bae9188aefc4b11725ea",
     "code/designs/policy_2025/inputs/01_filer_records.py": "4c27e8e41eb9563223766695fc78669a3743c7c5d6c3509aaa8fe59cebbe38b5",
     "code/designs/policy_2025/inputs/02_rule_harness.py": "9d94c5a270ef489ddec390c0d93b578ce57ce18a58d06b03416b00bd14ce0bd2",
-    "code/designs/policy_2025/interim_helpers.R": "ebdbeb396b9005925b6926cab6d9d6d7af3f2d3b9d2f89cf2b1ec532590a4d71",
-    "code/designs/policy_2025/README.md": "b8174320844a9bd510b39f5dd74b4c7d88c85c4327ebee5eb8717373c54e7d8c",
-    "code/designs/policy_2025/registry.sha256": "2f770dd0a32a2eb764d198a2c3651fbce2988534d1b3a08284b836104ec98b5e",
-    "code/designs/policy_2025/sources/domestic_wage_exposure_frozen.csv": "848295a07cd1a5d21a91d115c9a1ee958d1bab7935799da6e15764b10b865669",
-    "code/designs/policy_2025/sources/input_vintage.json": "b6bba25d4b993d1d0ad5d5120ba7930916f4e867a06beb8adfc0148129b598c9",
-    "code/designs/policy_2025/sources/ui_classification_review.json": "b451e57f8ad9f802e0ec18a2cea144daeb79423a94c6209ec99215a9228a3096",
-    "code/designs/policy_2025/tests/check_interim.R": "0a1bd36670647db4ff2ef9e7c3e61c637d07f2d4a2052e402e5800a6ffbb59fd",
-    "code/designs/policy_2025/tests/fixtures/earnings_interim_estimates.csv": "42e1a49c410d5d08bde423f4e5d0aae2f19a61de86970abc5461fd4e45f85c74",
-    "code/designs/policy_2025/tests/fixtures/earnings_pre_estimates.csv": "6611cb1caa794e8566f87e55fde813833598edb821149f07642563e1ade55f95",
+    "code/designs/policy_2025/README.md": "e1c7f4dec316816c73de708a488d559b7606083be8060b7d448eff080bd3b14c",
+    "code/designs/policy_2025/registry.sha256": "527128f1631b651e1b959d41494641d41008b148755d558c54b9096d7b736a4f",
+    "code/designs/policy_2025/sources/input_vintage.json": "18c8945a0f15a597fa7e30487f4959b5574d0c3f99f033ef931690a2defdf725",
     "code/designs/policy_2025/tests/fixtures/mechanism_estimates.csv": "43f6c84c392efca8bbc4c62ba5c049e127c1f897081d021d9f8a30d2201f1686",
     "code/designs/policy_2025/tests/fixtures/quantity_estimates.csv": "9d69fb321eb76d03800648efba98a7619f0291475a4b8b7eb321481717427e8e",
+    "code/designs/policy_2025/tests/fixtures/skill_notch_estimates.csv": "7cef717b35fc5c464aee23d613a64eb7b09c428b61855327a9505cd1cc573eec",
     "code/designs/policy_2025/tests/fixtures/wage_estimates.csv": "d1fe06fc43b94bc59e6272d0e7227ebcd0952d5545f7799028e8a18825268d30",
-    "code/designs/policy_2025/tests/test_earnings.py": "c06e66594e9c08647f0c61c00832ff97f90058ea06e3afe824b93e73f3120d53",
-    "scripts/run_policy_2025.sh": "a73be911d96f7f718ebf21aae692cfadc37df88b7d5dde08cca2e493d78085f4",
+    "scripts/run_policy_2025.sh": "6c82a1e14134998546ba2c14537b79c37106c02c57e3891ee2d007d5f8eaca80",
     "scripts/pipeline_helpers.sh": "ac79bb98abfbeaeeb55f4809f7100f4d89e0051c44d5dca994e8c90dcfdbdbab",
     "code/paths.R": "7604975a937cfb31c861561f9f4afce1cd8a097fe5802f1d5bc7fc559e572fd9",
     "code/c00_shared/geography.R": "cdaf24038245bf80d8c2f0116e88a334eb653f6f71312adde5c78268f715e2d5",
-    "code/a01_sources/04_02_qcew_quarterly_employment.py": "332b7eb54e645bbb0b55e7709e2c8011e4b141351bbe94e372dbbf3d67b64ded",
     "src/h2a/paths.py": "92b67554170dfec18a4936e6bad1c71024c53a60329b7b2b494c01a7f352f2a9",
     "src/h2a/geography.py": "2575e5129ce2fc86649a60788d940b8262501dfc3269ca5f0cad5ead873c5752",
     "src/h2a/employer_linkage.py": "04fc97e8daaf45b9e651f85e744a39fde24c02d9cf0e6f4780233cc616174dc9",
     "pyproject.toml": "4757053bc305afeaf44f8d23fbedf56f7ee6ecb0aeda6aae1f7af4c9e67a3bb1",
-    "uv.lock": "026f79478fdbd863e2ac3dfa7c12dbbd36616507c51ffa18b5de9df8d29bc52d",
+    "uv.lock": "e4e2fd47d127a9d7b6f79cb12682f64fb1185cba7ebb3218773ed7022b8e2be0",
     "renv.lock": "40ac4edc12ad81261d4433b52e1cf9af11bf1099045da59fad7d379ddbc53e3c"
   },
   "outputs": {
-    "earnings_interim_coverage.csv": {
-      "path": "outputs/tables/policy_2025/earnings_interim_coverage.csv",
-      "sha256": "d8bee2039c8164c975cdc29a9ff4fc55320b13baf1491ed006fd24eb6e5f9045",
-      "bytes": 1783
-    },
-    "earnings_interim_estimates.csv": {
-      "path": "outputs/tables/policy_2025/earnings_interim_estimates.csv",
-      "sha256": "42e1a49c410d5d08bde423f4e5d0aae2f19a61de86970abc5461fd4e45f85c74",
-      "bytes": 14144
-    },
-    "earnings_interim_quarter_inventory.csv": {
-      "path": "outputs/tables/policy_2025/earnings_interim_quarter_inventory.csv",
-      "sha256": "6336e2bf393d10dc7214a7258fe555c74b90ade6a7a2a460aaa9f3c7989a842f",
-      "bytes": 2341
-    },
-    "earnings_interim_queue.csv": {
-      "path": "outputs/tables/policy_2025/earnings_interim_queue.csv",
-      "sha256": "82958490582a47daac5d0476ba21bd204a50590a1f9a7de574499c7dac308d4e",
-      "bytes": 99
-    },
-    "earnings_interim_state_deletions.csv": {
-      "path": "outputs/tables/policy_2025/earnings_interim_state_deletions.csv",
-      "sha256": "9edf56ae6094ff3516916e31b328d815d38c485d877de24014920d2956c0702a",
-      "bytes": 259845
-    },
-    "earnings_pre_coverage.csv": {
-      "path": "outputs/tables/policy_2025/earnings_pre_coverage.csv",
-      "sha256": "60c9da5ae46f90670102ab2333c6a0b808160d739b492c6783a142d792edf03b",
-      "bytes": 2464
-    },
-    "earnings_pre_estimates.csv": {
-      "path": "outputs/tables/policy_2025/earnings_pre_estimates.csv",
-      "sha256": "6611cb1caa794e8566f87e55fde813833598edb821149f07642563e1ade55f95",
-      "bytes": 38877
-    },
-    "earnings_pre_quarter_audit.csv": {
-      "path": "outputs/tables/policy_2025/earnings_pre_quarter_audit.csv",
-      "sha256": "caa2c3736fee4c9267e3c69efc9a94870bd766ce0e9c0ddafdc05c7c0f67e158",
-      "bytes": 6130
-    },
-    "earnings_pre_queue.csv": {
-      "path": "outputs/tables/policy_2025/earnings_pre_queue.csv",
-      "sha256": "feb3e108b662039bf1362428a1d579f5e803a9713473f833d3b50d96f61f327a",
-      "bytes": 170
-    },
-    "earnings_pre_state_deletions.csv": {
-      "path": "outputs/tables/policy_2025/earnings_pre_state_deletions.csv",
-      "sha256": "8f05535a498ce8b897e3065c4fb7863800ee7ac8e361897bf008e63711780b5d",
-      "bytes": 647295
-    },
-    "interim_validation.csv": {
-      "path": "outputs/tables/policy_2025/interim_validation.csv",
-      "sha256": "a9cbc94628e0fe06856ba20ec28114f34152451718c1e090f24a433ba060dbeb",
-      "bytes": 521
-    },
     "mechanism_descriptives.csv": {
       "path": "outputs/tables/policy_2025/mechanism_descriptives.csv",
       "sha256": "a9b60536fe55d84f1a28bcd0eed3cf4cc2f72b2297acfeb6d0c54683d6061a29",
@@ -243,48 +116,78 @@
     },
     "mechanism_estimates.csv": {
       "path": "outputs/tables/policy_2025/mechanism_estimates.csv",
-      "sha256": "236a1047ace9784a228e92c41bb276691cd18b97f7311b2aad8f9bc2a37ddbce",
-      "bytes": 48709
+      "sha256": "465a5b9dfc563da3db954282dad94d8368e8abed6719688cbefbb86c7411f7bf",
+      "bytes": 48718
     },
     "mechanism_state_deletions.csv": {
       "path": "outputs/tables/policy_2025/mechanism_state_deletions.csv",
-      "sha256": "a429d27c74272a63ab973f0ed8f61ea028bed0afc97395052762c1f57b91175b",
-      "bytes": 652185
+      "sha256": "10f2c9fd05168af72c3e0a72a893d4c4a7a8f8e6858451349c8671cd9bece868",
+      "bytes": 652191
     },
     "quantity_cost_conversion.csv": {
       "path": "outputs/tables/policy_2025/quantity_cost_conversion.csv",
-      "sha256": "2848943e3b8cdf6618dc2cfed1714bb6d257792a325a827d41a4d8d4d25995bc",
-      "bytes": 14229
+      "sha256": "34ffa53e78c189d6f823c91f3bb799ffe016c57d132e500af2f415f17701be70",
+      "bytes": 14160
     },
     "quantity_cutoff_audit.csv": {
       "path": "outputs/tables/policy_2025/quantity_cutoff_audit.csv",
-      "sha256": "a5be4e54555db7f5d95979cf77e13617eb6a143de208cdb3ad4797941d818d79",
-      "bytes": 1315
+      "sha256": "0d38d42dcb620d705ef909df6172fb362fcb4c8f8c0eb56ba6c3f1b5fc7c35ac",
+      "bytes": 1322
     },
     "quantity_estimates.csv": {
       "path": "outputs/tables/policy_2025/quantity_estimates.csv",
-      "sha256": "dd4568251fa2de7e24f7812a110084cb32ef700dff2a81bc9a5f0548c2766d5c",
+      "sha256": "c6bbee566133170775e09ec3305c54d13a262542f94a02f0f9fee5136d45b11b",
       "bytes": 36415
     },
     "quantity_event_study.csv": {
       "path": "outputs/tables/policy_2025/quantity_event_study.csv",
-      "sha256": "ccd3f77c47bf43f4e0c9808f7f7b7b3e2203a0090faa836106bf894417b36d14",
-      "bytes": 9613
+      "sha256": "a7b519d76250584caae650790fe944e30c5367a59baf99c6f8909b635c21a3ce",
+      "bytes": 9633
     },
     "quantity_state_deletions.csv": {
       "path": "outputs/tables/policy_2025/quantity_state_deletions.csv",
-      "sha256": "4049bce5db9ad0406ee11530a3264fca83c092e742459c65e525271dfdc923cf",
-      "bytes": 320303
+      "sha256": "9407ad84df55afa2304520c0425eda72bfc8ac985878be6da38c89451b765c8c",
+      "bytes": 320313
     },
-    "ui_classification.csv": {
-      "path": "outputs/tables/policy_2025/ui_classification.csv",
-      "sha256": "b8f8a0ee60207de1c0d957f3859a48fa75807a386a4714f6b4be25af59ea57e3",
-      "bytes": 9251
+    "skill_notch_estimates.csv": {
+      "path": "outputs/tables/policy_2025/skill_notch_estimates.csv",
+      "sha256": "7cef717b35fc5c464aee23d613a64eb7b09c428b61855327a9505cd1cc573eec",
+      "bytes": 15257
+    },
+    "skill_notch_exp_histogram.csv": {
+      "path": "outputs/tables/policy_2025/skill_notch_exp_histogram.csv",
+      "sha256": "25cfb3805ff5a94c4cd9e171c2fd183e9dc6e0cf02ea10aa89e283e9f4ed8e45",
+      "bytes": 1480
+    },
+    "skill_notch_exp_quarterly.csv": {
+      "path": "outputs/tables/policy_2025/skill_notch_exp_quarterly.csv",
+      "sha256": "6d6f49d91fdd782994900d62f0cbbf30dafeffa22abb35c26c2adb253689ca7e",
+      "bytes": 1634
+    },
+    "skill_notch_landing_by_exp.csv": {
+      "path": "outputs/tables/policy_2025/skill_notch_landing_by_exp.csv",
+      "sha256": "9b554d4ba78bcf3358e5949115d50505909e9b2dbededd4dbd937da3aa99a2d3",
+      "bytes": 933
+    },
+    "skill_notch_offer_distribution.csv": {
+      "path": "outputs/tables/policy_2025/skill_notch_offer_distribution.csv",
+      "sha256": "f943052ffe2e5c8b0ae264f571465120409f24294203202602208268de88e66e",
+      "bytes": 1948
+    },
+    "skill_notch_state_deletions.csv": {
+      "path": "outputs/tables/policy_2025/skill_notch_state_deletions.csv",
+      "sha256": "d36cb90383ec664089e7150e12101e843dc36a0fbd1bd85eb75fdb0e31f2f9fc",
+      "bytes": 206161
+    },
+    "skill_notch_transitions.csv": {
+      "path": "outputs/tables/policy_2025/skill_notch_transitions.csv",
+      "sha256": "6528c9517916ca87a4e56911cb96bec82ddd5193b6d733797b1c8e997386885c",
+      "bytes": 658
     },
     "validation.csv": {
       "path": "outputs/tables/policy_2025/validation.csv",
-      "sha256": "8fb0b9d54728ddb6fb6a32866a4d6348627f03ee82eb9be1b7a243b07a6d3175",
-      "bytes": 19670
+      "sha256": "715ff5cee70587259d4b619af63ff4c34a491ae087510dda9aa9e8a9572b4b95",
+      "bytes": 16745
     },
     "wage_allocation_check.csv": {
       "path": "outputs/tables/policy_2025/wage_allocation_check.csv",
@@ -313,12 +216,12 @@
     },
     "wage_floor_audit.csv": {
       "path": "outputs/tables/policy_2025/wage_floor_audit.csv",
-      "sha256": "a2bb00b6061d0f934341682c8fc204108914c6d8cd33c330da863aa94a5f9bf2",
-      "bytes": 508
+      "sha256": "84cbfc2505fb00224c98809c8a5bb7b028ec58e89c7faec07aafcff6d28a15fa",
+      "bytes": 507
     },
     "wage_schedule_envelope_audit.csv": {
       "path": "outputs/tables/policy_2025/wage_schedule_envelope_audit.csv",
-      "sha256": "102ef3552be7d5291a5cb3f979608a261f19e889d3a6f47710ab80b070936535",
+      "sha256": "fdff3d1288776917c3e1774d858659eea043f846118645becb215a0e68cf2be2",
       "bytes": 484
     },
     "wage_state_deletions.csv": {
@@ -346,14 +249,14 @@
       "sha256": "cd6b32311390771d62d435e76bccac09aef59c3a8a5e156fc0b6c5842a0d0bd7",
       "bytes": 4655
     },
-    "table_policy_2025_earnings.tex": {
-      "path": "outputs/tables/table_policy_2025_earnings.tex",
-      "sha256": "2d2ed4b85097967ce17291e835a9c2a86a9ac7d35068e304d9b0a1feec9e1588",
-      "bytes": 3600
+    "table_policy_2025_skill_notch.tex": {
+      "path": "outputs/tables/table_policy_2025_skill_notch.tex",
+      "sha256": "97dc9096990d1db1012c94fcdd9bbe901b7738a6ca46411251fa143331a74003",
+      "bytes": 4437
     },
     "fig_policy_2025_wages.pdf": {
       "path": "outputs/figures/fig_policy_2025_wages.pdf",
-      "sha256": "c7d8541679646002d14a93d9f968ac7e251224c84e812c8ce8c788308230d8da",
+      "sha256": "315546f4c05df9e6fd9592bb3959e8168b3f2d10349a8c0e0fce5dc0df5cd66d",
       "bytes": 10667
     },
     "fig_policy_2025_wages.png": {
@@ -363,13 +266,23 @@
     },
     "fig_policy_2025_mechanisms.pdf": {
       "path": "outputs/figures/fig_policy_2025_mechanisms.pdf",
-      "sha256": "954e1e00ffa668e285b0e4fffa3f5f5f87c00e1417c26d57f22e584beedb5f4d",
+      "sha256": "5febca960a67235a420e65570f50df4e90bdbf507fef81dfb37aecbd895d6be5",
       "bytes": 7770
     },
     "fig_policy_2025_mechanisms.png": {
       "path": "outputs/figures/fig_policy_2025_mechanisms.png",
       "sha256": "973507c77b52154a8eb4a05f9b47c9299dc9c5c7fc5431a699dad713eed0b5b6",
       "bytes": 259267
+    },
+    "fig_policy_2025_skill_notch.pdf": {
+      "path": "outputs/figures/fig_policy_2025_skill_notch.pdf",
+      "sha256": "631023cd93834eeaa274a14077fa86b2614484e144749cfd5eebb1c3ea26fae8",
+      "bytes": 7976
+    },
+    "fig_policy_2025_skill_notch.png": {
+      "path": "outputs/figures/fig_policy_2025_skill_notch.png",
+      "sha256": "582fae1d6d1eb058aa2dffc39a4ac09c506dc786213d64788c19384d72c25be6",
+      "bytes": 322418
     },
     "wage_filer_state_occupation.parquet": {
       "path": "data/processed/policy_2025/wage_filer_state_occupation.parquet",
@@ -383,53 +296,33 @@
     },
     "quantity_county_fy.parquet": {
       "path": "data/processed/policy_2025/quantity_county_fy.parquet",
-      "sha256": "a9008794780dc07fdff49cfb0908a1ce55369d9cc661827301f96ae019e2c05d",
-      "bytes": 11451039
+      "sha256": "ab603264bb69c4ecbb0d308ad37fdfc0af53141d6fd9aecf0b35bdcc388c9de2",
+      "bytes": 11451043
     },
     "mechanisms_county_fy.parquet": {
       "path": "data/processed/policy_2025/mechanisms_county_fy.parquet",
-      "sha256": "3a9663e9c0d8da230fc5d0a25dbe94dee9cb44d4046ea14f297b06ac50602e5c",
+      "sha256": "0a1b3882c222b690457b9bb3eefe5cb3b230940b1d660b9e83e475d55049e46c",
       "bytes": 2226014
-    },
-    "earnings_pre.parquet": {
-      "path": "data/processed/policy_2025/earnings_pre.parquet",
-      "sha256": "94f1e5204e123301586ac6436bce06155b0991549d2f93cd1c426f8d61617ca4",
-      "bytes": 4738391
-    },
-    "earnings_interim.parquet": {
-      "path": "data/processed/policy_2025/earnings_interim.parquet",
-      "sha256": "f8635d3b715d72c17a82d1a3cd1d5e08286fec25fda9a8a724294a237ce70b1d",
-      "bytes": 5285099
     },
     "inputs.json": {
       "path": "outputs/reports/policy_2025/inputs.json",
-      "sha256": "250611961085914551a384055e710e566d7e880800562e4c2d9713a38a8976c5",
-      "bytes": 5004
-    },
-    "earnings_pre_inputs.json": {
-      "path": "outputs/reports/policy_2025/earnings_pre_inputs.json",
-      "sha256": "4cf7bf5cee556efcf1bdd6a79e5584c82563e79fd997a3768b801fb952a20f13",
-      "bytes": 2829
-    },
-    "earnings_interim_inputs.json": {
-      "path": "outputs/reports/policy_2025/earnings_interim_inputs.json",
-      "sha256": "2bcd2fdf33ed7941b9ff9e7aa3c46dbae14936c30b5b091fc0362555b71494b6",
-      "bytes": 1104
+      "sha256": "91440882d2343344e9fa526accb6c7ac9db3e4fe372f42e68c156dcd911cd409",
+      "bytes": 2403
     },
     "validation.json": {
       "path": "outputs/reports/policy_2025/validation.json",
-      "sha256": "cfa1586149bfff582a76fb9e30c0d4b5fe988d1e1343fdf6156ab595839185cf",
-      "bytes": 257
+      "sha256": "2fea7261f300dfaf61f4921e399a65b4a0f133f7e2efc92b7a05ea80f56b2aaf",
+      "bytes": 215
     },
     "policy_2025.md": {
       "path": "outputs/reports/policy_2025.md",
-      "sha256": "c5594bd1b0779bb8930383c3b595b55167120afc70e351c28cdf5e895e3a82e5",
-      "bytes": 23518
+      "sha256": "428dbf59a9bf90da6b1bcf012440f52f3fd2157a709907889a53b50ca28f8539",
+      "bytes": 20438
     },
     "policy_2025_specifications.md": {
       "path": "outputs/reports/policy_2025_specifications.md",
-      "sha256": "00baf081ba57d8e9c180ba93f7a739594180b8aeb0fb1f9e02e86d4978cd840a",
-      "bytes": 190430
+      "sha256": "90576b999b3082f4d2c50684b30e1c1a8be353b0cd41ce66957b7bfce704f272",
+      "bytes": 158681
     },
     "filer/filer_cases.parquet": {
       "path": "data/intermediate/policy_2025/filer/filer_cases.parquet",
@@ -444,14 +337,13 @@
   },
   "validation": {
     "status": "passed",
-    "checks": 356,
+    "checks": 309,
     "tolerance": 1e-10,
     "coefficient_rows": {
       "wage": 347,
       "quantity": 79,
       "mechanisms": 96,
-      "earnings_pre": 135,
-      "earnings_interim_without_QWI": 46
+      "skill_notch": 42
     },
     "outcomes_previously_inspected": true
   }

@@ -1,6 +1,6 @@
 # The 2025 H-2A policy shift
 
-Generated 2026-11-27 05:34:41.043564. This standalone design uses the complete FY2026 H-2A disclosure (Q4 release) as its baseline since the November 21, 2026 update, with the November 25, 2026 unified minimum-wage vintage update (`history/vintage_update_2026_11_25.json`) restoring federal-floor agricultural minimum wages for GA/WY (2024-2026) and AL/LA/MS/SC/TN (2026) in the 48 reference-schedule envelope rows while leaving all other wage-offer and earnings specifications unchanged. Outcomes had already been inspected; this is not a new preregistration. The 2013 shutdown is a separate historical exploration.
+Generated 2026-12-10 06:07:31.375554. This standalone design uses the complete FY2026 H-2A disclosure (Q4 release) as its baseline since the November 21, 2026 update, with the November 25, 2026 unified minimum-wage vintage update (`history/vintage_update_2026_11_25.json`) restoring federal-floor agricultural minimum wages for GA/WY (2024-2026) and AL/LA/MS/SC/TN (2026) in the 48 reference-schedule envelope rows while leaving all other wage-offer and earnings specifications unchanged. Outcomes had already been inspected; this is not a new preregistration. The 2013 shutdown is a separate historical exploration.
 
 ## Offered wages
 
@@ -154,85 +154,33 @@ Added on November 26, 2026 (`history/mechanisms_amendment_2026_11_26.json`) as a
 |   2025 | 321443050 | 335124865 | 0.96412 | 0.84405 | 0.83703 | 0.25085 | 0.42549 | — | 0.004003 |
 |   2026 | 370224904 | 379524059 | 0.97506 | 0.84977 | 0.86188 | 0.25319 | 0.36852 | — | 0.004003 |
 
-## Covered crop earnings: 2025Q4–2026Q1
+## Skill-tier experience notch and pass-through decomposition (FY2025–FY2026)
 
-The primary interim outcome averages two year-over-year log changes in private crop-production (NAICS 111) average weekly earnings. Every county needs both current/prior pairs, positive disclosed earnings and employment of at least ten in all four observations. The 2022–2024 H-2A intensity interacts with the statutory cut, with intensity and state effects included, equal county weights, and state deletion jackknife inference. States require at least two eligible counties.
+Added on November 27, 2026 (`history/skill_notch_amendment_2026_11_27.json`) and integrated directly into upstream `h2a_disclosure_records.parquet` on November 29, 2026 (`history/upstream_disclosure_integration_2026_11_29.json`) as a post-inspection Amendment 3 audit (not a preregistration). Requiring 3+ months of stated agricultural work experience triggers a sharp Skill-I to Skill-II wage cliff under the October 2, 2025 IFR ($13.28/hr at 2 mo vs. $17.32/hr at 3 mo, +$4.04/hr); field orders specifying 2 months jumped roughly tenfold in FY2026 (2.69% to 27.13%), and conditioning on actual FY2026 skill tier raises offered-wage pass-through from 0.623 to 0.850 (0.904 at FY2025 AEWR) for Skill I and 1.005 for Skill II. Within states and SOCs, H-2ALC contractors exhibit both higher experience shaving and higher hours-weighted wage pass-through, whereas equal-weighted contractor pass-through, firm size, 2008–2024 program tenure, cross-state notch slopes, and multi-state pay-compression spillovers are cleanly null.
 
-| window | n | states | estimate | low | high | percent_at_S03_cut_minus4 | percent_low | percent_high |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| interim_2025Q4_2026Q1 |   1457 |     47 | 0.016549 | 0.0025366 | 0.030562 | -1.9663 | -3.601 | -0.30393 |
-| quarter_2025Q4 |   1543 |     47 | 0.031007 | -0.0013378 | 0.063351 | -3.6524 | -7.3203 | 0.16066 |
-| quarter_2026Q1 |   1562 |     47 | -0.0025555 | -0.033892 | 0.028781 | 0.30713 | -3.3948 | 4.1509 |
-| quarter_2025Q4_common_sample |   1457 |     47 | 0.031093 | 0.00069786 | 0.061489 | -3.6625 | -7.113 | -0.083708 |
-| quarter_2026Q1_common_sample |   1457 |     47 | 0.0020052 | -0.023081 | 0.027091 | -0.24034 | -3.1987 | 2.8084 |
-| prior_window_lead |   1421 |     47 | -0.015024 | -0.037519 | 0.0074702 | 1.8193 | -0.89242 | 4.6052 |
+### Primary 6-hypothesis skill-notch & decomposition family (Holm-adjusted)
 
-At exposure 0.30 and a −$4 cut, the primary estimate implies -1.97% relative earnings change [-3.60%, -0.30%]. This is a model-implied relative difference, not the overall change in earnings.
-
-### Sensitivities and comparison industries
-
-| specification | weights | status | n | states | estimate | low | high | percent_at_S03_cut_minus4 | percent_low | percent_high |
+| panel | specification | weights | n | states | estimate | se_jackknife | ci95_low_jk | ci95_high_jk | p_jackknife | p_holm_family |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| crop_primary | equal | estimated |   1457 |     47 | 0.016549 | 0.0025366 | 0.030562 | -1.9663 | -3.601 | -0.30393 |
-| crop_employment_weighted | emp_l | estimated |   1457 |     47 | 0.0050272 | -0.014226 | 0.02428 | -0.60145 | -2.8716 | 1.7217 |
-| crop_cash_dose | equal | estimated |   1457 |     47 | 0.0146 | -0.0012692 | 0.03047 | -1.7368 | -3.5904 | 0.15242 |
-| crop_commuting_zone | equal | estimated |   1457 |     47 | 0.016899 | -0.0047057 | 0.038503 | -2.0074 | -4.5152 | 0.56628 |
-| crop_no_intensity_control | equal | estimated |   1457 |     47 | 0.0012195 | -0.0029369 | 0.0053758 | -0.14623 | -0.64302 | 0.35305 |
-| crop_UI_covered | equal | insufficient_support |     78 |      2 | — | — | — | — | — | — |
-| crop_UI_excluded | equal | estimated |    142 |      3 | -0.0086976 | -4.6583 | 4.6409 | 1.0492 | -99.619 |  26674 |
-| crop_UI_ambiguous | equal | estimated |   1237 |     42 | 0.015556 | 0.0015956 | 0.029516 | -1.8494 | -3.4799 | -0.19128 |
-| animal_primary | equal | estimated |   1216 |     45 | -0.0025012 | -0.041042 | 0.03604 | 0.30059 | -4.2326 | 5.0484 |
-| all_private_primary | equal | estimated |   3011 |     47 | 0.0031814 | -0.0018425 | 0.0082053 | -0.38104 | -0.9798 | 0.22134 |
+| P1_waterfall_and_skill_tiers | P1_clean_no_mw_exp1_le2_on_sk1 | h0 |   6163 |     39 | 0.85006 | 0.049905 | 0.74904 | 0.95109 | 0.00000000000000000022131 | 0.0000000000000000011066 |
+| P1_waterfall_and_skill_tiers | P2_clean_no_mw_exp1_le2_at_aewr0_on_sk1 | h0 |   4372 |     39 | 0.90437 | 0.041576 | 0.8202 | 0.98854 | 0.000000000000000000000047684 | 0.00000000000000000000028611 |
+| P1_waterfall_and_skill_tiers | P4_clean_no_mw_exp1_ge3_on_sk2 | h0 |   3678 |     39 | 1.0049 | 0.18147 | 0.63757 | 1.3723 | 0.0000024511 | 0.0000098044 |
+| P2_contractor_intermediation | C2_contractor_gap_state_socFE | h0 |   9575 |     39 | 0.34377 | 0.16442 | 0.010916 | 0.67663 | 0.043288 | 0.086577 |
+| P3_experience_notch_shaving | N5_pre3_shave_notch_eff_regFE | equal |   7572 |     45 | -0.044852 | 0.052444 | -0.15055 | 0.060842 | 0.39706 | 0.39706 |
+| P3_experience_notch_shaving | N8_pre3_shave_contractor_state_socFE | equal |   7572 |     45 | 0.11569 | 0.023908 | 0.067509 | 0.16388 | 0.000016379 | 0.000049137 |
 
-The employment-weighted, cash-dose and commuting-zone intervals include zero in this vintage. Removing the intensity control brings the point estimate near zero. Quarter-specific estimates suggest concentration in Q4 but do not establish a distinct timing pattern. These findings are suggestive and specification-sensitive; quiet placebos do not establish exogeneity.
+### Continuing `exp0 == 3` field cell transition rates (Direct vs. H-2ALC)
 
-Weekly earnings combine pay rates, hours and workforce composition. Incomplete UI classification and sparse covered/excluded groups do not identify a general domestic-worker spillover. Animal production and all-private outcomes are diagnostics, not guaranteed unaffected controls. Differential state shocks and contemporary policy changes remain identification concerns.
+| contractor | contrast | n | stay_3 | drop_to_2 | drop_to_1 | drop_to_0 | drop_to_le2 | pos_wt_drop_le2 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | fy2025_2026 |   6687 | 0.56513 | 0.35786 | 0.021684 | 0.033498 | 0.41887 | 0.63258 |
+|      1 | fy2025_2026 |    475 | 0.42316 | 0.45053 | 0.033684 | 0.048421 | 0.54316 | 0.79353 |
+| 0 | placebo_fy2024_2025 |   6381 | 0.94875 | 0.0017239 | 0.0018806 | 0.039962 | 0.045761 | 0.024987 |
+|      1 | placebo_fy2024_2025 |    430 | 0.90465 | 0.0046512 | 0.0046512 | 0.076744 | 0.086047 | 0.031748 |
 
-### Matched pre-policy windows
+## Covered agricultural earnings (superseded by `code/designs/ag_wages`)
 
-| tau | n | states | estimate | low | high |
-| --- | --- | --- | --- | --- | --- |
-|   2016 |   1346 |     47 | 0.0058418 | -0.016469 | 0.028153 |
-|   2017 |   1376 |     47 | -0.0024629 | -0.028553 | 0.023627 |
-|   2018 |   1380 |     48 | 0.012888 | -0.0062116 | 0.031988 |
-|   2019 |   1401 |     48 | -0.0089704 | -0.039684 | 0.021743 |
-|   2020 |   1428 |     48 | 0.0043534 | -0.018486 | 0.027192 |
-|   2021 |   1466 |     48 | -0.0073337 | -0.024672 | 0.010005 |
-|   2022 |   1491 |     48 | -0.0063953 | -0.036105 | 0.023315 |
-|   2023 |   1485 |     48 | 0.0093033 | -0.016835 | 0.035442 |
-|   2024 |   1504 |     47 | -0.0065108 | -0.026123 | 0.013102 |
-
-### Coverage and outstanding series
-
-| series | window | tau | counties | states | mean_change | mean_exposure |
-| --- | --- | --- | --- | --- | --- | --- |
-| crop | interim_2025Q4_2026Q1 |   2026 |   1457 |     47 | 0.03401 | 0.18993 |
-| animal | interim_2025Q4_2026Q1 |   2026 |   1216 |     45 | 0.038288 | 0.11315 |
-| all_private | interim_2025Q4_2026Q1 |   2026 |   3011 |     47 | 0.039388 | 0.13453 |
-| crop | quarter_2025Q4 |   2026 |   1543 |     47 | 0.041767 | 0.18484 |
-| animal | quarter_2025Q4 |   2026 |   1312 |     46 | 0.048408 | 0.11545 |
-| all_private | quarter_2025Q4 |   2026 |   3012 |     47 | 0.04502 | 0.13449 |
-| crop | quarter_2026Q1 |   2026 |   1562 |     47 | 0.026504 | 0.18513 |
-| animal | quarter_2026Q1 |   2026 |   1318 |     46 | 0.030232 | 0.11666 |
-| all_private | quarter_2026Q1 |   2026 |   3013 |     47 | 0.033885 | 0.13445 |
-| crop | quarter_2025Q4_common_sample |   2026 |   1457 |     47 | 0.041457 | 0.18993 |
-| crop | quarter_2026Q1_common_sample |   2026 |   1457 |     47 | 0.026563 | 0.18993 |
-| crop | prior_window_lead |   2025 |   1421 |     47 | 0.027073 | 0.19213 |
-| crop | matched_two_quarter_placebo |   2016 |   1346 |     47 | 0.033749 | 0.20192 |
-| crop | matched_two_quarter_placebo |   2017 |   1376 |     47 | 0.028027 | 0.19508 |
-| crop | matched_two_quarter_placebo |   2018 |   1380 |     48 | 0.031173 | 0.19493 |
-| crop | matched_two_quarter_placebo |   2019 |   1401 |     48 | 0.016943 | 0.18953 |
-| crop | matched_two_quarter_placebo |   2020 |   1428 |     48 | 0.037668 | 0.19048 |
-| crop | matched_two_quarter_placebo |   2021 |   1466 |     48 | 0.055491 | 0.1888 |
-| crop | matched_two_quarter_placebo |   2022 |   1491 |     48 | 0.058911 | 0.18951 |
-| crop | matched_two_quarter_placebo |   2023 |   1485 |     48 | 0.061741 | 0.18859 |
-| crop | matched_two_quarter_placebo |   2024 |   1504 |     47 | 0.033625 | 0.1875 |
-
-| specification | status | detail |
-| --- | --- | --- |
-| QWI_secondary | missing_declared_interim_quarters | 2025Q4,2026Q1,2025Q1 |
-
-The original three-quarter target still requires 2026Q2 and verified publication. No missing quarter is imputed. The authorized interim analysis already inspected outcomes; later windows are updates, not independent confirmations. The historical full-window command and its release guard remain preserved in the exploration archive, outside this runner.
+Following the December 2, 2026 BLS QCEW `2026Q2` publication and the user's December 9, 2026 consolidation instruction (`history/earnings_supersession_2026_12_09.json`), the exploratory November 14, 2026 interim `2025Q4--2026Q1` covered-earnings stages and stale 5-state UI review were retired from this branch. Full three-quarter `2025Q4--2026Q2` QCEW covered earnings, the 18-state primary-text UI audit, expanded Census QWI demographics, IPUMS CPS-MORG direct hourly wages, and IPUMS USA ACS nativity/GQ microdata now live under the standalone `code/designs/ag_wages/` branch (`outputs/reports/ag_wages.md`, `outputs/tables/table_ag_wages_qcew_2026q2.tex`).
 
 ## Reproduction and evidence
 
@@ -242,5 +190,5 @@ The original three-quarter target still requires 2026Q2 and verified publication
 
 The runner reads cached inputs only. Its source-vintage guard stops on drift. [Design and commands](../../code/designs/policy_2025/README.md), [complete coefficient ledger](policy_2025_specifications.md), [provenance](policy_2025/provenance.json), and [artifact validation](policy_2025/validation.json) accompany this report. State deletions, coverage, floor and allocation audits are retained under `outputs/tables/policy_2025/`. Earlier exploration reports remain historical records.
 
-All 347 wage, 79 Track 1 quantity, 96 mechanism-heterogeneity, 135 pre-policy earnings and 46 interim coefficient rows (703 total) were compared with the reference ledgers recorded for this vintage, including sample sizes, statuses and inference, at absolute tolerance 1e−10. Independent wage WLS, quantity PPML, mechanism PPML, earnings OLS and the 12 interim checks also passed. Passing validation establishes computational consistency, not causal identification.
+All 347 wage, 79 Track 1 quantity, 96 mechanism-heterogeneity, and 42 skill-notch/decomposition coefficient rows (564 total) were compared with the reference ledgers recorded for this vintage, including sample sizes, statuses and inference, at absolute tolerance 1e−10. Independent wage WLS, quantity PPML, mechanism PPML, and skill-notch checks also passed. Passing validation establishes computational consistency, not causal identification.
 

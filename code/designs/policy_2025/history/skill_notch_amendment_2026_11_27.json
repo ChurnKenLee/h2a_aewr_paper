@@ -1,0 +1,21 @@
+{
+  "date": "2026-11-27",
+  "authorization": [
+    "User, 2026-11-27: Approved implementation_plan.md promoting the October 2, 2025 IFR 3-month Skill-I/Skill-II experience notch, tier-conditional offered-wage pass-through waterfall, and within-state H-2ALC contractor intermediation decomposition as additive Amendment 3 (stage 11c_estimate_skill_notch.R) while leaving all 703 pre-existing validated rows untouched."
+  ],
+  "timing": "After FY2026 Q4 offered-wage, Track 1 county quantity, mechanism heterogeneity, and interim covered-earnings outcomes had been inspected. Explicitly labeled as a post-inspection audit; not a preregistration.",
+  "lineage": {
+    "previous_amendment": "history/mechanisms_amendment_2026_11_26.json",
+    "previous_quantity_amendment": "history/quantity_amendment_2026_11_26.json",
+    "previous_vintage_update": "history/vintage_update_2026_11_25.json"
+  },
+  "inputs": "Adds exactly 1 source-owned cached intermediate Parquet to sources/input_vintage.json (24 -> 25 pinned inputs): data/intermediate/h2a_case_requirements.parquet (produced by code/a01_sources/02_06_h2a_case_requirements.py from canonical FY2022_Q4..FY2026_Q4 raw disclosure workbooks; sha256 40792a8f1d9c3b8eaaaa85f10d87aaaf1e4583be4bf0101175dbe804cd051359). All 24 previously pinned source hashes and all 3 reusable_caches remain byte-identical.",
+  "changes": {
+    "new_stage": "Added code/designs/policy_2025/11c_estimate_skill_notch.R to scripts/run_policy_2025.sh immediately after 11b_estimate_mechanisms.R.",
+    "skill_notch_scope": "42 declared rows across 4 panels using continuing R7 filer-state-occupation cells and FY2022-FY2026 field H-2A cases with exact delete-one-state jackknife (CV3J, t(G-1)) inference: Panel 1 mechanical and actual-FY2026 skill-tier pass-through waterfall (W0=0.623 -> W3=0.716 -> P1=0.850 / P2=0.904 Skill I and P4=1.001 Skill II); Panel 2 direct growers vs H-2ALC contractors (State FE, State + SOC FE, firm-size/exp0 controls, transparent equal-weight comparator, Skill-I mediation check, and FY2024-FY2025 placebo); Panel 3 3-month -> <=2-month experience-shaving regressions on continuous state Skill-II-minus-I notch (honest null preserved) and within-state H-2ALC shaving gap (+11.6 pp equal-weighted, +5.8 pp position-weighted, plus placebos); Panel 4 clean behavioral nulls (2008-2024 program tenure, firm size, multi-state firm cross-state pay-compression spillovers).",
+    "multiplicity": "Declares a 6-hypothesis primary FY2026 family (P1, P2, P4, C2, N5, N8) adjusted jointly via Holm step-down p-values (p_holm_family).",
+    "publication_artifacts": "Generates code-derived booktabs LaTeX table outputs/tables/table_policy_2025_skill_notch.tex and two-panel figure outputs/figures/fig_policy_2025_skill_notch.{pdf,png}.",
+    "reference_ledgers": "Adds tests/fixtures/skill_notch_estimates.csv (42 rows). All 703 previously pinned fixture rows (347 wage, 79 Track 1 quantity, 96 mechanism heterogeneity, 135 pre-policy earnings, 46 interim earnings) remain completely untouched."
+  },
+  "not_changed": "Stages 00 through 11b, helpers.R, interim_helpers.R, tests/check_interim.R, sources/domestic_wage_exposure_frozen.csv, sources/ui_classification_review.json, and all 703 pre-existing wage, quantity, mechanism, and earnings fixture rows are untouched."
+}

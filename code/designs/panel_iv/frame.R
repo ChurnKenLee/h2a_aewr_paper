@@ -118,7 +118,7 @@ iv_qwi_annual <- function(qwi) {
       "year",
       "qtr",
       "industry_code",
-      "qwi_beginning_quarter_employment"
+      "qwi_beg_employment"
     ),
     "Quarterly QWI"
   )
@@ -126,14 +126,14 @@ iv_qwi_annual <- function(qwi) {
     dplyr::filter(industry_code %in% c("111", "112"), qtr %in% 1:4) %>%
     dplyr::mutate(
       source_year = as.integer(year),
-      valid = iv_nonnegative(qwi_beginning_quarter_employment)
+      valid = iv_nonnegative(qwi_beg_employment)
     ) %>%
     dplyr::group_by(county_fips, source_year, qtr, industry_code) %>%
     dplyr::summarise(
       valid_cell = dplyr::n() == 1L & sum(valid) == 1L,
       cell_employment = dplyr::first(ifelse(
         valid,
-        qwi_beginning_quarter_employment,
+        qwi_beg_employment,
         NA_real_
       )),
       .groups = "drop"
@@ -318,8 +318,8 @@ iv_build_frame <- function(counties, census, state, farms, qcew, qwi, bea) {
           qcew$qcew_animal_sector_annual_avg_emplvl > 0)
     )],
     qwi$county_fips[
-      iv_nonnegative(qwi$qwi_beginning_quarter_employment) &
-        qwi$qwi_beginning_quarter_employment > 0
+      iv_nonnegative(qwi$qwi_beg_employment) &
+        qwi$qwi_beg_employment > 0
     ],
     bea_annual$county_fips[
       iv_nonnegative(bea_annual$bea_hired_farm_jobs) &

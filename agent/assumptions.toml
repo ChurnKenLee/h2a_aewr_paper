@@ -357,52 +357,25 @@ path = "code/designs/wage_reforms/report.py"
 contains = '"causal_elasticity_estimated": False'
 
 [[assumptions]]
-id = "CHAPTER-001"
-risk = "critical"
-owner = "isolated chapter-direction exploration"
-statement = "Offered wages and reference schedules do not establish applicable legal floors or realized earnings. Administrative exposure uses only recurring 2011/2012 cases; unavailable requested-start coverage stays unknown. The original earnings registry remains frozen as a historical record. The user-authorized November 14 interim amendment permits a declared 2025Q4/2026Q1 window with complete current/prior pairs; the original three-quarter estimate still requires full coverage and verified publication. Interim and later estimates are multiple outcome looks."
-source = "content/designs/chapter-directions.md"
-review_when = "A declared sample, outcome, floor classification, baseline exposure, UI classification, date correction, release gate, dependency hash, inference rule or chapter recommendation changes."
-scopes = ["explorations/chapter_directions", "content/designs/chapter-directions.md", "markdowns/chapter_directions_exploration.md"]
-[[assumptions.checks]]
-path = "explorations/chapter_directions/05_extract_earnings.py"
-contains = 'Awaiting 2026 Q2 publication: do not open post-policy earnings'
-[[assumptions.checks]]
-path = "explorations/chapter_directions/helpers.R"
-contains = 'Missing quarter: no partial-window estimate'
-[[assumptions.checks]]
-path = "explorations/chapter_directions/03_build_administration.R"
-contains = 'calendar_coverage_known=!year %in% 2014:2015'
-[[assumptions.checks]]
-path = "explorations/chapter_directions/run_interim.sh"
-contains = 'sha256sum --check explorations/chapter_directions/interim_amendment.sha256'
-[[assumptions.checks]]
-path = "explorations/chapter_directions/interim_helpers.R"
-contains = 'Missing declared interim quarter'
-
-[[assumptions]]
 id = "POLICY2025-001"
 risk = "critical"
 owner = "2025 policy-shift design"
-statement = "Since the user's instruction of November 21, 2026 the baseline is the complete FY2026 H-2A disclosure (Q4 release): the wage window is the full fiscal year and the exposure table is rebuilt from that vintage; earlier specifications are not preserved and outcomes were inspected beforehand. The November 25, 2026 dated vintage update (history/vintage_update_2026_11_25.json) aligned state_real_minwages.parquet and county_year_panel.parquet to the unified A01 FRED minimum-wage producer, added an explicit !anyNA(r$ag_min) guard in 01_build_wages.R, and re-baselined only the 48 schedule_envelope_* reference-diagnostic rows in tests/fixtures/wage_estimates.csv (44->46 states in 2024--2025, 39->46 in 2026; max_abs_diff = 0.0 across all 135 earnings_pre, 46 earnings_interim, and 299 non-envelope wage rows). The first November 26, 2026 additive amendment (history/quantity_amendment_2026_11_26.json) added stage 11_estimate_quantity.R (79 Track 1 county quantity rows across 2,921 multi-state counties and 46 states, County + Former-Region x FY FE, state-deletion CV3J t(45) inference) while keeping all 22 source inputs and all 528 existing wage and earnings rows invariant; its complete FY2026 Q4 full-FY PPML certified-hours estimate (-0.078, 95% CI [-0.598, +0.443], MDE 0.72) anchors the separate code/welfare v2 bounds grid as a one-season lower bound rather than a tightly pinned point estimate. A second November 26, 2026 additive amendment (history/mechanisms_amendment_2026_11_26.json) added stage 11b_estimate_mechanisms.R (96 mechanism-heterogeneity rows across 5 panels with 12 Holm-adjusted primary hypotheses, min p_holm = 0.939, and matched FY2024--FY2025 placebos) plus code-generated manuscript tables and figures, expanding sources/input_vintage.json to 24 cached inputs while keeping all 607 pre-existing rows invariant (703 total validated rows, 356/356 validation checks, 52 published artifacts). The current earnings window is 2025Q4/2026Q1 with complete current/prior pairs; the original full-window release gate remains distinct. R7 filers are not worksite businesses, exact wage floors remain unresolved, and covered earnings do not identify domestic-worker wage rates. Every declared fit and failed deletion is retained with state jackknife inference; 2013 shutdown work stays outside this design."
+statement = "Since the user's instruction of November 21, 2026 the baseline is the complete FY2026 H-2A disclosure (Q4 release): the wage window is the full fiscal year and the exposure table is rebuilt from that vintage; earlier specifications are not preserved and outcomes were inspected beforehand. Dated updates include the November 25, 2026 unified minimum-wage vintage update (history/vintage_update_2026_11_25.json), November 26 Track 1 county quantity amendment (history/quantity_amendment_2026_11_26.json, 79 rows), November 26 five-panel mechanism heterogeneity amendment (history/mechanisms_amendment_2026_11_26.json, 96 rows, 12 Holm-adjusted hypotheses), November 27 skill-tier experience-notch amendment (history/skill_notch_amendment_2026_11_27.json, 42 rows, 6 Holm-adjusted hypotheses), November 29 upstream disclosure requirement integration (history/upstream_disclosure_integration_2026_11_29.json), and December 9 covered-earnings supersession (history/earnings_supersession_2026_12_09.json), which retired the exploratory November 14 interim 2025Q4--2026Q1 QCEW earnings stages (05/06/09/10, interim_helpers.R, ui_classification_review.json, table_policy_2025_earnings.tex) in favor of the standalone four-pillar code/designs/ag_wages branch. This branch now pins the 9 active H-2A/panel/schedule/CDL inputs (plus 2 reusable filer caches) and validates all 564 active rows (347 wage, 79 Track 1 quantity, 96 mechanism heterogeneity, 42 skill-notch) at 1e-10 tolerance. R7 filers are not worksite businesses and exact legal wage floors remain unresolved. Every declared fit and failed deletion is retained with state jackknife inference; 2013 shutdown work stays outside this design."
 source = "content/designs/policy-2025.md"
-review_when = "A source vintage, frozen hash, outcome, timing window, sample, treatment, normalization, weight, fixed effect, inference rule, UI/floor classification or ownership changes."
+review_when = "A source vintage, frozen hash, outcome, timing window, sample, treatment, normalization, weight, fixed effect, inference rule, floor classification or ownership changes."
 scopes = ["code/designs/policy_2025", "scripts/run_policy_2025.sh", "outputs/reports/policy_2025.md"]
 [[assumptions.checks]]
-path = "code/designs/policy_2025/interim_helpers.R"
-contains = 'Missing declared interim quarter'
-[[assumptions.checks]]
-path = "code/designs/policy_2025/helpers.R"
-contains = 'Missing quarter: no partial-window estimate'
-[[assumptions.checks]]
-path = "code/designs/policy_2025/05_extract_earnings.py"
-contains = 'Awaiting 2026 Q2 publication: do not open post-policy earnings'
+path = "code/designs/policy_2025/history/earnings_supersession_2026_12_09.json"
+contains = 'code/designs/ag_wages/'
 [[assumptions.checks]]
 path = "code/designs/policy_2025/01_build_wages.R"
 contains = 'effective_floor=NA_real_'
 [[assumptions.checks]]
 path = "code/designs/policy_2025/07_validate.R"
 contains = 'independent_wage_WLS'
+[[assumptions.checks]]
+path = "scripts/run_policy_2025.sh"
+contains = 'run_step code/designs/policy_2025/11c_estimate_skill_notch.R'
 
 [[assumptions]]
 id = "BITE-001"
@@ -427,3 +400,72 @@ contains = 'run_step code/designs/bite/03_validate_bite.R'
 [[assumptions.checks]]
 path = "content/designs/bite.md"
 contains = 'not an aggregate AEWR elasticity'
+
+[[assumptions]]
+id = "COMPLIANCE-001"
+risk = "critical"
+owner = "multi-regime employer compliance branch"
+statement = "The standalone code/designs/employer_compliance branch (scripts/run_employer_compliance.sh, outside scripts/run_all.sh) is a post-inspection multi-regime production branch covering 2008--2025 employer lock-in and cleaned annual AEWR resets, 2022 H-2ALC surety-bond threshold bunching, and 2023 occupation-disaggregation upward wage pass-through and 45-2091 trucking-wording scrubbing using cached local inputs including harmonized job-order requirement fields in upstream h2a_disclosure_records.parquet. It validates all 5 reference fixtures at 1e-10 tolerance (182 checks, 27 published artifacts), keeps geographic identifiers as canonical strings, and preserves all honest nulls (continuous state penalty gradients, FY2026 trucking non-rebound, paired 46-state CV3J upward-minus-downward pass-through difference, SD FIPS 46 LOO outlier, and bond split-year/placebo caveats)."
+source = "content/designs/employer-compliance.md"
+review_when = "Any sample rule, linkage tier, fixture tolerance, runner order, or preservation of null diagnostics changes."
+scopes = ["code/designs/employer_compliance", "scripts/run_employer_compliance.sh", "content/designs/employer-compliance.md", "outputs/reports/employer_compliance.md"]
+[[assumptions.checks]]
+path = "scripts/run_employer_compliance.sh"
+contains = 'run_step code/designs/employer_compliance/04_validate_and_report.R'
+[[assumptions.checks]]
+path = "code/designs/employer_compliance/design.json"
+contains = '"equivalence_tolerance": 1e-10'
+[[assumptions.checks]]
+path = "code/designs/employer_compliance/04_validate_and_report.R"
+contains = 'bootstrap_mode <- identical(Sys.getenv("EC_BOOTSTRAP_FIXTURES"), "1")'
+[[assumptions.checks]]
+path = "content/designs/employer-compliance.md"
+contains = 'not distinguishable from zero'
+
+[[assumptions]]
+id = "AGWAGES-001"
+risk = "critical"
+owner = "agricultural wages empirical branch"
+statement = "The standalone code/designs/ag_wages branch (scripts/run_ag_wages.sh, outside scripts/run_all.sh) is the canonical cache-only post-inspection four-pillar owner of covered agricultural earnings and domestic wage-spillover evidence, superseding policy_2025's November 14 interim earnings stages, the Q1-only QCEW 2026 archive, retired 04_03/04_04 QWI extractors (consolidating panel_iv stages 03 and 11 onto 04_06_qwi_ag_demographics.py), duplicate 04_02_qcew_quarterly_emp.py, and unused 05_01_acs_ag_wage.R without altering any active policy_2025 (9 pinned inputs), bite, welfare, or shared county_year_panel.parquet artifacts. Stage 01 (QCEW 2025Q4--2026Q2) is explicitly disclosed as a second-look update following the November 14, 2026 interim look. State UI H-2A coverage classifications in sources/ui_h2a_statutes_verified.json require verbatim primary statutory/agency text auditing expired 1980/1993 sunset clauses (reclassifying DE, GA, OR, SC as covered; keeping unverified or conflicting states ambiguous). Stage 05 validates canonical string FIPS keys, independent 1e-10 OLS/WLS spot-checks across all four pillars, and bit-for-bit SHA-256 invariance of all 9 active policy_2025 inputs before publishing 28 byte-verified artifacts."
+source = "content/designs/ag-wages.md"
+review_when = "Any of the four A01 wage datasets, primary-text UI statute classifications, second-look disclosure, spot-check tolerance, or non-interference guarantee changes."
+scopes = ["code/designs/ag_wages", "scripts/run_ag_wages.sh", "content/designs/ag-wages.md", "outputs/reports/ag_wages.md", "code/a01_sources/04_05_qcew_2026q2_earnings.py", "code/a01_sources/04_06_qwi_ag_demographics.py", "code/a01_sources/14_cps_morg_ag_wages.py", "code/a01_sources/15_acs_ag_wages_nativity.py"]
+[[assumptions.checks]]
+path = "scripts/run_ag_wages.sh"
+contains = 'run_step code/designs/ag_wages/05_validate_and_report.R'
+[[assumptions.checks]]
+path = "code/designs/ag_wages/design.json"
+contains = '"status": "post_inspection_second_look"'
+[[assumptions.checks]]
+path = "code/designs/ag_wages/05_validate_and_report.R"
+contains = 'policy2025_all_9_inputs_intact'
+[[assumptions.checks]]
+path = "code/designs/ag_wages/sources/ui_h2a_statutes_verified.json"
+contains = '"expired_1993_01_01"'
+[[assumptions.checks]]
+path = "content/designs/ag-wages.md"
+contains = 'explicit second-look update'
+
+[[assumptions]]
+id = "CREWADJ-001"
+risk = "critical"
+owner = "crew-size adjustment, 15-region inference, and distributional CDF-DiD branch"
+statement = "The standalone code/designs/crew_adjustment branch (scripts/run_crew_adjustment.sh, outside scripts/run_all.sh) is a cache-only post-inspection JAX x64 production branch covering 15-former-region CV3J dyad-corrected inference and 100k restricted-null stratified G-space RI on Track 1 county PPML and employer crew-size transitions, integer-rounded worker-count hygiene (round(0) fixing IEEE-754 allocation dust), strictly pre-policy (FY2011--FY2025) spell-duration adjustment hazards h(d), and vectorized Kim--Wooldridge nonlinear Logit QMLE CDF-DiD on DHS arc-changes. It consumes only canonical cached data/ and outputs/tables/policy_2025/ artifacts (never explorations/), verifies bit-for-bit SHA-256 invariance of all 9 active policy_2025 inputs and 2 reusable filer caches, reproduces all 6 Track 1 PPML specs against policy_2025/quantity_estimates.csv within 1e-10, validates all 9 pinned reference fixtures at 1e-10, and preserves every honest null and diagnostic caveat including the FY2024--FY2025 small 1--4 farm placebo pre-trend (+1.34 to +1.40 pp), AZ--NM variance concentration (80.3%, Bell--McCaffrey df = 1.29), and uncapped w0 mega-firm exit leverage."
+source = "content/designs/crew-adjustment.md"
+review_when = "Any sample rule, integer-rounding convention, 15-region jackknife or RI seed/draw count, CDF cutoff grid, fixture tolerance, non-interference guarantee, or preservation of placebo/null diagnostics changes."
+scopes = ["code/designs/crew_adjustment", "scripts/run_crew_adjustment.sh", "content/designs/crew-adjustment.md", "outputs/reports/crew_adjustment.md"]
+[[assumptions.checks]]
+path = "scripts/run_crew_adjustment.sh"
+contains = 'run_step code/designs/crew_adjustment/03_validate_and_publish.py'
+[[assumptions.checks]]
+path = "code/designs/crew_adjustment/design.json"
+contains = '"equivalence_tolerance": 1e-10'
+[[assumptions.checks]]
+path = "code/designs/crew_adjustment/03_validate_and_publish.py"
+contains = 'policy2025_all_9_inputs_intact'
+[[assumptions.checks]]
+path = "code/designs/crew_adjustment/03_validate_and_publish.py"
+contains = 'bootstrap_mode = os.environ.get("CA_BOOTSTRAP_FIXTURES") == "1"'
+[[assumptions.checks]]
+path = "content/designs/crew-adjustment.md"
+contains = 'FY2024--FY2025 pre-policy placebo on small `1--4` farms'

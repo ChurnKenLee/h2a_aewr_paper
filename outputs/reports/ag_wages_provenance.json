@@ -1,0 +1,177 @@
+{
+  "design": "ag_wages",
+  "generated_at": "2026-12-10 06:02:52.919453",
+  "outcomes_previously_inspected": true,
+  "second_look_disclosure": "Stage 01 updates the November 14, 2026 interim 2025Q4-2026Q1 QCEW earnings analysis in code/designs/policy_2025 to the complete three-quarter 2025Q4-2026Q2 window released December 2, 2026 without modifying any frozen policy_2025 inputs, hashes, or fixtures. All four pillars are post-inspection analyses.",
+  "checks_passed": 20,
+  "tolerance": 1e-10,
+  "policy_2025_frozen_inputs_verified": 9,
+  "input_hashes": {
+    "data/intermediate/qcew_county_ag_quarterly_earnings_2026q2.parquet": "a16237f3fb91e8055443c42bb3733640f8e0c36dd7e9ec52725424c55ccd3026",
+    "data/intermediate/qwi_county_ag_demographics_earnings.parquet": "5ab5748c8f5a5ab793ad6b5464924fb0d639758bda108b5d84e2d5c1173c330a",
+    "data/intermediate/cps_morg_ag_wages.parquet": "116283efb025d02fdfe57db013f41716adbdd84bd2f0238e7d541279c8df2511",
+    "data/intermediate/acs_ag_wages_nativity_micro.parquet": "97d744468878dee7a745787549979f739f7976db6a21bf35cf4583cb2947fb18",
+    "data/processed/county_year_panel.parquet": "4e2e56d0884715ea0ff26b8251339c18748cc1966692a5ab0eac31171cf51b92",
+    "data/intermediate/aewr_rate_schedule.parquet": "42f309c7d63e79fe857c744295ddd9ad95942eeae62bc8e88632f09241b2d75b",
+    "data/intermediate/aewr_occupation_skill_rates.parquet": "c8d952ac670b4874a67cbdbd63247e2dcace491ba824e1e96f2ab4602fe3175d",
+    "data/intermediate/state_real_minwages.parquet": "14fe913b890c591218b8efab352cfc0db9e7b6d5c2fd1bc956699749cf244cde",
+    "code/designs/ag_wages/sources/domestic_wage_exposure_frozen.csv": "848295a07cd1a5d21a91d115c9a1ee958d1bab7935799da6e15764b10b865669",
+    "code/designs/ag_wages/sources/ui_h2a_statutes_verified.json": "1114fd3292fe3627c59e29cee7ef1c4fbb653b4568f99bce4d31bc86bd7b4551"
+  },
+  "code_hashes": {
+    "code/designs/ag_wages/01_estimate_qcew_2026q2.R": "62b2ca2a9d36085e555e19e7287b8e8b39e6cc49ed0680300d3c6cafa114f2a4",
+    "code/designs/ag_wages/02_estimate_cps_morg.R": "03994450689760ce7b09a68df2885e5f81b9bad3ffb24be67b390a74bda02731",
+    "code/designs/ag_wages/03_estimate_qwi_demographics.R": "50e647687bd4cbf39f6521e960edc4846c9930232f0944b2fcac46642cfd6513",
+    "code/designs/ag_wages/04_estimate_acs_nativity.R": "1ffc36f23fc97d935b36262583b3b2b9c119342b8b183ce7e622c92ef95cfd04",
+    "code/designs/ag_wages/05_validate_and_report.R": "28137916e007c5dabd622af9056040c9068e8926b1067ff04b343a437ddddc8a",
+    "code/designs/ag_wages/AGENTS.md": "15c50ba9621c6ef29db7aadf34e69021fcfa9aea04bffb94c9f54b3c22cdbaad",
+    "code/designs/ag_wages/design.json": "2df169edaef11c14bd1b9a7303459921f71df249de6afff3f1fa3e959bf05ac1",
+    "code/designs/ag_wages/helpers.R": "e0ce2c72bed16f7f273465db8552d7f051904ebf6bb872fc791569cf2a6e27f6",
+    "code/designs/ag_wages/README.md": "15b46d316cafbaa6b1bf4c03c8b034aa4064dcf7ad440cadad8ee43e296e0e89",
+    "code/designs/ag_wages/sources/domestic_wage_exposure_frozen.csv": "848295a07cd1a5d21a91d115c9a1ee958d1bab7935799da6e15764b10b865669",
+    "code/designs/ag_wages/sources/ui_h2a_statutes_verified.json": "1114fd3292fe3627c59e29cee7ef1c4fbb653b4568f99bce4d31bc86bd7b4551",
+    "scripts/run_ag_wages.sh": "309c9f21451d1e11e386b7ba2315e307a8015220b1340d8565bf191cdb3dd626"
+  },
+  "outputs": {
+    "acs_nativity_deletions.csv": {
+      "path": "outputs/tables/ag_wages/acs_nativity_deletions.csv",
+      "sha256": "86d200037157a672e318d7c88cd2e1be692b2d6bd0f66ba8ab436023718d679c",
+      "bytes": 256892
+    },
+    "acs_nativity_estimates.csv": {
+      "path": "outputs/tables/ag_wages/acs_nativity_estimates.csv",
+      "sha256": "17584ac58bc287657501e8bc7d24a676d408e61c262085f899d34e9aabefeb3b",
+      "bytes": 15859
+    },
+    "acs_nativity_pretrends.csv": {
+      "path": "outputs/tables/ag_wages/acs_nativity_pretrends.csv",
+      "sha256": "ad9a872abdbf8ba40dadd8c6f82343195348ec2492eb3cf4c39ba7f87fe3d587",
+      "bytes": 561
+    },
+    "acs_nativity_sample_audit.csv": {
+      "path": "outputs/tables/ag_wages/acs_nativity_sample_audit.csv",
+      "sha256": "050036d1d56b9e65f914ab5844a41444d8246cf931177db220426046cca5b6c9",
+      "bytes": 915
+    },
+    "ag_wages_validation_checks.csv": {
+      "path": "outputs/tables/ag_wages/ag_wages_validation_checks.csv",
+      "sha256": "3874bdd55b65a6319728f1da0f404016a20ee2ecbbb0c95ace06e9eaf1d5bea4",
+      "bytes": 1107
+    },
+    "cps_morg_deletions.csv": {
+      "path": "outputs/tables/ag_wages/cps_morg_deletions.csv",
+      "sha256": "0a202c26159ab0c319f5e0614ec0b3d58725103fd360dbbaba72e458acd9f888",
+      "bytes": 828035
+    },
+    "cps_morg_estimates.csv": {
+      "path": "outputs/tables/ag_wages/cps_morg_estimates.csv",
+      "sha256": "26c0d32e3a37c2e7b43cc3f342c04edae40e7bd8bafd3f6a6451d26af22b3459",
+      "bytes": 27346
+    },
+    "cps_morg_event_study.csv": {
+      "path": "outputs/tables/ag_wages/cps_morg_event_study.csv",
+      "sha256": "2762a6aba9113cc978e9893fbca88aa4c84cef2c983209f359c817587a1e1ce2",
+      "bytes": 27197
+    },
+    "cps_morg_sample_audit.csv": {
+      "path": "outputs/tables/ag_wages/cps_morg_sample_audit.csv",
+      "sha256": "bc10021264d9fabb7cfea16dcbcc998539ba2544eaa0d4976ac58f380b875ade",
+      "bytes": 690
+    },
+    "qcew_2026q2_coverage.csv": {
+      "path": "outputs/tables/ag_wages/qcew_2026q2_coverage.csv",
+      "sha256": "48622605c9adf90ee0cd41d54fe048e39fbcf3ebf6d39d342698f9df45b634ea",
+      "bytes": 6092
+    },
+    "qcew_2026q2_deletions.csv": {
+      "path": "outputs/tables/ag_wages/qcew_2026q2_deletions.csv",
+      "sha256": "8e5bd6d0a65a2c6372dc879cec047dc7e5028dd9a7cef029504f5fc21718af9a",
+      "bytes": 950442
+    },
+    "qcew_2026q2_estimates.csv": {
+      "path": "outputs/tables/ag_wages/qcew_2026q2_estimates.csv",
+      "sha256": "78c88cc9cc62e8a1d1846739ca75130d66b3b27055cf3fd6c72aef07a41066c1",
+      "bytes": 104040
+    },
+    "qcew_2026q2_suppression_audit.csv": {
+      "path": "outputs/tables/ag_wages/qcew_2026q2_suppression_audit.csv",
+      "sha256": "c8844a78ead06189d3b1d043240902f2a27df5c5be0cbb3263297460a20055b9",
+      "bytes": 1185
+    },
+    "qwi_demographics_coverage.csv": {
+      "path": "outputs/tables/ag_wages/qwi_demographics_coverage.csv",
+      "sha256": "d89187cb92df1de1c9ac761114f188b7c8026f35deb0d891a25fb1e15a9a5541",
+      "bytes": 5859
+    },
+    "qwi_demographics_deletions.csv": {
+      "path": "outputs/tables/ag_wages/qwi_demographics_deletions.csv",
+      "sha256": "0d89f3418ca3734cc0d588e7aa710d46655d9e914a20593c5716c6b44fb16f45",
+      "bytes": 2418073
+    },
+    "qwi_demographics_estimates.csv": {
+      "path": "outputs/tables/ag_wages/qwi_demographics_estimates.csv",
+      "sha256": "03b98ff00080ccf3751245381dd7b225256d7034204a3ddc54c39a639de29763",
+      "bytes": 149203
+    },
+    "qwi_demographics_pretrends.csv": {
+      "path": "outputs/tables/ag_wages/qwi_demographics_pretrends.csv",
+      "sha256": "9b13bc0bea46c034786fedeec9c71c17ce8cf666509025425622fb2293064504",
+      "bytes": 1931
+    },
+    "ui_h2a_statutes_verified.csv": {
+      "path": "outputs/tables/ag_wages/ui_h2a_statutes_verified.csv",
+      "sha256": "f31752f07a15a605f3d19ea1a2b15fc956dd1cbe4e3c391de67e66c476bb5bb8",
+      "bytes": 3333
+    },
+    "table_ag_wages_qcew_2026q2.tex": {
+      "path": "outputs/tables/table_ag_wages_qcew_2026q2.tex",
+      "sha256": "b2c3fc4e3495f3990813d584e849ba40f1b6fa81e09c1842c3a921b53a788f54",
+      "bytes": 3733
+    },
+    "table_ag_wages_cps_morg.tex": {
+      "path": "outputs/tables/table_ag_wages_cps_morg.tex",
+      "sha256": "1980107874d1c07cbc742ae216042a618e2bd4266816facb0db11f12368fa614",
+      "bytes": 3234
+    },
+    "table_ag_wages_qwi_acs.tex": {
+      "path": "outputs/tables/table_ag_wages_qwi_acs.tex",
+      "sha256": "14603d3826e8611e97528bdbdb5040eda06b7daeb22ca99435613cfd47d3c857",
+      "bytes": 4631
+    },
+    "fig_ag_wages_qcew_quarters.pdf": {
+      "path": "outputs/figures/fig_ag_wages_qcew_quarters.pdf",
+      "sha256": "0117e1095fdba7dcc32e299c9f16ca34769c30c5b3f62fa38975485d037b79c2",
+      "bytes": 8410
+    },
+    "fig_ag_wages_qcew_quarters.png": {
+      "path": "outputs/figures/fig_ag_wages_qcew_quarters.png",
+      "sha256": "65e81e97158c1fc6f0f8de84bccbd52ea855b0b0cde263633bb3227c39e3e1df",
+      "bytes": 289831
+    },
+    "fig_ag_wages_cps_event.pdf": {
+      "path": "outputs/figures/fig_ag_wages_cps_event.pdf",
+      "sha256": "c952713edb5a42fba15b2cc36396917fd59c1173b0ab32b22e176c29b3e41112",
+      "bytes": 9481
+    },
+    "fig_ag_wages_cps_event.png": {
+      "path": "outputs/figures/fig_ag_wages_cps_event.png",
+      "sha256": "116f52de598f6db47ab9e3e9e34243ebc039db4cd75f32c2c7ba116b6e1ad56a",
+      "bytes": 302308
+    },
+    "fig_ag_wages_qwi_acs_decomp.pdf": {
+      "path": "outputs/figures/fig_ag_wages_qwi_acs_decomp.pdf",
+      "sha256": "02d663cc36cd98618acd9269947b181857a8e6a648163bfdd0cabfbab98bf3a7",
+      "bytes": 8060
+    },
+    "fig_ag_wages_qwi_acs_decomp.png": {
+      "path": "outputs/figures/fig_ag_wages_qwi_acs_decomp.png",
+      "sha256": "2aeab9c63fdb90ae1ff29ff1bf901439f8ccb154e6e29b539aeaf0e4b078efc8",
+      "bytes": 336676
+    },
+    "ag_wages.md": {
+      "path": "outputs/reports/ag_wages.md",
+      "sha256": "760fcfa882b82ff4324a9b692ec09c4fe762303bfc2c1dc421c6e3cc98221740",
+      "bytes": 26140
+    }
+  }
+}

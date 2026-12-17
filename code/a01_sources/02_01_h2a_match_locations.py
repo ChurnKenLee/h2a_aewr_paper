@@ -567,10 +567,14 @@ def _(pl):
     remove_cols_dict[2018] = ["CASE_NUMBER", "PRIMARY/SUB"]
     add_cols_dict[2019] = ["CASE_NUMBER", "PRMARY/SUB"]
     remove_cols_dict[2019] = ["CASE_NO", "PRIMARY_SUB"]
-    # FLAG-era files rename the receipt date and add emergency-filing and
-    # piece-rate fields.  The harmonized names below remain stable.
+    # FLAG-era files rename the receipt date and add emergency-filing,
+    # piece-rate, and job-order requirement fields.  The harmonized names below
+    # remain stable (FY2021 temporarily labels ADDITIONAL_JOB_REQUIREMENTS as
+    # SPECIAL_REQUIREMENTS).
     add_cols_dict[2020] = [
+        "ADDITIONAL_JOB_REQUIREMENTS",
         "ANTICIPATED_NUMBER_OF_HOURS",
+        "DRIVER_REQUIREMENTS",
         "EMERGENCY_FILING",
         "EMPLOYER_ADDRESS_1",
         "EMPLOYER_ADDRESS_2",
@@ -588,6 +592,7 @@ def _(pl):
         "TOTAL_WORKERS_NEEDED",
         "TYPE_OF_EMPLOYER_APPLICATION",
         "WAGE_OFFER",
+        "WORK_EXPERIENCE_MONTHS",
     ]
     remove_cols_dict[2020] = [
         "BASIC_NUMBER_OF_HOURS",
@@ -605,6 +610,10 @@ def _(pl):
         "REQUESTED_END_DATE_OF_NEED",
         "REQUESTED_START_DATE_OF_NEED",
     ]
+    add_cols_dict[2021] = ["SPECIAL_REQUIREMENTS"]
+    remove_cols_dict[2021] = ["ADDITIONAL_JOB_REQUIREMENTS"]
+    add_cols_dict[2022] = ["ADDITIONAL_JOB_REQUIREMENTS"]
+    remove_cols_dict[2022] = ["SPECIAL_REQUIREMENTS"]
     add_cols_dict[2024] = ["AG_ASSN_OR_AGENCY_STATUS", "EMPLOYER_FEIN"]
     return add_cols_dict, mutate_list, remove_cols_dict, s_map
 
@@ -743,6 +752,10 @@ def _():
         "H2A_LABOR_CONTRACTOR": "h2a_labor_contractor",
         "EMERGENCY_FILING": "emergency_filing",
         "AG_ASSN_OR_AGENCY_STATUS": "ag_association_or_agency",
+        "WORK_EXPERIENCE_MONTHS": "work_experience_months",
+        "DRIVER_REQUIREMENTS": "driver_requirements",
+        "ADDITIONAL_JOB_REQUIREMENTS": "additional_job_requirements",
+        "SPECIAL_REQUIREMENTS": "additional_job_requirements",
     }
 
     # Common names in Addendum B files

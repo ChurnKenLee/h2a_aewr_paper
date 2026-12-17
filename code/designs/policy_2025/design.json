@@ -150,8 +150,22 @@
     "wage": 347,
     "quantity": 79,
     "mechanisms": 96,
-    "earnings_pre": 135,
-    "earnings_interim_without_QWI": 46
+    "skill_notch": 42
+  },
+  "skill_notch": {
+    "amendment_date": "2026-11-27",
+    "record": "history/skill_notch_amendment_2026_11_27.json",
+    "upstream_integration_record": "history/upstream_disclosure_integration_2026_11_29.json",
+    "status": "Post-inspection Amendment 3 audit reading work_experience_months directly from upstream h2a_disclosure_records.parquet; not a preregistration",
+    "unit": "continuing R7 filer-state-occupation cells (FY2025-FY2026 + matched FY2024-FY2025 placebos) and FY2022-FY2026 field H-2A cases",
+    "panels": [
+      "P1_waterfall_and_skill_tiers: mechanical scope waterfall (0.623 -> 0.716 -> 0.719) plus actual FY2026 Skill-I (exp1 <= 2 mo) and Skill-II (exp1 >= 3 mo) tier-conditional pass-through",
+      "P2_contractor_intermediation: direct growers vs H-2ALC contractors with State FE, State + SOC FE, firm-size/exp0 controls, equal-weight comparator, Skill-I mediation check, and FY2024-FY2025 placebo",
+      "P3_experience_notch_shaving: 3-month -> <=2-month bunching regressions on state Skill-II-minus-I notch (honest null preserved) and within-state contractor gap (equal and position weights) + placebos",
+      "P4_clean_null_behavioral_checks: 2008-2024 program tenure gradient and multi-state firm cross-state pay-compression spillover + placebos"
+    ],
+    "multiplicity": "6 declared primary FY2026 hypotheses (P1, P2, P4, C2, N5, N8) adjusted jointly via Holm step-down p-values (p_holm_family)",
+    "inference": "Exact delete-one-state jackknife (CV3J, t(G-1)) primary; state-clustered CRV1 secondary"
   },
   "mechanisms": {
     "amendment_date": "2026-11-26",
@@ -244,7 +258,7 @@
       "original_sha256": "b9b0532f6b823946b684334db02218011173b12acce868375072678836884fac"
     }
   ],
-  "scope": "Current wage-offer, Track 1 county quantity response, FY2026 Q4 mechanism heterogeneity, and covered crop earnings analyses; 2013 shutdown excluded; historical county decomposition and utilization/power exercises remain archived references",
+  "scope": "Current H-2A wage-offer, Track 1 county quantity response, FY2026 Q4 mechanism heterogeneity, and skill-tier experience notch / pass-through decomposition analyses; covered crop earnings superseded by code/designs/ag_wages (history/earnings_supersession_2026_12_09.json); 2013 shutdown excluded; historical county decomposition and utilization/power exercises remain archived references",
   "vintage_update": {
     "date": "2026-11-25",
     "record": "history/vintage_update_2026_11_25.json",
@@ -257,5 +271,14 @@
   "mechanisms_amendment": {
     "date": "2026-11-26",
     "record": "history/mechanisms_amendment_2026_11_26.json"
+  },
+  "skill_notch_amendment": {
+    "date": "2026-11-27",
+    "record": "history/skill_notch_amendment_2026_11_27.json"
+  },
+  "earnings_supersession": {
+    "date": "2026-12-09",
+    "record": "history/earnings_supersession_2026_12_09.json",
+    "superseded_by": "code/designs/ag_wages"
   }
 }

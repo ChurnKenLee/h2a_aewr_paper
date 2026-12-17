@@ -70,17 +70,13 @@ def _(Path, ROOT, branch, digest, os, shutil, subprocess, vintage, work):
 
 @app.cell
 def _(ROOT, UTC, datetime, json, reused, vintage, work):
-    (work / "earnings_pre_inputs.json").write_text(json.dumps([
-        {**entry, "file": str(ROOT / entry["path"]), "mode": "pre"}
-        for entry in vintage["inputs"] if entry["path"].startswith("data/raw/qcew/")
-    ], indent=2))
     (work / "inputs.json").write_text(json.dumps({
         "recorded_at": datetime.now(UTC).isoformat(),
         "design": "policy_2025_v1",
         "inputs": vintage["inputs"],
         "reused": reused,
         "outcomes_previously_inspected": True,
-        "vintage": "FY2026 Q4 baseline (2026-11-21 update; 2026-11-25 unified minimum-wage vintage update): full-fiscal-year wage window, exposure unchanged from 2026-11-21, unified A01 FRED state minimum wages",
+        "vintage": "FY2026 Q4 baseline (2026-11-21 update; 2026-11-25 unified minimum-wage update; 2026-11-29 upstream requirement integration; 2026-12-09 covered-earnings supersession by code/designs/ag_wages)",
         "project_root": str(ROOT),
     }, indent=2))
     print(f"Verified {len(vintage['inputs'])} source inputs; reused {len(reused)} declared caches")

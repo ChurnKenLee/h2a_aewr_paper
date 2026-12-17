@@ -1,0 +1,42 @@
+\begin{table}[!htbp]
+\centering
+\caption{2025 Statewide AEWR Rule: Skill-Tier Experience Notch, Pass-Through Decomposition, and Contractor Intermediation (FY2025--FY2026)}
+\label{tab:policy_2025_skill_notch}
+\small
+\begin{tabular}{lcccccc}
+\toprule
+Specification & Weight & Estimate & JK SE & 95\% JK CI & Holm $p$ & $N$ \\
+\midrule
+\multicolumn{7}{l}{\textit{Panel A: Mechanical \& Skill-Tier Pass-Through Waterfall (Former-Region FE, $\Delta w$ on Statutory Cut)}} \\
+Baseline production sample (all continuing R7 cells) & Base hrs & 0.623*** & [0.100] & [0.422, 0.824] & --- & 13,463 \\
++ Receipt $\ge$ Oct 2, single-state, common field SOCs & Base hrs & 0.716*** & [0.089] & [0.537, 0.894] & --- & 10,865 \\
++ Drop 7 states where ag.\ min.\ wage binds (39 states) & Base hrs & 0.719*** & [0.090] & [0.535, 0.902] & --- & 9,927 \\
+Actual FY26 Skill I ($\text{exp}_1 \le 2$ mo) on Skill-I cut$^{\dagger}$ & Base hrs & 0.850*** & [0.050] & [0.749, 0.951] & 0.000 & 6,163 \\
+Actual FY26 Skill I ($\text{exp}_1 \le 2$ mo) \& at FY25 AEWR$^{\dagger}$ & Base hrs & 0.904*** & [0.042] & [0.820, 0.989] & 0.000 & 4,372 \\
+Actual FY26 Skill II ($\text{exp}_1 \ge 3$ mo) on Skill-II cut$^{\dagger}$ & Base hrs & 1.005*** & [0.181] & [0.638, 1.372] & 0.000 & 3,678 \\
+Actual FY26 Skill II ($\text{exp}_1 \ge 3$ mo) on misspec.\ Skill-I cut & Base hrs & 0.515*** & [0.188] & [0.136, 0.895] & --- & 3,678 \\
+\midrule
+\multicolumn{7}{l}{\textit{Panel B: Direct Growers vs.\ H-2ALC Contractors (Within-State FE \& Experience-Notch Mediation)}} \\
+Direct growers only (clean core, region FE) & Base hrs & 0.688*** & [0.080] & [0.527, 0.850] & --- & 10,204 \\
+H-2ALC contractors only (clean core, region FE) & Base hrs & 0.943*** & [0.222] & [0.494, 1.392] & --- & 661 \\
+H-2ALC $\times$ Skill-I cut (State + SOC FE, pre-Aug 3)$^{\dagger}$ & Base hrs & 0.344** & [0.164] & [0.011, 0.677] & 0.087 & 9,575 \\
+H-2ALC $\times$ Skill-I cut (State FE, equal weights) & Equal & 0.027 & [0.143] & [-0.263, 0.317] & --- & 9,575 \\
+H-2ALC $\times$ Skill-I cut (+ size $\ln h_0$ \& pre-IFR exp controls) & Base hrs & 0.307** & [0.133] & [0.037, 0.577] & --- & 9,575 \\
+H-2ALC $\times$ Skill-I cut (conditioning on FY26 $\text{exp}_1 \le 2$ mo) & Base hrs & 0.081 & [0.062] & [-0.043, 0.206] & --- & 6,163 \\
+Placebo FY2024--FY2025: H-2ALC $\times$ Skill-I cut (State FE) & Base hrs & -0.059 & [0.036] & [-0.132, 0.015] & --- & 10,256 \\
+\midrule
+\multicolumn{7}{l}{\textit{Panel C: 3-Month $\rightarrow$ $\le$2-Month Experience Shaving \& Ruled-Out Behavioral Channels}} \\
+Pr(shave $\ge 3$ mo $\rightarrow \le 2$ mo): H-2ALC gap (State + SOC FE)$^{\dagger}$ & Equal & 0.116*** & [0.024] & [0.068, 0.164] & 0.000 & 7,572 \\
+Pr(shave $\ge 3$ mo $\rightarrow \le 2$ mo): H-2ALC gap (pos.-weighted) & Base pos & 0.058 & [0.053] & [-0.048, 0.165] & --- & 7,572 \\
+Placebo FY2024--FY2025: H-2ALC shaving gap (State + SOC FE) & Equal & 0.023 & [0.015] & [-0.008, 0.053] & --- & 7,296 \\
+Pr(shave $\ge 3$ mo $\rightarrow \le 2$ mo) on state Skill-II$-$I notch$^{\dagger}$ & Equal & -0.045 & [0.052] & [-0.151, 0.061] & 0.397 & 7,572 \\
+Firm-size gradient: $\ln h_0 \times$ Skill-I cut (State + SOC FE) & Base hrs & -0.002 & [0.031] & [-0.065, 0.061] & --- & 9,575 \\
+2008--2024 program tenure: $\ln(1+\text{yrs}) \times$ cut (State FE) & Base hrs & -0.017 & [0.043] & [-0.104, 0.069] & --- & 10,865 \\
+Multi-state firm spillover: leave-own-state dose (State FE) & Base hrs & -0.068 & [0.107] & [-0.283, 0.147] & --- & 2,024 \\
+\bottomrule
+\end{tabular}
+\begin{minipage}{0.96\linewidth}
+\vspace{0.4em}\footnotesize
+\textit{Notes:} Post-inspection Amendment 3 audit on continuing R7 filer--state--occupation cells reading \texttt{work\_experience\_months} directly from upstream \texttt{h2a\_disclosure\_records.parquet}. Primary inference is exact delete-one-state jackknife (CV3J, $t(G-1)$). $^{\dagger}$Marks the 6 declared primary FY2026 hypotheses jointly adjusted via Holm step-down $p$-values (column 6). Panel A conditions on actual FY2026 stated experience ($\text{exp}_1 \le 2$ mo for Skill I vs.\ $\ge 3$ mo for Skill II) to show tier-conditional pass-through; Panel B reports both hours-weighted and equal-weighted contractor interactions transparently; Panel C retains honest nulls on the cross-state notch slope, firm size, tenure, and multi-state pay compression. $^{*}p<0.10$, $^{**}p<0.05$, $^{***}p<0.01$ (unadjusted JK $p$).
+\end{minipage}
+\end{table}

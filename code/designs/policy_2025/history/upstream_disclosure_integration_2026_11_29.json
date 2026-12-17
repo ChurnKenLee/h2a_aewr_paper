@@ -1,0 +1,18 @@
+{
+  "date": "2026-11-29",
+  "authorization": [
+    "User, 2026-11-29: Instructed integrating the three job-order requirement fields (WORK_EXPERIENCE_MONTHS, DRIVER_REQUIREMENTS, ADDITIONAL_JOB_REQUIREMENTS) directly into upstream source code and artifacts to eliminate duplicate workbook extraction, retiring standalone 02_06_h2a_case_requirements.py and h2a_case_requirements.parquet, and patching the unclipped $18.08 / +$4.57/hr skill-notch caption prose to match the clean published table ($13.28 at 2 mo vs. $17.32 at 3 mo, +$4.04/hr)."
+  ],
+  "timing": "Post-inspection upstream schema consolidation only; no empirical specification, sample, estimator, weight, or fixture value is modified.",
+  "lineage": {
+    "previous_amendment": "history/skill_notch_amendment_2026_11_27.json",
+    "previous_vintage_update": "history/vintage_update_2026_11_25.json"
+  },
+  "inputs": "Removes retired data/intermediate/h2a_case_requirements.parquet from sources/input_vintage.json (25 -> 24 pinned inputs) and updates the two upstream H-2A Parquet digests after integrating work_experience_months, driver_requirements, and additional_job_requirements (harmonizing FY2021 SPECIAL_REQUIREMENTS) into code/a01_sources/02_01_h2a_match_locations.py and rebuilding 02_03_h2a_assign_worksite_counties.py: data/intermediate/h2a_disclosure_records.parquet (1ea7a2969e13ff62c787178f5d3bf61b6558f1919a04dc29e0d18b334b16e7dc -> 30a3e9ced1e4cbe260f7ebdb28290e02ecae7a82ae2fab70f7fa9cae1a2a71ec) and data/intermediate/h2a_with_fips.parquet (1ab3ad4dfa2d57f73237e7f446ff7090e479053731e584d2b19dc449490c665b -> 5067724976ed6395db0904f8cd30a1fa629b1d95b1d5b6c1e44b022247324e28). All 22 other pinned inputs and all 3 reusable_caches remain byte-identical.",
+  "changes": {
+    "upstream_integration": "code/a01_sources/02_01_h2a_match_locations.py now extracts WORK_EXPERIENCE_MONTHS, DRIVER_REQUIREMENTS, and ADDITIONAL_JOB_REQUIREMENTS (with FY2021 SPECIAL_REQUIREMENTS harmonized to additional_job_requirements) for FY2020-FY2026 Q4 directly into h2a_disclosure_records.parquet and passes them through 02_03_h2a_assign_worksite_counties.py into h2a_with_fips.parquet; verified 0 mismatches across all 111,364 FY2022-FY2026 cases against retired h2a_case_requirements.parquet before removal.",
+    "consumer_update": "code/designs/policy_2025/11c_estimate_skill_notch.R reads work_experience_months directly from h2a_disclosure_records.parquet, updates its table footnote, and patches the fig_policy_2025_skill_notch caption from +$4.57/hr to +$4.04/hr ($13.28 at 2 mo vs. $17.32 at 3 mo). code/designs/policy_2025/08_report.R aligns prose to the integrated input and published Skill-II estimate (1.005).",
+    "reference_ledgers": "All 745 validated fixture rows (347 wage, 79 Track 1 quantity, 96 mechanism heterogeneity, 42 skill_notch, 135 pre-policy earnings, 46 interim earnings) remain completely untouched and verified at 1e-10 tolerance."
+  },
+  "not_changed": "All 6 frozen reference fixtures under tests/fixtures/, all stages 00 through 11b, helpers.R, interim_helpers.R, tests/check_interim.R, sources/domestic_wage_exposure_frozen.csv, and sources/ui_classification_review.json are untouched."
+}
