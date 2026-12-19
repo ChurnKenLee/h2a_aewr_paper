@@ -1,0 +1,8 @@
+metric,value
+post_rule_cases,21739.0
+post_rule_workers,414643.0
+share_workers_two_tier_labeled_line,0.19477719387521314
+share_workers_two_tier_line_or_text,0.22312688264362354
+labeled_line_cases,2850.0
+share_labeled_lines_at_published_h2a_rate,0.628421052631579
+share_labeled_lines_matched_us_h2a_pair,0.604561403508772
