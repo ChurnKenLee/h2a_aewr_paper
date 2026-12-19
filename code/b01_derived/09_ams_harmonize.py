@@ -1,6 +1,9 @@
 # Purpose: Build design-neutral harmonized USDA AMS produce price and movement
 # panels across Shipping Point FOB, Terminal Market, Movement, and FVWRETAIL
 # (2004-2026) with canonical string state FIPS and complete provenance audits.
+# Shipping Point rows keep the reporter's appearance/quality/condition
+# descriptors and supply/demand/market tone; Terminal weekly SKU rows keep
+# counts of quotes carrying each descriptor class. Neither enters `sku_key`.
 # Inputs: data/raw/mymarketnews_reports/ and
 #         data/intermediate/cache/mymarketnews_reports_manifest.parquet.
 # Outputs: data/intermediate/ams_shipping_point_daily.parquet,
@@ -171,6 +174,12 @@ def _(
         "env",
         "storage",
         "season",
+        "appear",
+        "quality",
+        "cond",
+        "supply_tone_comments",
+        "demand_tone_comments",
+        "market_tone_comments",
         "low_price",
         "high_price",
         "mostly_low_price",
@@ -219,6 +228,14 @@ def _(
             normalize_token_expr("storage", "storage"),
             normalize_token_expr("basis_of_sale", "basis_of_sale"),
             normalize_token_expr("season", "season"),
+            # Reporter descriptors and tone: blank and "N/A" both become "N/A".
+            # They describe the lot or the day's market and never enter sku_key.
+            normalize_token_expr("appear", "appearance_norm"),
+            normalize_token_expr("quality", "quality_norm"),
+            normalize_token_expr("cond", "condition_norm"),
+            normalize_token_expr("supply_tone_comments", "supply_tone"),
+            normalize_token_expr("demand_tone_comments", "demand_tone"),
+            normalize_token_expr("market_tone_comments", "market_tone"),
         )
         .filter(pl.col("report_date").is_not_null())
         .with_columns(
@@ -302,6 +319,12 @@ def _(
                 "mostly_high",
                 "price_basis",
                 "has_valid_price",
+                "appearance_norm",
+                "quality_norm",
+                "condition_norm",
+                "supply_tone",
+                "demand_tone",
+                "market_tone",
             ]
         )
         .sort(["report_date", "slug_id", "district_raw", "sku_key"])
@@ -335,6 +358,17 @@ def _(
         "max_date": str(sp_out["report_date"].max()),
         "commodities": sp_out["commodity"].n_unique(),
         "skus": sp_out["sku_key"].n_unique(),
+        "descriptor_row_counts": {
+            _c: int((sp_out[_c] != "N/A").sum())
+            for _c in [
+                "appearance_norm",
+                "quality_norm",
+                "condition_norm",
+                "supply_tone",
+                "demand_tone",
+                "market_tone",
+            ]
+        },
         "geo_type_counts": {
             r["origin_geo_type"]: int(r["len"])
             for r in sp_out.group_by("origin_geo_type").len().iter_rows(named=True)
@@ -386,11 +420,33 @@ def _(
         "origin",
         "district",
         "environment",
+        "appearance",
+        "quality",
+        "condition",
         "low_price",
         "high_price",
         "mostly_low_price",
         "mostly_high_price",
     ]
+    # Reporter descriptor classes counted per weekly SKU row. "Below" is the
+    # Fair/Ordinary/Poor rungs of the AMS scale; "above" is Good/Fine/Premium.
+    # Holdovers (unsold stock carried from an earlier day) is its own condition.
+    tm_descriptor_counts = {
+        "n_appearance_fine": pl.col("appearance_norm") == "Fine Appearance",
+        "n_appearance_below": pl.col("appearance_norm").is_in(
+            ["Fair Appearance", "Ordinary Appearance", "Poor Appearance"]
+        ),
+        "n_quality_above": pl.col("quality_norm").is_in(
+            ["Good Quality", "Fine Quality", "Premium Quality"]
+        ),
+        "n_quality_below": pl.col("quality_norm").is_in(
+            ["Fair Quality", "Ordinary Quality", "Poor Quality"]
+        ),
+        "n_condition_below": pl.col("condition_norm").is_in(
+            ["Fair Condition", "Ordinary Condition", "Poor Condition"]
+        ),
+        "n_holdovers": pl.col("condition_norm") == "Holdovers",
+    }
     _unit_norm, _price_scale = normalize_unit_sales_expr("unit_sales")
     core_hub_keys = {f"{c}|{s}" for c, s in BALANCED_CORE_TERMINAL_HUBS}
 
@@ -453,6 +509,9 @@ def _(
                 normalize_token_expr("environment", "environment_norm"),
                 normalize_token_expr("storage", "storage"),
                 normalize_token_expr("repack", "repack"),
+                normalize_token_expr("appearance", "appearance_norm"),
+                normalize_token_expr("quality", "quality_norm"),
+                normalize_token_expr("condition", "condition_norm"),
             )
             .filter(pl.col("report_date").is_not_null())
         )
@@ -558,6 +617,10 @@ def _(
                 .sum()
                 .cast(pl.Int32)
                 .alias("n_mostly_mid"),
+                *[
+                    _flag.sum().cast(pl.Int32).alias(_name)
+                    for _name, _flag in tm_descriptor_counts.items()
+                ],
             )
         )
         tm_weekly_years.append(_wk)
@@ -601,6 +664,7 @@ def _(
             pl.col("sum_price_mid").sum().alias("sum_price_mid"),
             pl.col("median_price").mean().alias("median_price"),
             pl.col("n_mostly_mid").sum().alias("n_mostly_mid"),
+            *[pl.col(_name).sum().alias(_name) for _name in tm_descriptor_counts],
         )
         .with_columns(
             (pl.col("sum_log_price") / pl.col("n_quotes")).alias("mean_log_price"),
@@ -620,6 +684,9 @@ def _(
         "ams_terminal_market_sku_weekly",
     )
     assert_geo_columns(tm_out, ["state_fips"], allow_null=["state_fips"])
+    for _name in tm_descriptor_counts:
+        if tm_out.filter(pl.col(_name) > pl.col("n_quotes")).height > 0:
+            raise ValueError(f"{_name} exceeds n_quotes in ams_terminal_market_sku_weekly.")
     write_parquet_atomic(tm_out, outputs["terminal_weekly"])
 
     tm_geo_audit = (
@@ -652,6 +719,9 @@ def _(
         "max_date": str(tm_out["week_max_date"].max()),
         "commodities": tm_out["commodity"].n_unique(),
         "skus": tm_out["sku_key"].n_unique(),
+        "descriptor_quote_counts": {
+            _name: int(tm_out[_name].sum()) for _name in tm_descriptor_counts
+        },
         "geo_type_counts": {
             r["origin_geo_type"]: int(r["n_rows"])
             for r in tm_geo_audit.group_by("origin_geo_type")

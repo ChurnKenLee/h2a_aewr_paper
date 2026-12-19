@@ -1,7 +1,9 @@
 # Purpose: Construct predetermined seasonal origin-exposure matrices (2019-2024)
 # and harmonized monthly analysis panels across AMS FOB, Terminal Market,
-# Movement, FVWRETAIL, BLS PPI, and BLS Average Price (2008-2026) for estimating
-# food/crop price elasticities w.r.t. the AEWR.
+# Movement, FVWRETAIL, BLS PPI, and BLS Average Price (2004-2026) for estimating
+# food/crop price elasticities w.r.t. the AEWR. Panels start at the first year
+# of the cached AMS and BLS sources (2004; FVWRETAIL begins 2007-09); 2009 keeps
+# its prices but has a null wage floor because the canonical 2009 AEWR is null.
 # Inputs: data/intermediate/ams_*.parquet, data/intermediate/bls_*_food_prices.parquet,
 #         data/intermediate/aewr.parquet, aewr_occupation_skill_rates.parquet,
 #         state_real_minwages.parquet, data/processed/county_year_panel.parquet,
@@ -36,6 +38,10 @@ def _(CODE, PROCESSED, json, pl):
     xwalk_path = design_dir / "sources" / "crop_crosswalk.csv"
     out_dir = PROCESSED / "food_prices"
     out_dir.mkdir(parents=True, exist_ok=True)
+
+    # First calendar year of every panel and wage-floor grid: the first year
+    # held by the cached AMS (MARS) and BLS intermediates.
+    panel_start_year = 2004
 
     xwalk = pl.read_csv(xwalk_path, infer_schema_length=0).fill_null("")
 
@@ -123,6 +129,7 @@ def _(CODE, PROCESSED, json, pl):
         hub_to_bls_region,
         hub_to_retail_region,
         out_dir,
+        panel_start_year,
         ppi_map,
         retail_map,
         write_json_atomic,
@@ -139,10 +146,11 @@ def _(
     assert_unique,
     dt,
     out_dir,
+    panel_start_year,
     pl,
     write_parquet_atomic,
 ):
-    # --- 1. State Statutory Effective Wage Floors (2008-2026) & State H-2A Intensity ---
+    # --- 1. State Statutory Effective Wage Floors (2004-2026) & State H-2A Intensity ---
     aewr = pl.read_parquet(INTERMEDIATE / "aewr.parquet").select(
         ["state_fips", "year", pl.col("aewr").alias("aewr_fls")]
     )
@@ -247,11 +255,11 @@ def _(
     assert_unique(state_oct25_shocks, ["state_fips"], "state_oct25_shocks")
     assert_geo_columns(state_oct25_shocks, ["state_fips"])
 
-    # Monthly time-varying state effective floor (2008-01..2026-12; 2009 stays null per AEWR-001)
+    # Monthly time-varying state effective floor (2004-01..2026-12; 2009 stays null per AEWR-001)
     ym_grid = pl.DataFrame(
         [
             {"year": y, "month": m}
-            for y in range(2008, 2027)
+            for y in range(panel_start_year, 2027)
             for m in range(1, 13)
         ]
     )
@@ -313,7 +321,7 @@ def _(
 
     print(
         f"[floors] Built state Oct 2025 shocks ({state_oct25_shocks.height} states) "
-        f"& 2008-2026 monthly floors ({state_ym.height:,} state-months)"
+        f"& {panel_start_year}-2026 monthly floors ({state_ym.height:,} state-months)"
     )
 
     return state_oct25_shocks, state_ym
@@ -327,6 +335,7 @@ def _(
     hub_to_bls_region,
     hub_to_retail_region,
     out_dir,
+    panel_start_year,
     pl,
     state_oct25_shocks,
     state_ym,
@@ -447,6 +456,30 @@ def _(
         how="vertical",
     )
 
+    # Publish the predetermined origin shares themselves (one row per crop-month
+    # and origin; all foreign origins are one row with a null state) so other
+    # work can build its own exposures from the same weights.
+    origin_shares_crop_month = shares_primary.select(
+        [
+            "canonical_crop",
+            "crop_class",
+            "crop_lifecycle",
+            "month",
+            "state_fips",
+            "is_import",
+            "share",
+            "weight_source",
+        ]
+    ).sort(["canonical_crop", "month", "is_import", "state_fips"])
+    assert_unique(
+        origin_shares_crop_month,
+        ["canonical_crop", "month", "state_fips", "is_import"],
+        "origin_shares_crop_month",
+    )
+    write_parquet_atomic(
+        origin_shares_crop_month, out_dir / "origin_shares_crop_month.parquet"
+    )
+
     # Static Oct 2, 2025 crop-month exposure
     exposure_crop_month = (
         shares_primary.join(
@@ -502,7 +535,7 @@ def _(
         exposure_crop_month, out_dir / "exposure_crop_month.parquet"
     )
 
-    # Time-varying 2008-2026 national crop-year-month log effective floor (for Rockets & Feathers)
+    # Time-varying 2004-2026 national crop-year-month log effective floor (for Rockets & Feathers)
     # Note: foreign imports have constant 0 log-floor shift (time-invariant baseline absorbed by crop x month FE).
     us_shares_only = shares_primary.filter(~pl.col("is_import"), pl.col("state_fips").is_not_null())
     exposure_crop_ym = (
@@ -531,7 +564,7 @@ def _(
             pl.DataFrame(
                 [
                     {"year": y, "month": m}
-                    for y in range(2008, 2027)
+                    for y in range(panel_start_year, 2027)
                     if y != 2009
                     for m in range(1, 13)
                 ]
@@ -561,10 +594,13 @@ def _(
         tots = agg.group_by([dest_col, "canonical_crop", "month"]).agg(
             pl.col("q").sum().alias("tot_q")
         )
-        exp = (
+        dest_shares = (
             agg.join(tots, on=[dest_col, "canonical_crop", "month"], how="left")
             .filter(pl.col("tot_q") >= 20)
             .with_columns((pl.col("q") / pl.col("tot_q")).alias("w"))
+        )
+        exp = (
+            dest_shares
             .join(
                 state_oct25_shocks.select(
                     ["state_fips", "dlog_w_us_s1", "dlog_w_h2a_s1", "state_h2a_intensity_19_24"]
@@ -589,6 +625,28 @@ def _(
             .sort([dest_col, "canonical_crop", "month"])
         )
         assert_unique(exp, [dest_col, "canonical_crop", "month"], label)
+        dest_shares = dest_shares.select(
+            [
+                dest_col,
+                "canonical_crop",
+                "crop_class",
+                "crop_lifecycle",
+                "month",
+                "state_fips",
+                "is_import",
+                pl.col("w").alias("share"),
+                pl.col("tot_q").alias("sourcing_quotes_19_24"),
+            ]
+        ).sort([dest_col, "canonical_crop", "month", "is_import", "state_fips"])
+        assert_unique(
+            dest_shares,
+            [dest_col, "canonical_crop", "month", "state_fips", "is_import"],
+            label.replace("exposure_", "origin_shares_"),
+        )
+        write_parquet_atomic(
+            dest_shares,
+            out_dir / (label.replace("exposure_", "origin_shares_") + ".parquet"),
+        )
         return exp
 
     exp_hub = build_dest_exposure(
@@ -842,6 +900,7 @@ def _(
     exp_retail_reg,
     exposure_crop_month,
     out_dir,
+    panel_start_year,
     pl,
     ppi_map,
     retail_map,
@@ -850,7 +909,7 @@ def _(
     write_json_atomic,
     write_parquet_atomic,
 ):
-    # --- 3. Build Monthly Analysis Panels Across All 4 Supply-Chain Tiers (2008-2026) ---
+    # --- 3. Build Monthly Analysis Panels Across All 4 Supply-Chain Tiers (2004-2026) ---
     exp_cols = [
         "canonical_crop",
         "month",
@@ -876,7 +935,7 @@ def _(
         ["canonical_crop", "year", "month", "log_w_eff_us_s1_t", "log_w_eff_h2a_s1_t"]
     )
 
-    # 3A. Shipping Point FOB (within-SKU monthly, 2008-2026)
+    # 3A. Shipping Point FOB (within-SKU monthly, 2004-2026)
     sp = (
         pl.read_parquet(
             INTERMEDIATE / "ams_shipping_point_daily.parquet",
@@ -894,7 +953,7 @@ def _(
                 "has_valid_price",
             ],
         )
-        .filter(pl.col("year") >= 2008, pl.col("has_valid_price"))
+        .filter(pl.col("year") >= panel_start_year, pl.col("has_valid_price"))
         .join(ams_map, on="commodity", how="inner")
         .group_by(
             [
@@ -944,7 +1003,7 @@ def _(
     )
     write_parquet_atomic(sp, out_dir / "panel_fob_sku_monthly.parquet")
 
-    # 3B. Terminal Market (10 Balanced Core Hubs, within-SKU-hub monthly, 2008-2026)
+    # 3B. Terminal Market (10 Balanced Core Hubs, within-SKU-hub monthly, 2004-2026)
     tm = (
         pl.read_parquet(
             INTERMEDIATE / "ams_terminal_market_sku_weekly.parquet",
@@ -962,7 +1021,7 @@ def _(
                 "mean_log_price",
             ],
         )
-        .filter(pl.col("year") >= 2008, pl.col("is_balanced_core_hub"))
+        .filter(pl.col("year") >= panel_start_year, pl.col("is_balanced_core_hub"))
         .join(ams_map, on="commodity", how="inner")
         .with_columns((pl.col("mean_log_price") * pl.col("n_quotes")).alias("w_lp"))
         .group_by(
@@ -1002,7 +1061,7 @@ def _(
     assert_unique(tm, ["year", "month", "hub_city", "canonical_crop", "sku_key"], "panel_terminal")
     write_parquet_atomic(tm, out_dir / "panel_terminal_hub_sku_monthly.parquet")
 
-    # 3C. Movement Quantities & Domestic Market Share (National crop-month & State-crop-month, 2008-2026)
+    # 3C. Movement Quantities & Domestic Market Share (National crop-month & State-crop-month, 2004-2026)
     # Use ams_movement_daily filtered to truck_air_boat (excluding National Rail/Piggyback
     # slug 3282 which AMS discontinued in mid-2025), and flag crops whose domestic
     # AMS Movement reporting went dark in 2025 (Oranges, Lemons, Tangerines, Grapefruit,
@@ -1023,7 +1082,7 @@ def _(
             ],
         )
         .filter(
-            pl.col("year") >= 2008,
+            pl.col("year") >= panel_start_year,
             ~pl.col("is_export"),
             pl.col("movement_source") == "truck_air_boat",
         )
@@ -1089,10 +1148,10 @@ def _(
     assert_unique(mv_state, ["year", "month", "state_fips", "canonical_crop"], "panel_movement_state")
     write_parquet_atomic(mv_state, out_dir / "panel_movement_state_crop_monthly.parquet")
 
-    # 3D. AMS FVWRETAIL Weekly-to-Monthly SKU x Region (2008-2026)
+    # 3D. AMS FVWRETAIL Weekly-to-Monthly SKU x Region (2007-09..2026)
     rt = (
         pl.read_parquet(INTERMEDIATE / "ams_retail_specialty_crops_weekly.parquet")
-        .filter(pl.col("year") >= 2008, pl.col("has_valid_price"))
+        .filter(pl.col("year") >= panel_start_year, pl.col("has_valid_price"))
         .join(retail_map, on="commodity", how="inner")
         .with_columns(
             (pl.col("log_wtd_avg_price") * pl.col("store_count").fill_null(1).clip(lower_bound=1)).alias("w_lp"),
@@ -1145,10 +1204,10 @@ def _(
     assert_unique(rt, ["year", "month", "region", "canonical_crop", "sku_key"], "panel_retail")
     write_parquet_atomic(rt, out_dir / "panel_retail_sku_region_monthly.parquet")
 
-    # 3E. BLS PPI Individual Produce Series (WPU011*, 2008-2026)
+    # 3E. BLS PPI Individual Produce Series (WPU011*, 2004-2026)
     ppi = (
         pl.read_parquet(INTERMEDIATE / "bls_ppi_food_prices.parquet")
-        .filter(pl.col("year") >= 2008, ~pl.col("is_annual_avg"), pl.col("value").is_not_null(), pl.col("value") > 0)
+        .filter(pl.col("year") >= panel_start_year, ~pl.col("is_annual_avg"), pl.col("value").is_not_null(), pl.col("value") > 0)
         .join(ppi_map, on="series_id", how="inner")
         .with_columns(pl.col("value").log().alias("log_price"))
         .join(exp_nat, on=["canonical_crop", "month"], how="inner")
@@ -1157,10 +1216,10 @@ def _(
     assert_unique(ppi, ["series_id", "year", "month"], "panel_bls_ppi")
     write_parquet_atomic(ppi, out_dir / "panel_bls_ppi_monthly.parquet")
 
-    # 3F. BLS Average Price Produce Series (National + 4 Census Regions, 2008-2026)
+    # 3F. BLS Average Price Produce Series (National + 4 Census Regions, 2004-2026)
     ap = (
         pl.read_parquet(INTERMEDIATE / "bls_ap_food_prices.parquet")
-        .filter(pl.col("year") >= 2008, ~pl.col("is_annual_avg"), pl.col("value").is_not_null(), pl.col("value") > 0)
+        .filter(pl.col("year") >= panel_start_year, ~pl.col("is_annual_avg"), pl.col("value").is_not_null(), pl.col("value") > 0)
         .join(ap_map, on="item_code", how="inner")
         .with_columns(
             pl.col("value").log().alias("log_price"),
@@ -1188,7 +1247,7 @@ def _(
     assert_unique(ap, ["series_id", "year", "month"], "panel_bls_ap")
     write_parquet_atomic(ap, out_dir / "panel_bls_ap_monthly.parquet")
 
-    # 3G. BLS CPI-U Crop-Specific Fresh Produce Sub-Indices (NSA U.S. City Average, 2008-2026)
+    # 3G. BLS CPI-U Crop-Specific Fresh Produce Sub-Indices (NSA U.S. City Average, 2004-2026)
     # SEFK01 Apples, SEFK02 Bananas (import placebo), SEFK03 Citrus (weighted across
     # Oranges/Lemons/Grapefruit/Tangerines), SEFL01 Potatoes, SEFL02 Lettuce, SEFL03 Tomatoes.
     cpi_item_crop_map = pl.DataFrame(
@@ -1224,7 +1283,7 @@ def _(
     cpi = (
         pl.read_parquet(INTERMEDIATE / "bls_cpi_food_prices.parquet")
         .filter(
-            pl.col("year") >= 2008,
+            pl.col("year") >= panel_start_year,
             ~pl.col("is_annual_avg"),
             pl.col("area_or_group_code") == "0000",
             pl.col("series_id").str.starts_with("CUUR"),

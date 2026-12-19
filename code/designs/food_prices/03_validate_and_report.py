@@ -1,7 +1,8 @@
 # Purpose: Fail-closed validation, independent Python OLS spot-check reproduction,
 # publication figures, LaTeX main elasticity table, integrated Markdown report,
 # and SHA-256 provenance JSON for the standalone food-prices empirical branch.
-# Inputs: data/processed/food_prices/*.parquet, outputs/tables/food_prices/*.csv
+# Inputs: data/processed/food_prices/*.parquet (including full_pass_through_bound.json
+#         and treated_share_state_k.parquet), outputs/tables/food_prices/*.csv
 # Outputs: outputs/figures/fig_food_prices_{elasticity_ladder,event_study,
 #          h2a_heterogeneity_and_2025,simple_designs}.{pdf,png},
 #          outputs/tables/table_food_prices_{simple,main}.tex,
@@ -530,13 +531,18 @@ def _(
         ((pl.col("value") / pl.col("bval") - 1.0) * 100.0).alias("pct_vs_sep25"),
         ((pl.col("year") - 2025) * 12 + pl.col("month") - 9).alias("m_rel"),
     )
+    # Change since September 2025 at each series' latest month, for the legend.
+    _cpi_last = {
+        _c: _cpi_idx.filter(pl.col("item_code") == _c).sort("m_rel")["pct_vs_sep25"][-1]
+        for _c in ["SEFL", "SAF113", "SEFK", "SAF11", "SAF112", "SEFJ"]
+    }
     _cpi_series_cfg = [
-        ("SEFL", "Fresh Vegetables (+7.6%)", "#d95f02", "-", 2.0),
-        ("SAF113", "Fruits & Vegetables (+5.9%)", "#2ca02c", "-", 2.0),
-        ("SEFK", "Fresh Fruits (+5.5%)", "#1f77b4", "--", 1.7),
-        ("SAF11", "All Food at Home (+2.9%)", "#333333", "-", 1.6),
-        ("SAF112", "Meats/Poultry/Eggs (+1.1%)", "#8c564b", ":", 1.5),
-        ("SEFJ", "Dairy (-0.8%)", "#7f7f7f", "-.", 1.4),
+        ("SEFL", f"Fresh Vegetables ({_cpi_last['SEFL']:+.1f}%)", "#d95f02", "-", 2.0),
+        ("SAF113", f"Fruits & Vegetables ({_cpi_last['SAF113']:+.1f}%)", "#2ca02c", "-", 2.0),
+        ("SEFK", f"Fresh Fruits ({_cpi_last['SEFK']:+.1f}%)", "#1f77b4", "--", 1.7),
+        ("SAF11", f"All Food at Home ({_cpi_last['SAF11']:+.1f}%)", "#333333", "-", 1.6),
+        ("SAF112", f"Meats/Poultry/Eggs ({_cpi_last['SAF112']:+.1f}%)", "#8c564b", ":", 1.5),
+        ("SEFJ", f"Dairy ({_cpi_last['SEFJ']:+.1f}%)", "#7f7f7f", "-.", 1.4),
     ]
     ax3a.axhline(0.0, color="black", linewidth=0.9)
     ax3a.axvline(0.5, color="#b22222", linestyle="--", linewidth=1.2, label="Oct 2, 2025 IFR")
@@ -1067,7 +1073,7 @@ def _(
         "\\end{tabular}",
         "\\begin{tablenotes}",
         "\\footnotesize",
-        "\\item \\textit{Notes:} Panel~A reports direct post-IFR log-price changes ($\\times 100$) for six transparent, zero-shift-share designs through November 2026 (negative values indicate lower prices in more-exposed units after October 2, 2025). First-stage columns report the exact 2SLS/Wald statutory AEWR wage-cut differential on the identical fixed-effect specification and sample; implied elasticity equals direct effect divided by first-stage cut (positive = wage cut lowered prices). S4 Retail 2022--2026 ($-5.07\\%^{**}$) reflects a 2022--2023 pre-period spike ($+5.0\\%/+5.9\\%$ vs.~2025pre; 2026 is $-0.87\\%$, $p=0.67$). S5 4-Region BLS CPI-U ($-5.44\\%^{***}$) reflects a 7-year West-Coast produce inflation trend (2019 $+4.4\\%$ to 2026 $-3.5\\%$); 23-MSA CPI-U shows flat 2022--2026 pre-trends and a tight zero. Panel~B decomposes the continuous Col.~3 High-H-2A estimates nonparametrically, showing that Terminal's linear slope reflects a flat step off Bin~0 (96\\% import) with zero cross-state U.S.~wage-cut gradient. $^{***}\\,p<0.01$, $^{**}\\,p<0.05$, $^{*}\\,p<0.10$.",
+        "\\item \\textit{Notes:} Panel~A reports direct post-IFR log-price changes ($\\times 100$) for six transparent, zero-shift-share designs through November 2026 (negative values indicate lower prices in more-exposed units after October 2, 2025). First-stage columns report the exact 2SLS/Wald statutory AEWR wage-cut differential on the identical fixed-effect specification and sample; implied elasticity equals direct effect divided by first-stage cut (positive = wage cut lowered prices). S4 Retail 2022--2026 ($-5.07\\%^{**}$) reflects a 2022--2023 pre-period spike ($+5.0\\%/+5.9\\%$ vs.~2025pre; 2026 is $-0.87\\%$, $p=0.67$). S5 4-Region BLS CPI-U ($-5.44\\%^{***}$) reflects a 7-year West-Coast produce inflation trend (2019 $+4.4\\%$ to 2026 $-3.5\\%$); the 23-MSA CPI-U estimate is small, but the regions it compares differ little in exposure. No design in Panel~A can distinguish zero from full pass-through of the wage savings, which is under one percent of the average farm-gate price. Panel~B decomposes the continuous Col.~3 High-H-2A estimates nonparametrically, showing that Terminal's linear slope reflects a flat step off Bin~0 (96\\% import) with zero cross-state U.S.~wage-cut gradient. $^{***}\\,p<0.01$, $^{**}\\,p<0.05$, $^{*}\\,p<0.10$.",
         "\\end{tablenotes}",
         "\\end{threeparttable}",
         "\\end{table}",
@@ -1096,22 +1102,94 @@ def _(
         .sort(["tier", "spec"])
     )
 
+    # Full-pass-through bound, treatment timing and precision of the designs.
+    # Everything the report says about what the estimates can show is computed here.
+    def _require(name, ok, detail):
+        if not ok:
+            raise AssertionError(f"food_prices validation FAILED [{name}]: {detail}")
+        checks.append({"check": name, "status": "passed", "detail": str(detail)})
+
+    bound = json.loads((proc_dir / "full_pass_through_bound.json").read_text())
+    fp_farm = {k: abs(v) for k, v in bound["aggregate_full_pass_through_pct"].items()}
+    fp_retail = {k: abs(v) for k, v in bound["aggregate_full_pass_through_retail_pct"].items()}
+    h2a_cost_share_pct = 100.0 * bound["h2a_cost_share_of_sales"]["E_main"]
+    savings_b = bound["annual_wage_savings_fy2025_usd"] / 1e9
+    sales_b = bound["sales_covered_usd"] / 1e9
+    _require(
+        "full_pass_through_bound_ordering",
+        all(v < 0 for v in bound["aggregate_full_pass_through_pct"].values())
+        and fp_farm["E_cap"] >= fp_farm["E_main"] >= fp_farm["E_low"],
+        f"main={fp_farm['E_main']:.4f}%, low={fp_farm['E_low']:.4f}%, cap={fp_farm['E_cap']:.4f}%",
+    )
+    _treated_nat = (
+        pl.read_parquet(proc_dir / "treated_share_state_k.parquet")
+        .select(["k", "national_share"])
+        .unique()
+        .sort("k")
+    )
+    ts_k = {int(r["k"]): float(r["national_share"]) for r in _treated_nat.iter_rows(named=True)}
+    ts_mean = sum(ts_k.values()) / len(ts_k)
+    _require(
+        "treated_share_phase_in",
+        sorted(ts_k) == list(range(14)) and all(0.0 <= v <= 1.0 for v in ts_k.values()) and ts_k[13] > ts_k[0],
+        f"k0={ts_k[0]:.3f}, k3={ts_k[3]:.3f}, k8={ts_k[8]:.3f}, mean={ts_mean:.3f}",
+    )
+    simple_ids = [
+        "S1_us_only_binary_22_26", "S1_us_only_binary_high_h2a",
+        "S2_fob_22_26", "S2_terminal_22_26", "S2_retail_nat_24_26",
+        "S3_terminal_east_summer_22_26", "S3_terminal_east_high_h2a_summer", "S3_retail_east_summer_22_26",
+        "S4_fob_22_26", "S4_terminal_22_26", "S4_retail_nat_24_26",
+        "S5_bls_23msa_nonwest_22_26", "S5_bls_23msa_nonwest_24_26", "S5_bls_4reg_nonwest_22_26",
+        "S6_pure_us_bin_ams_fob_22_26", "S6_pure_us_bin_ams_terminal_22_26", "S6_pure_us_bin_ams_retail_price_22_26",
+        "S6_h2a_split_ams_retail_price_24_26", "S6_h2a_split_us50_ams_retail_price_22_26",
+        "S6_hand_vs_mech_ams_retail_price_24_26", "S6_bls_ppi_prod_vs_nonprod_24_26",
+    ]
+    _simple_se = [get_s(_d)["se"] * 100.0 for _d in simple_ids]
+    se_min, se_max = min(_simple_se), max(_simple_se)
+    _require(
+        "design_se_exceeds_full_pass_through",
+        se_min > fp_farm["E_main"],
+        f"smallest design SE {se_min:.3f}% vs full pass-through {fp_farm['E_main']:.3f}%",
+    )
+    # Statutory cut embodied in each Census region's produce sourcing.
+    _bls_dose = {
+        r["area_or_group_code"]: 100.0 * r["dose"]
+        for r in pl.read_parquet(proc_dir / "exposure_bls_region_crop_month.parquet")
+        .filter(pl.col("crop_class").is_in(["hand_harvested", "import_placebo"]))
+        .group_by("area_or_group_code")
+        .agg(
+            (
+                (pl.col("dest_dlog_w_us_s1") * pl.col("sourcing_quotes_19_24")).sum()
+                / pl.col("sourcing_quotes_19_24").sum()
+            ).alias("dose")
+        )
+        .iter_rows(named=True)
+    }
+    _require("bls_region_exposure_four_regions", sorted(_bls_dose) == ["0100", "0200", "0300", "0400"], sorted(_bls_dose))
+    bls_west = _bls_dose["0400"]
+    _bls_other = [v for k, v in _bls_dose.items() if k != "0400"]
+    bls_other_lo, bls_other_hi = max(_bls_other), min(_bls_other)
+    _plac_nat = _plac_summary.filter(pl.col("spec").is_in(["col1_national", "col2_within_crop_seasonal"]))
+    plac_rej, plac_tot = int(_plac_nat["n_p05"].sum()), int(_plac_nat["n_yrs"].sum())
+
     # Integrated Markdown Report
     md_lines = [
-        "# Downstream Food and Specialty-Crop Price Pass-Through of the H-2A AEWR (2008–2026)",
+        "# Downstream Food and Specialty-Crop Price Pass-Through of the H-2A AEWR (2004–2026)",
         "",
         f"Generated: `{dt.datetime.now(dt.UTC).strftime('%Y-%m-%d %H:%M:%S UTC')}`  ",
         "Branch: `code/designs/food_prices/` (100% public USDA AMS MyMarketNews + BLS Public Data API v2).",
         "",
         "## Executive Summary",
         "",
-        "1. **Primary Finding — Six Clean, Zero-Shift-Share Identification Designs (`S1`–`S6`) Yield a Consistent Short-Run Null (~0%)**:",
-        "   - Prioritizing transparent binary/origin-pair designs ahead of continuous shift-share regressions delivers a tight, consistent null on cross-state U.S. AEWR pass-through over the 14 complete post-IFR months (October 2025–November 2026):",
-        f"   - **S1 — Exact Same-Hub, Same-Crop, Same-Month Origin-Pair DiD (`AMS Terminal`, `119,032` U.S. obs, zero shift-share)**: Comparing crates from Deep-Cut U.S. states (`<= -18%`: GA, SC, NC, TX, MI, PA, NJ, VA, etc.) vs. Censored U.S. states (CA, WA, OR, FL, AZ, NY) arriving in the exact same wholesale hub in the exact same month gives **`{s1_bin['estimate']*100:+.2f}%`** (SE `{s1_bin['se']*100:.2f}%`, p=`{s1_bin['p_value']:.3f}`, first-stage cut `{s1_bin['first_stage_dlog_w']*100:+.1f}%`, implied elasticity `{s1_bin['implied_elasticity']:+.2f}`); High-H-2A US-only gives **`{s1_bin_hi['estimate']*100:+.2f}%`** (SE `{s1_bin_hi['se']*100:.2f}%`, p=`{s1_bin_hi['p_value']:.3f}`); continuous US-only gives **`{s1_cont['estimate']:+.3f}`** (SE `{s1_cont['se']:.3f}`, p=`{s1_cont['p_value']:.3f}`; exact-SKU match **`{s1_sku['estimate']:+.3f}`**, SE `{s1_sku['se']:.3f}`). *(Event study shows a `{s1_es24['estimate']*100:+.2f}%` pre-IFR spike in 2024 vs. 2025 Jan–Sep, while 2026 Jan–Nov is **`{s1_es26['estimate']*100:+.2f}%`**, SE `{s1_es26['se']*100:.2f}%`, p=`{s1_es26['p_value']:.3f}` — textbook Law-of-One-Price convergence on the wholesale dock.)*",
-        f"   - **S2 — Binary 2×2 DiD (14 Deep-Cut U.S. Crops vs. 7 Pure Import Placebos)**: Clean null across every tier (`AMS FOB {s2_fob['estimate']*100:+.2f}%`, p=`{s2_fob['p_value']:.3f}`; `AMS Terminal {s2_tm['estimate']*100:+.2f}%`, p=`{s2_tm['p_value']:.3f}`; `AMS FVWRETAIL Nat` `{s2_rt22['estimate']*100:+.2f}%` in 2022–26 [p=`{s2_rt22['p_value']:.3f}`] and **`{s2_rt24['estimate']*100:+.2f}%`** in 2024–26 [SE `{s2_rt24['se']*100:.2f}%`, p=`{s2_rt24['p_value']:.3f}`]).",
+        "1. **Primary Finding — Six Zero-Shift-Share Designs (`S1`–`S6`) Detect No Short-Run Price Change and Cannot Distinguish Zero From Full Pass-Through**:",
+        f"   - Full pass-through of the wage savings would lower the average farm-gate price of vegetables and fruit by `{fp_farm['E_main']:.2f}%` (`{fp_farm['E_low']:.2f}%` to `{fp_farm['E_alt']:.2f}%` across H-2A-share measures; `{fp_farm['E_cap']:.2f}%` if every hired and contract worker were repriced) and the retail price by about `{fp_retail['E_main']:.2f}%` at an assumed 30% farm share (`full_pass_through_bound.json`). Standard errors of the designs in the table below run from `{se_min:.2f}%` to `{se_max:.2f}%`, each larger than the full-pass-through effect, so none of these designs can distinguish zero from full pass-through. The estimates rule out large price changes; they do not establish that pass-through is zero.",
+        f"   - The rule did not bind in October 2025: job orders received before October 2 kept their old wage. The share of active certified H-2A workers on post-rule orders was `{ts_k[0]:.2f}` in October 2025, `{ts_k[3]:.2f}` in January 2026, `{ts_k[5]:.2f}` in March and `{ts_k[8]:.2f}` in June (`treated_share_state_k.parquet`). It averages `{ts_mean:.2f}` over the 14 months (October 2025–November 2026) that every design below treats as fully post-rule, which biases the estimates toward zero.",
+        f"   - Clustered standard errors understate the noise in the national and within-crop specifications: pseudo-events on October 2 of 2016–2023 reject at the 5% level in `{plac_rej}` of `{plac_tot}` specification-years (placebo table below). A placebo-based power screen and further exploratory designs are in `explorations/price_effects/REPORT.md`.",
+        f"   - **S1 — Exact Same-Hub, Same-Crop, Same-Month Origin-Pair DiD (`AMS Terminal`, `119,032` U.S. obs, zero shift-share)**: Comparing crates from Deep-Cut U.S. states (`<= -18%`: GA, SC, NC, TX, MI, PA, NJ, VA, etc.) vs. Censored U.S. states (CA, WA, OR, FL, AZ, NY) arriving in the exact same wholesale hub in the exact same month gives **`{s1_bin['estimate']*100:+.2f}%`** (SE `{s1_bin['se']*100:.2f}%`, p=`{s1_bin['p_value']:.3f}`, first-stage cut `{s1_bin['first_stage_dlog_w']*100:+.1f}%`, implied elasticity `{s1_bin['implied_elasticity']:+.2f}`); High-H-2A US-only gives **`{s1_bin_hi['estimate']*100:+.2f}%`** (SE `{s1_bin_hi['se']*100:.2f}%`, p=`{s1_bin_hi['p_value']:.3f}`); continuous US-only gives **`{s1_cont['estimate']:+.3f}`** (SE `{s1_cont['se']:.3f}`, p=`{s1_cont['p_value']:.3f}`; exact-SKU match **`{s1_sku['estimate']:+.3f}`**, SE `{s1_sku['se']:.3f}`). *(Event study shows a `{s1_es24['estimate']*100:+.2f}%` pre-IFR spike in 2024 vs. 2025 Jan–Sep, while 2026 Jan–Nov is **`{s1_es26['estimate']*100:+.2f}%`**, SE `{s1_es26['se']*100:.2f}%`, p=`{s1_es26['p_value']:.3f}`.)* This design tests whether one price holds for the same item in the same hub. It is expected to be zero under any pass-through rate, because a cost change at one origin cannot appear as an origin-specific price in an integrated market. It does not measure pass-through.",
+        f"   - **S2 — Binary 2×2 DiD (14 Deep-Cut U.S. Crops vs. 7 Pure Import Placebos)**: No detectable effect across every tier (`AMS FOB {s2_fob['estimate']*100:+.2f}%`, p=`{s2_fob['p_value']:.3f}`; `AMS Terminal {s2_tm['estimate']*100:+.2f}%`, p=`{s2_tm['p_value']:.3f}`; `AMS FVWRETAIL Nat` `{s2_rt22['estimate']*100:+.2f}%` in 2022–26 [p=`{s2_rt22['p_value']:.3f}`] and **`{s2_rt24['estimate']*100:+.2f}%`** in 2024–26 [SE `{s2_rt24['se']*100:.2f}%`, p=`{s2_rt24['p_value']:.3f}`]).",
         f"   - **S3 — Binary East-vs.-West × Regional-Summer-Crop Triple-Diff (`DDD`, zero shift-share)**: Comparing Eastern/SE/Midwest hubs/regions vs. West across 14 regionally grown Eastern summer crops vs. 13 national CA/import control crops gives **`{s3_tm_sum['estimate']*100:+.2f}%`** in Terminal summer (SE `{s3_tm_sum['se']*100:.2f}%`, p=`{s3_tm_sum['p_value']:.3f}`; High-H-2A regional summer **`{s3_tm_hi['estimate']*100:+.2f}%`**, p=`{s3_tm_hi['p_value']:.3f}`) and **`{s3_rt_sum['estimate']*100:+.2f}%`** in Retail summer (SE `{s3_rt_sum['se']*100:.2f}%`, p=`{s3_rt_sum['p_value']:.3f}`; SE vs. SW/NW **`{s3_rt_se['estimate']*100:+.2f}%`**, p=`{s3_rt_se['p_value']:.3f}`).",
         f"   - **S4 — Binary Within-Crop Season-Switching DiD (14 Hand-Harvested Crops, U.S. `>=65%` vs. Import `<=35%`, `+ Crop × Year` FE)**: `AMS FOB {s4_fob['estimate']*100:+.2f}%` (p=`{s4_fob['p_value']:.3f}`), `AMS Terminal {s4_tm['estimate']*100:+.2f}%` (p=`{s4_tm['p_value']:.3f}`). While `AMS Retail Nat` yields `{s4_rt22['estimate']*100:+.2f}%` (p=`{s4_rt22['p_value']:.3f}`) over 2022–2026, the annual event study reveals a 2022–2023 pre-period spike (`2022 {s4_es22['estimate']*100:+.1f}%`, `2023 {s4_es23['estimate']*100:+.1f}%`, `2026 {s4_es26['estimate']*100:+.2f}%`, p=`{s4_es26['p_value']:.3f}`), and the tight 2024–2026 window is **`{s4_rt24['estimate']*100:+.2f}%`** (SE `{s4_rt24['se']*100:.2f}%`, p=`{s4_rt24['p_value']:.3f}`).",
-        f"   - **S5 — Pure Official BLS CPI-U Regional & 23-MSA Triple-Diff (`SAF113` Produce vs. Non-Produce Food-at-Home, zero AMS)**: Across **23 official BLS CPI-U MSAs**, pre-trends are completely flat from 2022–2025 and the post-IFR effect is a razor-tight zero: **`{s5_23msa['estimate']*100:+.2f}%`** (SE `{s5_23msa['se']*100:.2f}%`, p=`{s5_23msa['p_value']:.3f}`; South/MW vs. West `{s5_23msa_smw['estimate']*100:+.2f}%`, p=`{s5_23msa_smw['p_value']:.3f}`; 2024–2026 **`{s5_23msa_24['estimate']*100:+.2f}%`**, SE `{s5_23msa_24['se']*100:.2f}%`, p=`{s5_23msa_24['p_value']:.3f}`; 2026 event-study point **`{s5_msa_26['estimate']*100:+.2f}%`**, SE `{s5_msa_26['se']*100:.2f}%`). By contrast, the apparent `{s5_4reg['estimate']*100:+.2f}%` (`p < 0.001`) in 4 Census Regions (and `{s5_9div['estimate']*100:+.2f}%` in 9 Divisions) is a **7-year monotone West-Coast produce inflation trend** (`2019 {s5_4r_19['estimate']*100:+.1f}%` declining smoothly to `2026 {s5_4r_26['estimate']*100:+.1f}%`, driven by LA/SF/Seattle/Hawaii produce CPI).",
+        f"   - **S5 — Pure Official BLS CPI-U Regional & 23-MSA Triple-Diff (`SAF113` Produce vs. Non-Produce Food-at-Home, zero AMS)**: Across **23 official BLS CPI-U MSAs**, the 2022–2025 event-study coefficients are small and the post-IFR estimate is **`{s5_23msa['estimate']*100:+.2f}%`** (SE `{s5_23msa['se']*100:.2f}%`, p=`{s5_23msa['p_value']:.3f}`; South/MW vs. West `{s5_23msa_smw['estimate']*100:+.2f}%`, p=`{s5_23msa_smw['p_value']:.3f}`; 2024–2026 **`{s5_23msa_24['estimate']*100:+.2f}%`**, SE `{s5_23msa_24['se']*100:.2f}%`, p=`{s5_23msa_24['p_value']:.3f}`; 2026 event-study point **`{s5_msa_26['estimate']*100:+.2f}%`**, SE `{s5_msa_26['se']*100:.2f}%`). By contrast, the apparent `{s5_4reg['estimate']*100:+.2f}%` (`p < 0.001`) in 4 Census Regions (and `{s5_9div['estimate']*100:+.2f}%` in 9 Divisions) is a **7-year monotone West-Coast produce inflation trend** (`2019 {s5_4r_19['estimate']*100:+.1f}%` declining smoothly to `2026 {s5_4r_26['estimate']*100:+.1f}%`, driven by LA/SF/Seattle/Hawaii produce CPI). The regions barely differ in exposure: the quote-weighted statutory cut embodied in produce sourcing is `{bls_west:.1f}%` in the West and `{bls_other_lo:.1f}%` to `{bls_other_hi:.1f}%` in the other three Census regions (`exposure_bls_region_crop_month.parquet`), so this comparison would show little even under full pass-through.",
         "2. **Crucial Methodological Reconciliation — Why Continuous Linear `Col. 3` Yielded `+0.362***` on High-H-2A Terminal Crops**:",
         f"   - In continuous linear shift-share regressions (`Col. 3`, absorbing `Unit × Month + Crop × YM + Dest × YM` FE), splitting the 43 hand-harvested crops at the median FY2019–2024 direct H-2A payroll cost share yields **`{h_tm_hi['estimate']:+.3f}`** (SE `{h_tm_hi['se']:.3f}`, p=`{h_tm_hi['p_value']:.4f}`) in Wholesale Terminal and **`{h_rt_hi['estimate']:+.3f}`** (SE `{h_rt_hi['se']:.3f}`, p=`{h_rt_hi['p_value']:.4f}`) in Retail `FVWRETAIL` (vs. `{h_tm_lo['estimate']:+.3f}` / `{h_rt_lo['estimate']:+.3f}` in Low-H-2A crops), passing linear LOO and Terminal placebos (rank 1/9).",
         f"   - **However, the nonparametric 4-bin dose-response audit (`simple_designs_binscatter.csv`, Fig. 4C–D) exposes why the linear Terminal slope is misleading**: relative to `Bin 0` (96%-imported hub-crop-months, `0% to -3%` dose), Terminal prices fall immediately at `Bin 1` (`40% US`, `-6.9%` cut: **`{tm_b1['estimate']*100:+.2f}%`**, p=`{tm_b1['p_value']:.4f}`) and then stay **completely flat** across `Bin 2` (`79% US`, `-13.5%` cut: **`{tm_b2['estimate']*100:+.2f}%`**, p=`{tm_b2['p_value']:.4f}`) and `Bin 3` (`95% US`, `-19.5%` cut: **`{tm_b3['estimate']*100:+.2f}%`**, p=`{tm_b3['p_value']:.4f}`). A simple binary split at `-15%` yields **`{r1_tm_bin['estimate']*100:+.2f}%`** (SE `{r1_tm_bin['se']*100:.2f}%`, p=`{r1_tm_bin['p_value']:.3f}`), and restricting strictly to pure U.S.-sourced observations (`US >= 75%`) produces **flat/wrong-signed quartiles** (`Q1: 0.00%`, `Q2: {tm_q2['estimate']*100:+.2f}%`, `Q3: {tm_q3['estimate']*100:+.2f}%`, `Q4: {tm_q4['estimate']*100:+.2f}%`, p=`{tm_q4['p_value']:.3f}`), while the linear `US >= 75%` slope (`{r2_tm_u75['estimate']:+.3f}`) is halved to `{r3_tm_nosw['estimate']:+.3f}` (p=`{r3_tm_nosw['p_value']:.3f}`) simply by dropping `Sweet_Potatoes` (`-38%` cut leverage).",
@@ -1121,7 +1199,7 @@ def _(
         f"   - **Retail `FVWRETAIL` (`Col. 3` 5 Regions / `Col. 2` Nat.)**: Col. 3 `{r_rt_c3['estimate']:+.3f}` (SE `{r_rt_c3['se']:.3f}`, p=`{r_rt_c3['p_value']:.3f}`; `+ dest_us_share` `{r_rt_c3u['estimate']:+.3f}`, p=`{r_rt_c3u['p_value']:.3f}`; `2024–2026` `{r_rt_c3_24['estimate']:+.3f}`); Col. 2 Nat. `{r_rt_c2['estimate']:+.3f}` (SE `{r_rt_c2['se']:.3f}`).",
         f"   - **Farm Gate & Official BLS Benchmarks**: `AMS FOB` Col. 1 `{r_fob_c1['estimate']:+.3f}` (SE `{r_fob_c1['se']:.3f}`), `AMS FOB Origin-State US-only` `{r_fob_orig['estimate']:+.3f}` (SE `{r_fob_orig['se']:.3f}`), `BLS PPI` `{r_ppi_c1['estimate']:+.3f}` (SE `{r_ppi_c1['se']:.3f}`), `BLS Average Price` `{r_ap_c1['estimate']:+.3f}` (SE `{r_ap_c1['se']:.3f}`), `BLS CPI-U` Col. 1 `{r_cpi_c1['estimate']:+.3f}` (SE `{r_cpi_c1['se']:.3f}`).",
         "4. **Aggregate 2025–2026 Context & Economic Takeaway**:",
-        "   - In raw aggregate levels, U.S. produce prices did **not** fall after Oct. 2, 2025: following a brief Q4 2025 dip (`-1%` to `-5%`), seasonally adjusted BLS CPI-U Fresh Vegetables (`+7.6%`), Fruits & Vegetables (`+5.9%`), and Fresh Fruits (`+5.5%`) rose through Nov. 2026—more than double Food-at-Home inflation (`+2.9%`). Because aggregate H-2A wage savings (`~$0.88B/yr` at `π = 0.6229`) represent only `~1.1%` of U.S. specialty-crop farm value and `~0.5%` of retail produce spending, consumers saw effectively **zero short-run price relief** (ruling out drops >2–3% in clean designs), validating the fixed-output-price incidence benchmark (`welfare_bounds.md`).",
+        f"   - In aggregate, produce prices did not fall after October 2, 2025 (`fig_food_prices_h2a_heterogeneity_and_2025.pdf`, Panel A). That is not evidence against pass-through. Estimated annual wage savings are `${savings_b:.2f}B` at FY2025 H-2A payroll and `π = 0.6229`, against `${sales_b:.1f}B` of vegetable and fruit farm sales in the 2022 Census of Agriculture; H-2A labor is `{h2a_cost_share_pct:.1f}%` of the average farm-gate dollar, and full pass-through is the `{fp_farm['E_main']:.2f}%` average farm-gate change above. An effect of that size cannot be read from aggregate price levels. Incidence between farms and consumers is not identified by this branch; the fixed-output-price benchmark in `welfare_bounds.md` is a maintained assumption.",
         "5. **Three Additional Empirical Pitfalls Diagnosed and Eliminated**:",
         "   - *2022–2023 Idaho Potato Drought Spike*: Including `mechanized` crops (`Potatoes`, `Carrots`, `Onions_Dry`) in 2022–2026 Col. 1 creates a spurious `+1.03` FOB / `+2.78` mechanized slope from Idaho potatoes crashing -40% in 2024 (before the IFR); restricting to `2024–2026` gives `+0.005` (`p = 0.996`).",
         f"   - *Secular US-vs-Import Price Drift (2010–2025Q3 FLS Era)*: An apparent monotonic pass-through ladder (`FOB {rf_fob_c2['estimate']:+.3f}` -> `Terminal {rf_tm_c2['estimate']:+.3f}` -> `Retail {rf_rt_c2['estimate']:+.3f}`) vanishes (`FOB {rf_fob_ctrl['estimate']:+.3f}`, `Terminal {rf_tm_ctrl['estimate']:+.3f}`, `Retail {rf_rt_ctrl['estimate']:+.3f}`, all `p >= 0.30`) once `i(year, us_share_19_24)` absorbs aggregate US-vs-Mexico relative price drift.",
@@ -1134,16 +1212,7 @@ def _(
         "| Design | Tier | Window | Direct Effect (%) | SE (%) | $p$-val | 1st-Stage Cut | Implied $\\hat{\\beta}$ | Obs. |",
         "| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
-    for _did in [
-        "S1_us_only_binary_22_26", "S1_us_only_binary_high_h2a",
-        "S2_fob_22_26", "S2_terminal_22_26", "S2_retail_nat_24_26",
-        "S3_terminal_east_summer_22_26", "S3_terminal_east_high_h2a_summer", "S3_retail_east_summer_22_26",
-        "S4_fob_22_26", "S4_terminal_22_26", "S4_retail_nat_24_26",
-        "S5_bls_23msa_nonwest_22_26", "S5_bls_23msa_nonwest_24_26", "S5_bls_4reg_nonwest_22_26",
-        "S6_pure_us_bin_ams_fob_22_26", "S6_pure_us_bin_ams_terminal_22_26", "S6_pure_us_bin_ams_retail_price_22_26",
-        "S6_h2a_split_ams_retail_price_24_26", "S6_h2a_split_us50_ams_retail_price_22_26",
-        "S6_hand_vs_mech_ams_retail_price_24_26", "S6_bls_ppi_prod_vs_nonprod_24_26",
-    ]:
+    for _did in simple_ids:
         _r = get_s(_did)
         _fs = "---" if (_r["first_stage_dlog_w"] is None or math.isnan(_r["first_stage_dlog_w"])) else f"{_r['first_stage_dlog_w']*100:+.1f}%"
         _ie = "---" if (_r["implied_elasticity"] is None or math.isnan(_r["implied_elasticity"])) else f"{_r['implied_elasticity']:+.2f}"
@@ -1258,35 +1327,35 @@ def _(
         "# Food-Prices & Consumer-Incidence Manuscript Handoff (For Claude)",
         "",
         f"Generated programmatically by `code/designs/food_prices/03_validate_and_report.py` on `{dt.datetime.now(dt.UTC).strftime('%Y-%m-%d %H:%M:%S UTC')}`.",
-        "Every numerical result below is read directly from validated CSV/Parquet outputs (`outputs/tables/food_prices/*.csv` and `data/processed/county_year_panel.parquet`). Do not alter numbers manually; regenerate via `./scripts/run_food_prices.sh`.",
+        "Estimates in Section 2 are read from `outputs/tables/food_prices/*.csv`; the bound and timing figures are read from `data/processed/food_prices/full_pass_through_bound.json` and `treated_share_state_k.parquet`. Numbers quoted from other reports (`policy_2025`, `welfare_bounds`) and from the literature are typed in this script, not computed, and the literature citations have not been verified. Regenerate via `./scripts/run_food_prices.sh`.",
         "",
         "---",
         "",
         "## 1. Core Thesis & Positioning Against the 2022–2026 Minimum Wage Literature",
         "",
-        "### The Economic Story (Do NOT Frame as '0s All the Way Down')",
-        "This branch completes the **consumer-incidence half** of the AEWR paper (`AEWR -> Offered Wages -> Program Usage -> Consumer Food Prices -> Welfare`):",
+        "### What the Evidence Supports",
+        "This branch bounds, but does not estimate, the consumer side of the AEWR paper (`AEWR -> Offered Wages -> Program Usage -> Consumer Food Prices -> Welfare`):",
         "",
         "1. **First stage bites (`policy_2025`):** Following the October 2, 2025 Interim Final Rule (IFR), continuing H-2A filers reduce offered wages by **`0.623`** per statutory dollar (95% CI `[0.422, 0.824]`, `p = 1.3e-7`, flat `2024`/`2025` pre-trends). *(Guardrail: `0.623` reflects the U.S. Skill-I statutory dose and does not separate Skill-I vs. Skill-II classification or the H-2A housing ACA deduction; see `outputs/reports/policy_2025.md`.)*",
-        "2. **Short-run quantities stay flat:** Certified H-2A hours (`policy_2025` Track 1 PPML elasticity `-0.078`, 95% CI `[-0.598, +0.443]`) and balanced domestic produce shipments (`AMS Movement` origin-state share of U.S. volume `{:+.3f}`, SE `{:.3f}`, `p = {:.3f}`; national domestic share `{:+.3f}`, SE `{:.3f}`, `p = {:.3f}`) do not expand over the first 14 post-IFR months (Oct. 2025–Nov. 2026).".format(
+        "2. **Short-run quantities show no detectable change, with wide intervals:** Certified H-2A hours (`policy_2025` Track 1 PPML elasticity `-0.078`, 95% CI `[-0.598, +0.443]`) and balanced domestic produce shipments (`AMS Movement` origin-state share of U.S. volume `{:+.3f}`, SE `{:.3f}`, `p = {:.3f}`; national domestic share `{:+.3f}`, SE `{:.3f}`, `p = {:.3f}`) show no detectable expansion through November 2026; the intervals do not rule out sizable responses.".format(
             mv_st_sh["estimate"], mv_st_sh["se"], mv_st_sh["p_value"],
             mv_dom_u["estimate"], mv_dom_u["se"], mv_dom_u["p_value"],
         ),
-        "3. **Downstream wholesale & retail food prices show ~0% short-run pass-through:** Across six transparent zero-shift-share designs (`S1`–`S6`), spanning AMS Farm-Gate FOB, AMS Terminal Markets (10 balanced core hubs), AMS `FVWRETAIL` grocery ads, and official BLS PPI / Average Price / CPI-U (23 MSAs), short-run price pass-through is statistically indistinguishable from zero—ruling out drops larger than `~2–3%` in clean retail and wholesale designs.",
-        "4. **Welfare implication (validating `outputs/reports/welfare_bounds.md`):** Short-run consumer surplus impact is near zero (`ΔCS ≈ 0`). Nearly 100% of the short-run incidence of the Oct. 2, 2025 AEWR cut (`~$0.88B/yr` at `π = 0.623` to `$1.42B/yr` at `π = 1.0`) falls directly on **farm profits/land rents vs. H-2A workers**, validating the maintained fixed-output-price envelope-theorem benchmark (`dΠ/da = -X(a)`) in `welfare_bounds.md`.",
+        f"3. **No price change is detected, and none could be:** full pass-through of the wage savings is `{fp_farm['E_main']:.2f}%` at the farm gate (`{fp_farm['E_low']:.2f}%` to `{fp_farm['E_alt']:.2f}%` across H-2A-share measures; `{fp_farm['E_cap']:.2f}%` if every hired and contract worker were repriced) and about `{fp_retail['E_main']:.2f}%` at retail, while standard errors of the six designs run from `{se_min:.2f}%` to `{se_max:.2f}%`. The designs rule out large price changes. They cannot distinguish zero from full pass-through.",
+        f"4. **Welfare implication:** incidence between farm profits and consumers is not identified. Consumers' share of the wage savings (`${savings_b:.2f}B/yr` at FY2025 H-2A payroll and `π = 0.6229`) could be anywhere from none to all. The fixed-output-price benchmark in `welfare_bounds.md` (`dΠ/da = -X(a)`, `ΔCS = 0`) is a maintained assumption that the price evidence neither supports nor rejects. What the bound does establish is that the consumer stake is small: at most `{fp_farm['E_main']:.2f}%` of farm-gate value on the main cost-share measure.",
         "",
         "### Positioning Against the 2022–2026 Literature",
         "- **Non-tradable services vs. tradable agriculture (`Rao & Risch 2026 QJE`; `Clemens, Edwards & Strain / Meer 2025/2026 NBER`; `Ashenfelter & Jurajda 2022 JOLE`; `Renkin, Montialoux & Siegenthaler 2022 REStat`; `Leung 2021 REStat`; `Pérez Pérez 2026`):**",
         "  - In non-tradable local services (fast food, local retail), independent businesses absorb minimum wages with ~0 profit loss and ~0 layoffs by passing costs into local output prices (`Rao & Risch 2026 QJE`; CA `$20` fast-food AB 1228 shock in `Clemens et al. 2025/2026`). Even in `Renkin et al. (2022 REStat)`, full pass-through of local grocery-store wages implies a headline retail elasticity of only `~0.036` (`0.36%` per `10%` MW hike) due to modest labor cost shares; `Pérez Pérez (2026)`'s meta-analysis places typical price elasticities at `0.03–0.11` (`0.3–1.1%` per `10%` hike), lowest in tradable/broad goods.",
-        "  - **Our contribution:** The Oct. 2, 2025 AEWR cut is the **tradable, import-competing twin** to California's 2024 fast-food shock (`Dube & Lindner 2024 Handbook of Labor Economics Vol. 5` / NBER WP 32878 explicitly highlights tradability as the core fault line). Because U.S. specialty crops compete directly with imports (`~65%` of blueberries, `~70%` of tomatoes/peppers/cucumbers/squash) and non-H-2A domestic farms (`H-2A` is ~10–15% of U.S. farm labor, `~1.1%` of specialty-crop farm value, `~0.5%` of retail produce spending), **Law of One Price (`S1`) shuts down the output-price escape valve**. Unlike restaurants, U.S. farms cannot pass AEWR changes onto grocery shoppers in the short run.",
+        f"  - **Possible contribution:** The Oct. 2, 2025 AEWR cut is a wage-floor change in a tradable, import-competing sector (`Dube & Lindner 2024 Handbook of Labor Economics Vol. 5` / NBER WP 32878 is cited for tradability as a fault line; unverified). H-2A labor is `{h2a_cost_share_pct:.1f}%` of the average vegetable and fruit farm-gate dollar (`full_pass_through_bound.json`), so even full pass-through is small. `S1` shows that one price holds within a hub, which means an origin-specific cost change cannot appear as an origin-specific price; it does not show that the market price is unaffected. Whether farms pass AEWR changes on to buyers is not established here.",
         "- **Pure redistribution vs. efficiency (`Berger, Herkenhoff & Mongey 2025 Econometrica`):**",
-        "  - `Berger et al. (2025)` show theoretically that even under employer oligopsony, wage-floor welfare effects are overwhelmingly **redistribution rather than efficiency gains**. Our full chain—large wage move (`0.623`), flat short-run quantity (`-0.08`), flat food prices (`~0%`), tiny second-order Harberger cushion (`2–8%` in `welfare_bounds.md`)—provides direct empirical confirmation in agriculture.",
+        "  - `Berger et al. (2025)` show theoretically that even under employer oligopsony, wage-floor welfare effects are overwhelmingly **redistribution rather than efficiency gains**. The evidence here is consistent with that view but does not confirm it: the wage move is measured (`0.623`), while the quantity and price responses are too imprecise to separate redistribution from pass-through.",
         "- **Contrast with `Wang, Adjemian & Kostandini` (UGA working paper, 2006–2024 Nielsen scanner data):**",
         "  - Their LP-DiD regresses *local county* grocery prices (`2006–2024`, pre-IFR) on `2002 county migrant share × regional AEWR`, which assumes local farm shocks transmit into *local* county grocery aisles rather than tracking interstate origin-to-destination shipping flows and can absorb local demand (`Leung 2021`) or regional CPI trends (like our exposed 7-year West-Coast CPI trend in `S5`). Our 100%-public AMS + BLS branch explicitly maps origin-to-destination produce flows and evaluates the October 2, 2025 IFR through November 2026.",
-        "- **Why diesel/fertilizer shocks *do* move produce prices while AEWR doesn't (preempt referee objection):**",
+        "- **Why diesel/fertilizer shocks visibly move produce prices while an AEWR change of this size would not (figures in this list are typed, not computed, and unverified unless marked):**",
         "  1. Global `100%` coverage (hits U.S. H-2A, non-H-2A, Mexico/Peru/Chile simultaneously) vs. `~10–15%` domestic-only H-2A subset;",
         "  2. Diesel hits downstream freight, cold storage, and petroleum packaging (`~70%` of the retail dollar) for 100% of domestic + imported produce;",
-        "  3. `~10×` larger aggregate cost shock (2021–2022 diesel `+70–100%`, fertilizer `+100–200%` vs. `~1.1%` aggregate specialty-crop farm value from Oct. 2025 AEWR cut);",
+        f"  3. A much larger aggregate cost shock (2021–2022 diesel `+70–100%`, fertilizer `+100–200%`) than the Oct. 2025 AEWR cut, whose full pass-through is `{fp_farm['E_main']:.2f}%` of vegetable and fruit farm-gate value (computed);",
         "  4. Short-run harvest-capacity kink (upward input spikes cut fertilizer yields / marginal acres immediately; downward harvest-wage cuts cannot put extra fruit on existing perennial trees in Year 1).",
         "- **Short-run vs. long-run distinction (do NOT claim farms can absorb arbitrary AEWR hikes forever):**",
         f"  - In BEA `CAINC45` (`{min(_bea_yrs)}–{max(_bea_yrs)}` 5-year avg, before unpaid operator labor), the **Top 30 H-2A counties** earn strong aggregate cash margins (`{_bea_t30['mgn']:.1f}%`, ex-gov `{_bea_t30['mgn_exgov']:.1f}%`, H-2A payroll = `{_bea_t30['h2a_net']:.1f}%` of net income), explaining why mega-scale coastal growers (Monterey, Yakima, Yuma) can absorb moderate short-run swings. However, across **{_bea_int25['n']} H-2A-intensive counties (`>=25%` of labor from H-2A)**, ex-gov margin is `{_bea_int25['mgn_exgov']:.1f}%`, `{_bea_int25['pct_lt10']:.1f}%` of counties earn `<10%`, and **H-2A payroll equals `{_bea_int25['h2a_net']:.1f}%` of net farm income** (`{_bea_int50['h2a_net']:.1f}%` in the {_bea_int50['n']} extreme `>=50%` counties). Over a 5–10 year horizon, large permanent AEWR hikes hit the `Π < 0` exit wall and push production toward imports, mechanization, or consolidation (`Dustmann et al. 2022 QJE`; `Rao & Risch 2026 QJE`), rather than raising grocery prices.",
@@ -1300,21 +1369,21 @@ def _(
         "",
         "| Design | Tier & Sample | Direct Effect (SE) | $p$ | 1st-Stage Cut | Implied $\\hat{\\beta}$ | Obs. | Audit Status |",
         "| :--- | :--- | ---: | ---: | ---: | ---: | ---: | :--- |",
-        f"| **S1: Same-Hub Origin Pair** (`Deep-Cut <= -18%` vs. `Censored` U.S.) | AMS Terminal, U.S.-only (`22–26`) | `{s1_bin['estimate']*100:+.2f}%` (`{s1_bin['se']*100:.2f}%`) | `{s1_bin['p_value']:.3f}` | `{s1_bin['first_stage_dlog_w']*100:+.1f}%` | `{s1_bin['implied_elasticity']:+.2f}` | `{int(s1_bin['n_obs']):,}` | Clean null (`2026` vs. `25pre`: `{s1_es26['estimate']*100:+.2f}%`, `p={s1_es26['p_value']:.2f}`); Law of One Price |",
-        f"| **S1: Same-Hub Origin Pair** (High-H-2A U.S.) | AMS Terminal, 22 crops (`22–26`) | `{s1_bin_hi['estimate']*100:+.2f}%` (`{s1_bin_hi['se']*100:.2f}%`) | `{s1_bin_hi['p_value']:.3f}` | `{s1_bin_hi['first_stage_dlog_w']*100:+.1f}%` | `{s1_bin_hi['implied_elasticity']:+.2f}` | `{int(s1_bin_hi['n_obs']):,}` | Clean null; exact-SKU cont. `{s1_sku['estimate']:+.3f}` (`SE {s1_sku['se']:.3f}`) |",
-        f"| **S2: $2\\times 2$ Deep-US (14) vs. Imports (7)** | AMS FOB (`22–26`) | `{s2_fob['estimate']*100:+.2f}%` (`{s2_fob['se']*100:.2f}%`) | `{s2_fob['p_value']:.3f}` | `{s2_fob['first_stage_dlog_w']*100:+.1f}%` | `{s2_fob['implied_elasticity']:+.2f}` | `{int(s2_fob['n_obs']):,}` | Clean null |",
-        f"| **S2: $2\\times 2$ Deep-US vs. Imports** | AMS Terminal (`22–26`) | `{s2_tm['estimate']*100:+.2f}%` (`{s2_tm['se']*100:.2f}%`) | `{s2_tm['p_value']:.3f}` | `{s2_tm['first_stage_dlog_w']*100:+.1f}%` | `{fmt_imp(s2_tm)}` | `{int(s2_tm['n_obs']):,}` | Clean null |",
-        f"| **S2: $2\\times 2$ Deep-US vs. Imports** | AMS Retail Nat (`24–26`) | `{s2_rt24['estimate']*100:+.2f}%` (`{s2_rt24['se']*100:.2f}%`) | `{s2_rt24['p_value']:.3f}` | `{s2_rt24['first_stage_dlog_w']*100:+.1f}%` | `{s2_rt24['implied_elasticity']:+.2f}` | `{int(s2_rt24['n_obs']):,}` | Clean null (`22–26`: `{s2_rt22['estimate']*100:+.2f}%`, `p={s2_rt22['p_value']:.2f}`) |",
-        f"| **S3: East vs. LA $\\times$ Regional Crops** | AMS Terminal, Summer | `{s3_tm_sum['estimate']*100:+.2f}%` (`{s3_tm_sum['se']*100:.2f}%`) | `{s3_tm_sum['p_value']:.3f}` | `{s3_tm_sum['first_stage_dlog_w']*100:+.1f}%` | `{s3_tm_sum['implied_elasticity']:+.2f}` | `{int(s3_tm_sum['n_obs']):,}` | Clean null (High-H-2A: `{s3_tm_hi['estimate']*100:+.2f}%`, `p={s3_tm_hi['p_value']:.2f}`) |",
-        f"| **S3: East vs. West $\\times$ Regional Crops** | AMS Retail, Summer | `{s3_rt_sum['estimate']*100:+.2f}%` (`{s3_rt_sum['se']*100:.2f}%`) | `{s3_rt_sum['p_value']:.3f}` | `{s3_rt_sum['first_stage_dlog_w']*100:+.1f}%` | `{s3_rt_sum['implied_elasticity']:+.2f}` | `{int(s3_rt_sum['n_obs']):,}` | Clean null (SE vs. SW/NW: `{s3_rt_se['estimate']*100:+.2f}%`, `p={s3_rt_se['p_value']:.3f}`) |",
-        f"| **S4: Season-Switching (`+ Crop × Yr`)** | AMS Terminal (`22–26`) | `{s4_tm['estimate']*100:+.2f}%` (`{s4_tm['se']*100:.2f}%`) | `{s4_tm['p_value']:.3f}` | `{s4_tm['first_stage_dlog_w']*100:+.1f}%` | `{s4_tm['implied_elasticity']:+.2f}` | `{int(s4_tm['n_obs']):,}` | Clean null (`FOB`: `{s4_fob['estimate']*100:+.2f}%`, `p={s4_fob['p_value']:.2f}`) |",
-        f"| **S4: Season-Switching (`+ Crop × Yr`)** | AMS Retail Nat (`24–26`) | `{s4_rt24['estimate']*100:+.2f}%` (`{s4_rt24['se']*100:.2f}%`) | `{s4_rt24['p_value']:.3f}` | `{s4_rt24['first_stage_dlog_w']*100:+.1f}%` | `{s4_rt24['implied_elasticity']:+.2f}` | `{int(s4_rt24['n_obs']):,}` | Clean null (`22–26` `{s4_rt22['estimate']*100:+.2f}%` driven by `2022–23` spike; `2026` is `{s4_es26['estimate']*100:+.2f}%`) |",
-        f"| **S5: Official BLS CPI-U 23-MSA DDD** | 23 MSAs, Produce vs. Non-Prod (`22–26`) | `{s5_23msa['estimate']*100:+.2f}%` (`{s5_23msa['se']*100:.2f}%`) | `{s5_23msa['p_value']:.3f}` | --- | --- | `{int(s5_23msa['n_obs']):,}` | **Razor-tight null**; flat `22–26` pre-trends; `24–26` `{s5_23msa_24['estimate']*100:+.2f}%`; `2026` `{s5_msa_26['estimate']*100:+.2f}%` |",
+        f"| **S1: Same-Hub Origin Pair** (`Deep-Cut <= -18%` vs. `Censored` U.S.) | AMS Terminal, U.S.-only (`22–26`) | `{s1_bin['estimate']*100:+.2f}%` (`{s1_bin['se']*100:.2f}%`) | `{s1_bin['p_value']:.3f}` | `{s1_bin['first_stage_dlog_w']*100:+.1f}%` | `{s1_bin['implied_elasticity']:+.2f}` | `{int(s1_bin['n_obs']):,}` | No detectable effect (`2026` vs. `25pre`: `{s1_es26['estimate']*100:+.2f}%`, `p={s1_es26['p_value']:.2f}`); Law of One Price |",
+        f"| **S1: Same-Hub Origin Pair** (High-H-2A U.S.) | AMS Terminal, 22 crops (`22–26`) | `{s1_bin_hi['estimate']*100:+.2f}%` (`{s1_bin_hi['se']*100:.2f}%`) | `{s1_bin_hi['p_value']:.3f}` | `{s1_bin_hi['first_stage_dlog_w']*100:+.1f}%` | `{s1_bin_hi['implied_elasticity']:+.2f}` | `{int(s1_bin_hi['n_obs']):,}` | No detectable effect; exact-SKU cont. `{s1_sku['estimate']:+.3f}` (`SE {s1_sku['se']:.3f}`) |",
+        f"| **S2: $2\\times 2$ Deep-US (14) vs. Imports (7)** | AMS FOB (`22–26`) | `{s2_fob['estimate']*100:+.2f}%` (`{s2_fob['se']*100:.2f}%`) | `{s2_fob['p_value']:.3f}` | `{s2_fob['first_stage_dlog_w']*100:+.1f}%` | `{s2_fob['implied_elasticity']:+.2f}` | `{int(s2_fob['n_obs']):,}` | No detectable effect |",
+        f"| **S2: $2\\times 2$ Deep-US vs. Imports** | AMS Terminal (`22–26`) | `{s2_tm['estimate']*100:+.2f}%` (`{s2_tm['se']*100:.2f}%`) | `{s2_tm['p_value']:.3f}` | `{s2_tm['first_stage_dlog_w']*100:+.1f}%` | `{fmt_imp(s2_tm)}` | `{int(s2_tm['n_obs']):,}` | No detectable effect |",
+        f"| **S2: $2\\times 2$ Deep-US vs. Imports** | AMS Retail Nat (`24–26`) | `{s2_rt24['estimate']*100:+.2f}%` (`{s2_rt24['se']*100:.2f}%`) | `{s2_rt24['p_value']:.3f}` | `{s2_rt24['first_stage_dlog_w']*100:+.1f}%` | `{s2_rt24['implied_elasticity']:+.2f}` | `{int(s2_rt24['n_obs']):,}` | No detectable effect (`22–26`: `{s2_rt22['estimate']*100:+.2f}%`, `p={s2_rt22['p_value']:.2f}`) |",
+        f"| **S3: East vs. LA $\\times$ Regional Crops** | AMS Terminal, Summer | `{s3_tm_sum['estimate']*100:+.2f}%` (`{s3_tm_sum['se']*100:.2f}%`) | `{s3_tm_sum['p_value']:.3f}` | `{s3_tm_sum['first_stage_dlog_w']*100:+.1f}%` | `{s3_tm_sum['implied_elasticity']:+.2f}` | `{int(s3_tm_sum['n_obs']):,}` | No detectable effect (High-H-2A: `{s3_tm_hi['estimate']*100:+.2f}%`, `p={s3_tm_hi['p_value']:.2f}`) |",
+        f"| **S3: East vs. West $\\times$ Regional Crops** | AMS Retail, Summer | `{s3_rt_sum['estimate']*100:+.2f}%` (`{s3_rt_sum['se']*100:.2f}%`) | `{s3_rt_sum['p_value']:.3f}` | `{s3_rt_sum['first_stage_dlog_w']*100:+.1f}%` | `{s3_rt_sum['implied_elasticity']:+.2f}` | `{int(s3_rt_sum['n_obs']):,}` | No detectable effect (SE vs. SW/NW: `{s3_rt_se['estimate']*100:+.2f}%`, `p={s3_rt_se['p_value']:.3f}`) |",
+        f"| **S4: Season-Switching (`+ Crop × Yr`)** | AMS Terminal (`22–26`) | `{s4_tm['estimate']*100:+.2f}%` (`{s4_tm['se']*100:.2f}%`) | `{s4_tm['p_value']:.3f}` | `{s4_tm['first_stage_dlog_w']*100:+.1f}%` | `{s4_tm['implied_elasticity']:+.2f}` | `{int(s4_tm['n_obs']):,}` | No detectable effect (`FOB`: `{s4_fob['estimate']*100:+.2f}%`, `p={s4_fob['p_value']:.2f}`) |",
+        f"| **S4: Season-Switching (`+ Crop × Yr`)** | AMS Retail Nat (`24–26`) | `{s4_rt24['estimate']*100:+.2f}%` (`{s4_rt24['se']*100:.2f}%`) | `{s4_rt24['p_value']:.3f}` | `{s4_rt24['first_stage_dlog_w']*100:+.1f}%` | `{s4_rt24['implied_elasticity']:+.2f}` | `{int(s4_rt24['n_obs']):,}` | No detectable effect (`22–26` `{s4_rt22['estimate']*100:+.2f}%` driven by `2022–23` spike; `2026` is `{s4_es26['estimate']*100:+.2f}%`) |",
+        f"| **S5: Official BLS CPI-U 23-MSA DDD** | 23 MSAs, Produce vs. Non-Prod (`22–26`) | `{s5_23msa['estimate']*100:+.2f}%` (`{s5_23msa['se']*100:.2f}%`) | `{s5_23msa['p_value']:.3f}` | --- | --- | `{int(s5_23msa['n_obs']):,}` | No detectable effect; little exposure contrast across regions; `24–26` `{s5_23msa_24['estimate']*100:+.2f}%`; `2026` `{s5_msa_26['estimate']*100:+.2f}%` |",
         f"| **S5: BLS CPI-U 4-Region DDD [DIAGNOSTIC]** | 4 Census Regions (`22–26`) | `{s5_4reg['estimate']*100:+.2f}%` (`{s5_4reg['se']*100:.2f}%`) | `<0.001` | --- | --- | `{int(s5_4reg['n_obs']):,}` | **CONFOUNDED:** 7-year West-Coast produce trend (`2019 {s5_4r_19['estimate']*100:+.1f}%` to `2026 {s5_4r_26['estimate']*100:+.1f}%`) |",
-        f"| **S6: Cross-Crop Deep-US-State vs. CA/WA** | AMS Retail Nat (`22–26`, no imports) | `{s6_us_rt['estimate']*100:+.2f}%` (`{s6_us_rt['se']*100:.2f}%`) | `{s6_us_rt['p_value']:.3f}` | `{s6_us_rt['first_stage_dlog_w']*100:+.1f}%` | `{s6_us_rt['implied_elasticity']:+.2f}` | `{int(s6_us_rt['n_obs']):,}` | Clean null (`FOB`: `{s6_us_fob['estimate']*100:+.2f}%`, `Terminal`: `{s6_us_tm['estimate']*100:+.2f}%`; cont. Retail `{s6_us_cont_rt['estimate']:+.3f}`) |",
-        f"| **S6: Cross-Crop High vs. Low H-2A (`US>=50%`)** | AMS Retail Nat (`22–26`) | `{s6_h2a_rt50['estimate']*100:+.2f}%` (`{s6_h2a_rt50['se']*100:.2f}%`) | `{s6_h2a_rt50['p_value']:.3f}` | --- | --- | `{int(s6_h2a_rt50['n_obs']):,}` | Clean null (`24–26` all 43 hand: Retail `{s6_h2a_rt24['estimate']*100:+.2f}%`, Terminal `{s6_h2a_tm24['estimate']*100:+.2f}%`) |",
+        f"| **S6: Cross-Crop Deep-US-State vs. CA/WA** | AMS Retail Nat (`22–26`, no imports) | `{s6_us_rt['estimate']*100:+.2f}%` (`{s6_us_rt['se']*100:.2f}%`) | `{s6_us_rt['p_value']:.3f}` | `{s6_us_rt['first_stage_dlog_w']*100:+.1f}%` | `{s6_us_rt['implied_elasticity']:+.2f}` | `{int(s6_us_rt['n_obs']):,}` | No detectable effect (`FOB`: `{s6_us_fob['estimate']*100:+.2f}%`, `Terminal`: `{s6_us_tm['estimate']*100:+.2f}%`; cont. Retail `{s6_us_cont_rt['estimate']:+.3f}`) |",
+        f"| **S6: Cross-Crop High vs. Low H-2A (`US>=50%`)** | AMS Retail Nat (`22–26`) | `{s6_h2a_rt50['estimate']*100:+.2f}%` (`{s6_h2a_rt50['se']*100:.2f}%`) | `{s6_h2a_rt50['p_value']:.3f}` | --- | --- | `{int(s6_h2a_rt50['n_obs']):,}` | No detectable effect (`24–26` all 43 hand: Retail `{s6_h2a_rt24['estimate']*100:+.2f}%`, Terminal `{s6_h2a_tm24['estimate']*100:+.2f}%`) |",
         f"| **S6: Cross-Crop Hand vs. Mechanized (3)** | AMS Retail Nat (`24–26`) | `{s6_hm_rt['estimate']*100:+.2f}%` (`{s6_hm_rt['se']*100:.2f}%`) | `{s6_hm_rt['p_value']:.3f}` | --- | --- | `{int(s6_hm_rt['n_obs']):,}` | Null at Retail (`FOB` `{s6_hm_fob['estimate']*100:+.2f}%` positive: hand produce rose) |",
-        f"| **S6: BLS PPI Produce vs. Non-Produce Farm** | BLS PPI Farm Gate (`24–26`) | `{s6_ppi_np['estimate']*100:+.2f}%` (`{s6_ppi_np['se']*100:.2f}%`) | `{s6_ppi_np['p_value']:.3f}` | --- | --- | `{int(s6_ppi_np['n_obs']):,}` | Clean null (`vs. Grains`: `{s6_ppi_gr['estimate']*100:+.2f}%`, `p={s6_ppi_gr['p_value']:.3f}`) |",
+        f"| **S6: BLS PPI Produce vs. Non-Produce Farm** | BLS PPI Farm Gate (`24–26`) | `{s6_ppi_np['estimate']*100:+.2f}%` (`{s6_ppi_np['se']*100:.2f}%`) | `{s6_ppi_np['p_value']:.3f}` | --- | --- | `{int(s6_ppi_np['n_obs']):,}` | No detectable effect (`vs. Grains`: `{s6_ppi_gr['estimate']*100:+.2f}%`, `p={s6_ppi_gr['p_value']:.3f}`) |",
         "",
         "### B. Nonparametric 4-Bin Audit of Continuous `Col. 3` (`simple_designs_binscatter.csv`)",
         "- **Why linear shift-share (`Col. 3`) must be paired with binscatters:** Across our 43 hand-harvested crops, `88.3%` (`r = -0.940`) of cross-crop shift-share variance is **U.S. share vs. Import share**, because CA/WA/AZ/FL dominate U.S. production with similar min-wage-bounded cuts (`-14%` to `-17%`, pure U.S.-state SD = `2.97%`).",
@@ -1331,14 +1400,16 @@ def _(
         "",
         "---",
         "",
-        "## 3. Strict Guardrails for Claude (DO NOT Make These Six Mistakes)",
+        "## 3. Strict Guardrails for Claude (DO NOT Make These Eight Mistakes)",
         "",
         "1. **DO NOT claim `+0.362***` (Terminal High-H-2A `Col. 3`) as clean AEWR pass-through.** Always present the 4-bin audit (`Fig. 4C–D`) showing it is a flat step off `Bin 0` (96%-import cells, consistent with 2025–2026 tomato antidumping/tariff shocks) with zero cross-state U.S. wage-cut gradient.",
         "2. **DO NOT cite `S5` 4-Region BLS CPI-U (`-5.44%***`) or `S4` Retail `2022–2026` (`-5.07%**`) as causal drops.** Both fail pre-trend audits (`S5` 4-Region is a 7-year West-Coast CPI trend; `S4` Retail is a 2022–2023 spike; `2026` is `-0.87%` and `23-MSA CPI-U` is `-0.17%`). Use them ONLY as diagnostic examples of why pre-trend event studies matter.",
         "3. **DO NOT treat `crop_h2a_cost_shares.parquet` as true crop labor intensity.** H-2A job-order crop strings are noisy (FLCs and multi-crop filers list generic/aspirational crops that need not match realized harvest hours). Treat it strictly as a coarse filing-based sensitivity split, never a structural labor-share parameter.",
         "4. **DO NOT interpret `policy_2025`'s `0.623` offered-wage slope as pure market wage stickiness.** Explicitly note that `0.623` is estimated on the U.S. Skill-I schedule and does not separate Skill-I vs. Skill-II classification or the H-2A housing ACA deduction.",
         "5. **DO NOT include `mechanized` crops (`Potatoes`, `Carrots`, `Onions_Dry`) in 2022–2026 national Col. 1 price regressions** without noting the 2022–2023 Idaho potato drought spike (`2024–2026` mechanized FOB = `+0.005`, `p = 0.996`), and **DO NOT use unfiltered AMS Movement** (6 crops—Citrus, Carrots, Kiwifruit—and National Rail stopped reporting domestic truck movement in Apr–Sep 2025; use balanced `truck_air_boat` reporters).",
-        "6. **DO NOT claim farms can absorb arbitrarily large permanent AEWR hikes forever.** Distinguish clearly between **14-month short-run incidence** (fixed orchards/acreage $\\implies$ ~0% price pass-through, transfer between workers and farm rents) and **long-run open-economy adjustment** (exit, consolidation, mechanization, import offshoring when large permanent hikes hit thin-margin H-2A-intensive growers).",
+        "6. **DO NOT claim farms can absorb arbitrarily large permanent AEWR hikes forever.** Distinguish clearly between **14-month short-run incidence** (fixed orchards/acreage; price pass-through not identified, bounded by the cost share) and **long-run open-economy adjustment** (exit, consolidation, mechanization, import offshoring when large permanent hikes hit thin-margin H-2A-intensive growers).",
+        "7. **DO NOT claim zero price pass-through or `ΔCS ≈ 0` as a finding.** No design here can detect full pass-through. Report the bound (`full_pass_through_bound.json`) and the precision of the designs instead.",
+        "8. **DO NOT treat October 2025 as the start of treatment.** Job orders received before October 2 kept their old wage; use `treated_share_state_k.parquet` for timing.",
         "",
         "---",
         "",
@@ -1347,9 +1418,9 @@ def _(
         "Recommended 4-subsection layout for the Downstream Food Prices & Consumer Incidence section:",
         "",
         "1. **Data & Supply-Chain Architecture (`AMS + BLS`, 100% Public through Nov. 2026):** Describe the 4-tier architecture (Farm Gate FOB/PPI $\\to$ Wholesale 10 Balanced Terminal Hubs $\\to$ Physical `AMS Movement` Volumes $\\to$ Retail `FVWRETAIL`, BLS AP, BLS 23-MSA CPI-U) and the harmonized `END_YM = 202611` cutoff (14 complete post-IFR months).",
-        "2. **Main Results — Six Simple Zero-Shift-Share Designs (`Table tab:food_prices_simple`, `Fig. fig_food_prices_simple_designs.pdf`):** Lead with `S1` (Same-Hub Origin Pair = Law of One Price), `S5` (23-MSA BLS CPI-U DDD = tight retail null), `S3` (East-vs.-West Summer DDD), `S2`/`S4`/`S6` (national & cross-crop checks), and the economic logic linking them: under integrated national markets, `S1` proves Law of One Price, `S3`/`S5` rule out regional segmentation, national prices (`S2`/`S4`/`S6`/`Col. 1–2`) capture national equilibrium effects, and **within-crop origin-state physical quantities (`AMS Movement`)** provide the decisive tiebreaker (zero supply expansion $\\implies$ national price cannot fall).",
+        "2. **Main Results — Six Simple Zero-Shift-Share Designs (`Table tab:food_prices_simple`, `Fig. fig_food_prices_simple_designs.pdf`):** Lead with `S1` (Same-Hub Origin Pair = Law of One Price), `S5` (23-MSA BLS CPI-U DDD; little exposure contrast across regions), `S3` (East-vs.-West Summer DDD), `S2`/`S4`/`S6` (national & cross-crop checks), and the economic logic linking them: `S1` shows one price within a hub, `S3`/`S5` look for regional differences, national prices (`S2`/`S4`/`S6`/`Col. 1–2`) capture national equilibrium effects, and within-crop origin-state physical quantities (`AMS Movement`) show no detectable supply expansion. None of these can distinguish zero from full pass-through; present them together with the bound.",
         "3. **Continuous Shift-Share Ladder & Nonparametric Reconciliation (`Table tab:food_prices_main`, `Fig. fig_food_prices_elasticity_ladder.pdf`, `Fig. fig_food_prices_event_study.pdf`, `Fig. fig_food_prices_simple_designs.pdf` Panels C–D):** Present the nested 3-column continuous ladder, 2016–2023 Oct-2 placebos, and the 4-bin nonparametric decomposition exposing the `Bin 0` import-tariff step (Mexican tomato duty) and `Sweet_Potatoes` leverage, plus the 2010–2025Q3 FLS secular drift check (`i(year, us_share)`).",
-        "4. **Economic Synthesis — Tradable Minimum-Wage Incidence & Welfare Closure (`Fig. fig_food_prices_h2a_heterogeneity_and_2025.pdf` Panel A, `outputs/reports/welfare_bounds.md`):** Contrast with `Rao & Risch (2026 QJE)`, `Clemens et al. (2025/2026)`, `Berger et al. (2025 Econometrica)`, `Dube & Lindner (2024 Handbook)`, and `Pérez Pérez (2026)`; show why global diesel/fertilizer shocks pass through while partial-coverage H-2A shocks do not; and close the envelope-theorem incidence loop (`dΠ/da = -X(a)`, `ΔCS ≈ 0`).",
+        "4. **Economic Synthesis — Tradable Minimum-Wage Incidence & Welfare Closure (`Fig. fig_food_prices_h2a_heterogeneity_and_2025.pdf` Panel A, `outputs/reports/welfare_bounds.md`):** Contrast with `Rao & Risch (2026 QJE)`, `Clemens et al. (2025/2026)`, `Berger et al. (2025 Econometrica)`, `Dube & Lindner (2024 Handbook)`, and `Pérez Pérez (2026)`; explain why an H-2A cost change of this size is too small to see in prices; and state the incidence benchmark (`dΠ/da = -X(a)`) as a maintained assumption bounded by the cost share.",
         "",
         "### Retained Files for Manuscript Compilation",
         "- LaTeX Tables: `outputs/tables/table_food_prices_simple.tex` (`\\label{tab:food_prices_simple}`), `outputs/tables/table_food_prices_main.tex` (`\\label{tab:food_prices_main}`)",

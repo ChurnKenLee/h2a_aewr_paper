@@ -28,7 +28,7 @@
     },
     {
       "check": "nonempty_state_monthly_floors.parquet",
-      "detail": "rows=11,172",
+      "detail": "rows=13,524",
       "status": "passed"
     },
     {
@@ -63,7 +63,7 @@
     },
     {
       "check": "nonempty_exposure_crop_ym.parquet",
-      "detail": "rows=11,448",
+      "detail": "rows=13,992",
       "status": "passed"
     },
     {
@@ -138,7 +138,7 @@
     },
     {
       "check": "nonempty_panel_fob_sku_monthly.parquet",
-      "detail": "rows=247,831",
+      "detail": "rows=295,942",
       "status": "passed"
     },
     {
@@ -153,7 +153,7 @@
     },
     {
       "check": "nonempty_panel_terminal_hub_sku_monthly.parquet",
-      "detail": "rows=1,377,698",
+      "detail": "rows=1,694,878",
       "status": "passed"
     },
     {
@@ -168,7 +168,7 @@
     },
     {
       "check": "nonempty_panel_movement_crop_monthly.parquet",
-      "detail": "rows=12,042",
+      "detail": "rows=14,572",
       "status": "passed"
     },
     {
@@ -183,7 +183,7 @@
     },
     {
       "check": "nonempty_panel_movement_state_crop_monthly.parquet",
-      "detail": "rows=24,407",
+      "detail": "rows=29,768",
       "status": "passed"
     },
     {
@@ -203,7 +203,7 @@
     },
     {
       "check": "nonempty_panel_retail_sku_region_monthly.parquet",
-      "detail": "rows=383,375",
+      "detail": "rows=384,532",
       "status": "passed"
     },
     {
@@ -218,7 +218,7 @@
     },
     {
       "check": "nonempty_panel_bls_ppi_monthly.parquet",
-      "detail": "rows=8,775",
+      "detail": "rows=10,470",
       "status": "passed"
     },
     {
@@ -233,7 +233,7 @@
     },
     {
       "check": "nonempty_panel_bls_ap_monthly.parquet",
-      "detail": "rows=10,034",
+      "detail": "rows=12,734",
       "status": "passed"
     },
     {
@@ -248,7 +248,7 @@
     },
     {
       "check": "nonempty_panel_bls_cpi_monthly.parquet",
-      "detail": "rows=1,356",
+      "detail": "rows=1,644",
       "status": "passed"
     },
     {
@@ -463,89 +463,109 @@
     },
     {
       "check": "spotcheck_bls_ppi_col1",
-      "detail": "diff=2.776e-16, n=1987",
+      "detail": "diff=3.469e-16, n=1987",
       "status": "passed"
     },
     {
       "check": "spotcheck_movement_dom_share_col1",
-      "detail": "diff=2.776e-17, n=2645",
+      "detail": "diff=8.327e-17, n=2645",
       "status": "passed"
     },
     {
       "check": "spotcheck_s5_bls_23msa_ddd",
       "detail": "diff=1.383e-16, n=7622",
       "status": "passed"
+    },
+    {
+      "check": "full_pass_through_bound_ordering",
+      "detail": "main=0.5008%, low=0.3041%, cap=3.2528%",
+      "status": "passed"
+    },
+    {
+      "check": "treated_share_phase_in",
+      "detail": "k0=0.000, k3=0.305, k8=0.951, mean=0.669",
+      "status": "passed"
+    },
+    {
+      "check": "design_se_exceeds_full_pass_through",
+      "detail": "smallest design SE 0.976% vs full pass-through 0.501%",
+      "status": "passed"
+    },
+    {
+      "check": "bls_region_exposure_four_regions",
+      "detail": "['0100', '0200', '0300', '0400']",
+      "status": "passed"
     }
   ],
-  "generated_utc": "2026-12-17T11:10:57.665105+00:00",
+  "generated_utc": "2026-12-19T06:26:13.588365+00:00",
   "harmonized_end_ym": 202611,
   "outputs_sha256": {
     "outputs/figures/fig_food_prices_elasticity_ladder.pdf": "bb706831e7e52de56c15b5e469547d7b189bbdecc9e685f8c3cc1592d8142071",
     "outputs/figures/fig_food_prices_elasticity_ladder.png": "b7218dd07308155aaa5e19eed47904142fdb12fefbd92f55658daeb84279dc4d",
     "outputs/figures/fig_food_prices_event_study.pdf": "edca84ff36580004873315a38fa34a3966d926bd4effcdcfcf0450f90a932a62",
     "outputs/figures/fig_food_prices_event_study.png": "3a6a0910244f113cb9d2867cea4f746a56a52e3c35abd226d3e05fdfbbe04550",
-    "outputs/figures/fig_food_prices_h2a_heterogeneity_and_2025.pdf": "9ecb9a60a7b3a1c268cf1412b7c95625d845a400058223eed2cd9012109b336a",
-    "outputs/figures/fig_food_prices_h2a_heterogeneity_and_2025.png": "d4f1de89afa87b13ae71ba3e021aa402e288c5c8e272cfe121f1327512191d06",
+    "outputs/figures/fig_food_prices_h2a_heterogeneity_and_2025.pdf": "0dc37a35ef6556f1953453fe79c8e6823a03a9ce31782a426e1007eff9a296eb",
+    "outputs/figures/fig_food_prices_h2a_heterogeneity_and_2025.png": "ffca01334210bed966f33194795e6df4177879d6710d7cfc5b08c008aa4d0822",
     "outputs/figures/fig_food_prices_simple_designs.pdf": "4355891dee6a03035ac839270872d82d9664151286ac3c35f24eb7a454ad4746",
     "outputs/figures/fig_food_prices_simple_designs.png": "fb79047ed560d7fc0a253c0fc9f1e0c29af56e67177ccfb3aeff80fc6e8cc5b3",
-    "outputs/reports/food_prices.md": "49f105e4715d62c4aadcd0e4e2990fdc8a6cd9ea9b13c0200de459834ca6bd79",
-    "outputs/reports/food_prices_claude_handoff.md": "8a27776033d662b7f2768c20082b0fe24ebd511876ee69d1f72e22fb8775fce6",
-    "outputs/tables/food_prices/cost_share_heterogeneity.csv": "fc8901365dc2c74400c2d4e09fc407a14aaea841730cc5543ea1abc5db39c084",
-    "outputs/tables/food_prices/event_study_quarters.csv": "5f8e19d33bd8c5fd018e85d02344918dcb842d01cad70cd8c11247c0a30afb10",
-    "outputs/tables/food_prices/high_h2a_audit.csv": "800f598936ebe13e1a45d8a379a5287e652b986ff00609f187caeb6cc83c07b6",
-    "outputs/tables/food_prices/high_h2a_event_study.csv": "99b8e9564aa8df5bbb93a215ceeb4f8a333fee39479f3600e6cc8acb09f1aa13",
-    "outputs/tables/food_prices/high_h2a_placebos.csv": "b75af121fdfe8904fcf11746d6a200192c9e7ed819311227c2a1cbfd678ea4a8",
-    "outputs/tables/food_prices/main_elasticities.csv": "200ece87d3577d5c88edf00356d7cbf86f70732fd303f6e14012b7497b30abcf",
-    "outputs/tables/food_prices/mechanisms_and_asymmetry.csv": "01dad51c131e55ce7f7123e2ba1ee9718ca7930518b5268187f5412742622148",
-    "outputs/tables/food_prices/movement_quantities.csv": "d9a920eddfd53d5e66609b16615301a089a5c40c7b8dba1f7914a31343cb93ac",
-    "outputs/tables/food_prices/placebo_october_tests.csv": "214f8cb9aa4875cf8e0e52627694d486d88c32f4863fa31a32c985179a5d7f9e",
-    "outputs/tables/food_prices/simple_designs_binscatter.csv": "86f1b826e8a581d47161372db0332182426cdd4307dba0d068d73e2f1b58fe65",
-    "outputs/tables/food_prices/simple_designs_estimates.csv": "7914d0772be7ef46a24a6d92c0ce13d3a8ad00a43a7d02310a6cf6dc9fcf3563",
-    "outputs/tables/food_prices/simple_designs_event_studies.csv": "b465e9c80ba1fdc548e40fb79f713ae8e12157a5cf620d9d353590fa261d58a6",
+    "outputs/reports/food_prices.md": "99816c9665bcee0c8dcf32a9921069bb186cb39548c3998d30ebaec0769ce028",
+    "outputs/reports/food_prices_claude_handoff.md": "ae55b6ddb4a677eaa482374f9ff560779aa2e6f4a588aec2ad3f3cb2cbdf563d",
+    "outputs/tables/food_prices/cost_share_heterogeneity.csv": "674e1704fb34ce1d2d3fd9f918e11cbc57f144bb205b608b1bc4be5141f95590",
+    "outputs/tables/food_prices/event_study_quarters.csv": "04a65032bbc28665e1f402f90d1cd12679e84aec23214b6a7f2aff5c4da3e867",
+    "outputs/tables/food_prices/high_h2a_audit.csv": "860b68848b895dc1a391628fa5065ae349eeb386a5ad7d102d67250177b18c2f",
+    "outputs/tables/food_prices/high_h2a_event_study.csv": "a0c253ac2f60449b1033476c34b151b423c91c8b7d973bab888b252801c6f8a1",
+    "outputs/tables/food_prices/high_h2a_placebos.csv": "e04dc08d672b1999e8582558acdd88faefd8f9f17c4c2685e3c673d65e15ed53",
+    "outputs/tables/food_prices/main_elasticities.csv": "694d8c995dc66cdad16acce89669db71309b5b9bd9ed2d63761a7f9a644cac8d",
+    "outputs/tables/food_prices/mechanisms_and_asymmetry.csv": "cbd68bddb0241400260979d482236cc1df8df07c5f40ef7c6383d2eb90b3aee9",
+    "outputs/tables/food_prices/movement_quantities.csv": "730042d6cabfb6b89ab40c792910a055427e38f7c29dbb9a2819fc474a580d33",
+    "outputs/tables/food_prices/placebo_october_tests.csv": "17464210ae62f8a867a51e3013ff743f147040b1ed00eabafe69e601a0da35d8",
+    "outputs/tables/food_prices/simple_designs_binscatter.csv": "70b8541a131b88df11c855e6114fe3697bc640b9478a6ab9841b41e9159788dd",
+    "outputs/tables/food_prices/simple_designs_estimates.csv": "4ded290570b210d0c1b64488205d70171c5902aa646f2b9b752375017c677efa",
+    "outputs/tables/food_prices/simple_designs_event_studies.csv": "06c151f243e5c37da3cd20a345081024cf1741fc75cd7863c1669f7019ecf07f",
     "outputs/tables/table_food_prices_main.tex": "ae89e53cd017d9c2b7c7cd078e147f078a9e5e103d9fd5b6399ca53fec7b3fe3",
-    "outputs/tables/table_food_prices_simple.tex": "bbf2d78ada078d9adc2c2b98ac5b6aae90f53ec0fe7bf6debe6cff33b63825e3"
+    "outputs/tables/table_food_prices_simple.tex": "f72e1a460369c92bace97bb52eb5670aa60d35ef88c545961046ea5d81462a3f"
   },
   "pi_offered_wage": 0.6229,
   "processed_manifest": {
     "panel_bls_ap_monthly": {
       "crops": 18,
-      "rows": 10034,
-      "series": 82
+      "rows": 12734,
+      "series": 83
     },
     "panel_bls_cpi_monthly": {
       "items": 6,
-      "rows": 1356,
+      "rows": 1644,
       "series": 6
     },
     "panel_bls_ppi_monthly": {
       "crops": 40,
-      "rows": 8775,
+      "rows": 10470,
       "series": 51
     },
     "panel_fob_sku_monthly": {
       "crops": 53,
-      "rows": 247831,
-      "skus": 6942
+      "rows": 295942,
+      "skus": 8760
     },
     "panel_movement_crop_monthly": {
       "crops": 53,
-      "rows": 12042
+      "rows": 14572
     },
     "panel_movement_state_crop_monthly": {
-      "crops": 42,
-      "rows": 24407,
-      "states": 39
+      "crops": 43,
+      "rows": 29768,
+      "states": 44
     },
     "panel_retail_sku_region_monthly": {
       "crops": 53,
-      "rows": 383375,
+      "rows": 384532,
       "skus": 922
     },
     "panel_terminal_hub_sku_monthly": {
       "crops": 53,
-      "rows": 1377698,
-      "skus": 61975
+      "rows": 1694878,
+      "skus": 78030
     }
   },
-  "validation_checks_passed": 95
+  "validation_checks_passed": 99
 }
