@@ -114,6 +114,10 @@ Set `DRY_RUN=1` before a command to print its execution order without running
 it. See [`scripts/README.md`](scripts/README.md) for source/derived runners and
 expected outputs.
 
+For the separate [pre-2025 bite comparisons](explorations/pre2025/BITE.md),
+follow the [exploratory replication instructions](explorations/pre2025/README.md#reproduce-only-the-bite-comparisons).
+These scripts use cached inputs and run outside the supported pipeline.
+
 ## Conventions
 
 - `data/raw` contains source files and hand-maintained crosswalks.
